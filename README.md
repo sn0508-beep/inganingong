@@ -101,6 +101,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-11-26 3단계 사내 표준약관 AI 연결·규정 PDF 폴백 구현 (@sn0508-beep, `feature/web-prototype` — `app/internal_terms.py`·`tests/test_internal_terms.py`·`tools/screenshot_terms.py` 신규, `.env.example`) — 3단계에서 사내 표준약관 AI 주소만 넣으면 그 기관 색인에서 조항을 받아 `조문 번호 · 쪽수 · 이유`로 보여 주고, 사내 AI가 없거나 연결되지 않으면 규정 PDF를 올려 같은 카드 형식으로 근거를 봅니다. 어느 쪽도 안 되면 "연동할 수 있는 사내 표준약관 AI를 찾지 못하였어요." 안내와 `다시 연결`·`규정 PDF 업로드로 진행하기` 버튼을 같은 카드에 둡니다. 자동 테스트 26건 추가(67 → 93 passed / 1 skipped)
 - 2026-11-28 약관·용어 매칭 범용 중립화 (@sn0508-beep, `feature/web-prototype` — `app/terms.py`·`app/checklist.py`·`tests/test_terms.py`) — 고정 용어 사전에 있던 특정 업종 전용어(전기사용계약·계약전력·전력량계 같은 전력 업종 용어)를 덜어내고, 올린 규정의 조문 제목·장에서 그 문서의 용어를 뽑아 쓰는 동적 추출을 도입해 공기업·사기업 약관에 함께 쓸 수 있게 했습니다. 12개 표준 항목의 예시 문구도 특정 업종에 치우치지 않게 다듬었습니다. 자동 테스트 16건 추가(93 → 109 passed / 1 skipped)
 - 2026-11-28 정적 데모 사이트 배포 (@sn0508-beep, `gh-pages` 브랜치 → GitHub Pages <https://sn0508-beep.github.io/inganingong/>) — 서버 없이 브라우저에서 1~4단계 화면을 그대로 눌러 볼 수 있는 시연본입니다. 원본 코드는 `feature/web-prototype`에 있고, `gh-pages`는 그 화면을 정적으로 빌드해 올린 결과물입니다
+- 2026-11-29 화면·샘플·프롬프트 중립 문구 정리 (@sn0508-beep, `feature/web-prototype` — `app/templates/index.html`·`app/static/app.js`·`app/llm.py`·`app/content.py`·`app/samples/`) — 화면 제목·템플릿 표시·후임자 질문 프롬프트에 남아 있던 '공기업' 표현을 덜어내고, 가상 샘플 초안을 특정 업종(전력) 색이 없는 고객·계약·시설 점검·업무포털 예시로 다시 썼습니다. 샘플 4형식(`.md`·`.docx`·`.hwpx`·`.pdf`)도 함께 재생성 — 109 passed / 1 skipped 유지
 - `LICENSE`는 여전히 미정
 
 ---
@@ -117,7 +118,7 @@ inganingong/
 │   ├── templates/index.html               # 화면
 │   ├── static/                            # 스타일·스크립트·글꼴(Pretendard, OFL)
 │   ├── parsers.py                         # .pdf / .docx / .hwpx / .hwp / 텍스트 추출
-│   ├── checklist.py                       # 공기업 인수인계서 표준 12항목 + 빈틈 신호·질문 은행
+│   ├── checklist.py                       # 인수인계서 표준 12항목 + 빈틈 신호·질문 은행
 │   ├── gap.py                             # 빈틈 점검·꼬리질문 생성
 │   ├── terms.py                           # 규정 PDF 조문 파싱·색인·문장 매칭
 │   ├── internal_terms.py                  # 사내 표준약관 AI 연결(3단계 다른 경로) — 연결 확인·응답 정규화
@@ -214,7 +215,7 @@ python -m pytest tests   # 자동 테스트
 
 | 단계 | 하는 일 |
 | --- | --- |
-| 1. 시작 | `.hwp` `.hwpx` `.docx` `.pdf` `.txt` 업로드 또는 붙여넣기 · 공기업 인수인계서 표준 12항목 틀로 시작 · AI 연결 환경 선택(사내 AI 텍스트+그림 / 텍스트만 / 외부 AI 가림 / AI 미연결) · 개인정보 가림 미리보기 |
+| 1. 시작 | `.hwp` `.hwpx` `.docx` `.pdf` `.txt` 업로드 또는 붙여넣기 · 인수인계서 표준 12항목 틀로 시작 · AI 연결 환경 선택(사내 AI 텍스트+그림 / 텍스트만 / 외부 AI 가림 / AI 미연결) · 개인정보 가림 미리보기 |
 | 2. 빈틈 점검 | 12개 항목 커버리지 표시, 빈 곳과 모호한 표현을 겨냥한 후임자 관점 질문, 답변 입력·건너뜀 추적 · 그림을 읽지 못하는 모드에서는 그림 N장 감지 안내와 보완 입력 |
 | 3. 약관·규정 근거 | 초안 문장별 근거 후보 조문을 `조문 번호 · 쪽수 · 발췌`로 표시 — **사내 표준약관 AI 연결**(주소만 넣으면 그 기관 색인에서 조항) 또는 **규정 PDF 업로드·내장 샘플**(사내 AI가 없을 때 기본·폴백) |
 | 4. 내보내기 | 정리된 인수인계서 + **아직 답하지 못한 질문 목록**을 `.md` / `.txt`로 내려받기 |

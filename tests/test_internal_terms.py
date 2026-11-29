@@ -252,7 +252,7 @@ def test_match_sends_sentences_and_normalizes(reachable):
     assert result["ok"] is True
     assert reachable["url"] == "https://terms.internal/api/search"
     assert len(reachable["payload"]["sentences"]) >= 5
-    assert "월간 전기요금 이의신청 접수 및 1차 회신" in reachable["payload"]["sentences"]
+    assert "월간 요금 문의와 이의신청 접수 및 1차 회신" in reachable["payload"]["sentences"]
     assert result["matches"][0]["primary"]["article_no"] == "제74조의2"
     assert result["ai"]["masked"] is False
 

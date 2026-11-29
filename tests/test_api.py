@@ -61,7 +61,7 @@ def test_parse_upload_each_format(client, fmt, filename):
     )
     assert response.status_code == 200, response.get_data(as_text=True)
     payload = response.get_json()
-    assert "전기사용계약 변경" in payload["text"]
+    assert "이용계약 변경" in payload["text"]
     assert payload["char_count"] > 300
 
 

@@ -21,17 +21,17 @@ def _read(name: str) -> bytes:
 @pytest.mark.parametrize(
     "filename,kind,needle",
     [
-        ("handover_sample.md", "text", "전기사용계약 변경"),
-        ("handover_sample.docx", "docx", "전기사용계약 변경"),
-        ("handover_sample.hwpx", "hwpx", "전기사용계약 변경"),
-        ("handover_sample.pdf", "pdf", "전기사용계약 변경"),
+        ("handover_sample.md", "text", "이용계약 변경"),
+        ("handover_sample.docx", "docx", "이용계약 변경"),
+        ("handover_sample.hwpx", "hwpx", "이용계약 변경"),
+        ("handover_sample.pdf", "pdf", "이용계약 변경"),
     ],
 )
 def test_sample_formats_extract_korean_text(filename, kind, needle):
     parsed = parse_bytes(filename, _read(filename))
     assert parsed.kind == kind
     assert needle in parsed.text
-    assert "한빛에너지공사" in parsed.text
+    assert "한빛서비스" in parsed.text
     assert parsed.to_dict()["char_count"] > 300
 
 

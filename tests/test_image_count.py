@@ -36,7 +36,7 @@ def _docx_with_images(count: int = 2) -> bytes:
     from docx import Document
 
     document = Document()
-    document.add_paragraph("전기사용계약 변경 인수인계 초안")
+    document.add_paragraph("이용계약 변경 인수인계 초안")
     document.add_paragraph("- 담당 업무: 계약 변경 접수, 요금 이의신청 1차 회신")
     for index in range(count):
         document.add_picture(io.BytesIO(_png((10 * index, 120, 200))))
@@ -83,7 +83,7 @@ def test_docx_image_count():
     parsed = parse_bytes("with_images.docx", _docx_with_images(2))
     assert parsed.kind == "docx"
     assert parsed.image_count == 2
-    assert "전기사용계약 변경" in parsed.text
+    assert "이용계약 변경" in parsed.text
     assert any("그림 2장" in warning for warning in parsed.warnings)
     assert parsed.to_dict()["image_count"] == 2
 
@@ -92,7 +92,7 @@ def test_hwpx_image_count():
     parsed = parse_bytes("with_image.hwpx", _hwpx_with_image())
     assert parsed.kind == "hwpx"
     assert parsed.image_count == 1
-    assert "전기사용계약 변경" in parsed.text
+    assert "이용계약 변경" in parsed.text
     assert any("그림 1장" in warning for warning in parsed.warnings)
 
 
