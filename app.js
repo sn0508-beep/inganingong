@@ -500,7 +500,7 @@ $("#btn-template").addEventListener("click", async () => {
   try {
     const data = await api("/api/template");
     setText(data.text, { filename: "표준 템플릿", kind: "text", warnings: [] });
-    $("#file-status").innerHTML = "<strong>공기업 표준 템플릿</strong> · 12개 항목 뼈대";
+    $("#file-status").innerHTML = "<strong>인수인계서 표준 템플릿</strong> · 12개 항목 뼈대";
     $("#parse-warnings").innerHTML = "";
     toast("표준 템플릿을 열었습니다");
     $$(".guide-item").forEach((item) => item.removeAttribute("open"));

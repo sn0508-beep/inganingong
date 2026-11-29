@@ -206,7 +206,7 @@ def regulation_data(repo: Path, mods: dict) -> dict:
 
 ANSWER_SAMPLE = {
     "exception::case": {"text": "명의변경 서류가 부족해 반려되는 건이 달에 3~4건 있습니다. 대리인이 오면 위임장 원본을 확인합니다.", "skipped": False},
-    "exception::escalation": {"text": "공급정지 처리는 금액과 관계없이 팀장 승인 후 진행합니다.", "skipped": False},
+    "exception::escalation": {"text": "이용 정지 처리는 금액과 관계없이 팀장 승인 후 진행합니다.", "skipped": False},
     "pending::items": {"text": "", "skipped": True},
     "documents::path": {"text": "계약 서식 원본은 공유드라이브 고객지원/계약/_양식 폴더에 있습니다.", "skipped": False},
 }
