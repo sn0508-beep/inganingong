@@ -29,6 +29,7 @@ from .draftparse import (
     best_dimension,
     cells,
     dimension_scores,
+    field_dimension,
     form_meta,
     looks_like_header,
     segments,
@@ -129,7 +130,10 @@ def _classify(draft: str) -> tuple:
                     row_text = " | ".join(cell for cell in row if cell)
                     for key, value in dimension_scores(row_text).items():
                         scores[key] = scores.get(key, 0) + value
-                key, _score = best_dimension(scores)
+                key, score = best_dimension(scores)
+                if score <= 1:
+                    # 신호가 약하면 현장 낱말 힌트로 보낸다(자재·공기구 → 일상, 안전·단전 → 예외).
+                    key = field_dimension(" | ".join(cell for row in block for cell in row if cell)) or key
                 if current:
                     key = current
                 if max(len(row) for row in block) == 1:
@@ -161,6 +165,8 @@ def _classify(draft: str) -> tuple:
             key = current
         else:
             key, score = best_dimension(dimension_scores(text))
+            if score <= 1:
+                key = field_dimension(text) or key
             if not key and SCOPE_FALLBACK_RE.search(text):
                 key = "scope"
         push(key, {"kind": "text", "text": text})

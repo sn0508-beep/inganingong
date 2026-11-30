@@ -215,3 +215,20 @@ def best_dimension(scores: dict) -> tuple:
         if score > best_score:
             best, best_score = dim.key, score
     return best, best_score
+
+#: 항목 '신호'로는 잘 안 잡히지만 현장 인수인계서에 자주 나오는 낱말 → 담을 항목.
+#: 신호(DIMENSIONS)와 분리해 둔 이유: 신호는 빈틈 점검 비율 계산에도 쓰이므로,
+#: 여기에 낱말을 더하면 문서 완성도 점수가 같이 흔들린다. 이 힌트는 내보낼 때
+#: "어느 항목에 담을까"를 정하는 데만 쓴다.
+FIELD_HINTS = (
+    ("routine", (r"자재|소모품|공기구|계측기|비품|불출", r"공구\s*(실|관리|반납)")),
+    ("exception", (r"안전|단전|위험|접지|보호구", r"사고\s*예방|주의\s*사항|작업\s*전\s*확인")),
+)
+
+
+def field_dimension(text: str) -> str:
+    """현장 업무 낱말이 있으면 그 낱말에 어울리는 항목을 돌려준다(없으면 빈 문자열)."""
+    for key, patterns in FIELD_HINTS:
+        if any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns):
+            return key
+    return ""
