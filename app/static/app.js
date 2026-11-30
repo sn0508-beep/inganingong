@@ -291,7 +291,7 @@ function setStep(step) {
 
   if (step === 1) $("#step-hint").textContent = "초안을 올리거나 붙여넣으면 다음 단계로 갈 수 있습니다.";
   if (step === 2) $("#step-hint").textContent = "질문에 답하면 커버리지가 올라갑니다. 답을 모르면 건너뛰어도 됩니다.";
-  if (step === 3) $("#step-hint").textContent = "약관 조항 매칭은 선택 사항입니다. 건너뛰고 바로 내보내도 됩니다.";
+  if (step === 3) $("#step-hint").textContent = "규정·매뉴얼 근거 연결은 선택 사항입니다. 근거 자료가 없으면 건너뛰고 바로 내보내도 됩니다.";
   if (step === 4) $("#step-hint").textContent = "문서를 생성하고 .md / .txt로 내려받으세요.";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -807,7 +807,7 @@ function renderTermsSourceDetail() {
         : `<span>· 주소 미설정</span>`);
     return;
   }
-  box.innerHTML = `<b>올린 규정 PDF(또는 내장 샘플)에서 조문을 직접 찾습니다.</b>`
+  box.innerHTML = `<b>올린 규정·매뉴얼 PDF(또는 내장 샘플)에서 조문을 직접 찾습니다.</b>`
     + `<span>파일은 서버 메모리에만 남고 재시작하면 사라집니다.</span>`;
 }
 
@@ -826,7 +826,7 @@ function setTermsSource(source, { check = true } = {}) {
     if (check) runTermsCheck();
     return;
   }
-  setTermsStatus("off", "규정 PDF · 바로 사용");
+  setTermsStatus("off", "규정·매뉴얼 PDF · 바로 사용");
 }
 
 async function loadTermsStatus() {
@@ -966,6 +966,14 @@ $("#btn-terms-to-pdf").addEventListener("click", () => {
   toast("규정 PDF로 조항을 찾습니다");
 });
 
+/* 규정·매뉴얼이 없는 회사는 이 단계를 건너뛰고 바로 내보낸다. */
+$("#btn-skip-terms").addEventListener("click", () => {
+  setStep(4);
+  prepareExportStep();
+  // 건너뛰었으니 근거 검토 결과는 빼고 내보낸다. 필요하면 4단계에서 다시 켤 수 있다.
+  $("#include-terms").checked = false;
+});
+
 function currentRegulation() {
   return state.regulations.find((item) => item.id === state.regulationId) || null;
 }
@@ -1099,7 +1107,7 @@ function renderTerms(data) {
     </div>
     <div class="summary-item">
       <div class="label">가져온 곳</div>
-      <div class="value" style="font-size:19px">${esc(isInternal ? "사내 표준약관 AI" : "규정 PDF")}</div>
+      <div class="value" style="font-size:19px">${esc(isInternal ? "사내 표준약관 AI" : "규정·매뉴얼 PDF")}</div>
       <div class="note">${esc(isInternal ? (data.ai?.masked ? "개인정보를 가린 사본을 보냈습니다" : "사내망 안에서만 처리했습니다") : "올린 파일·내장 샘플에서 직접 찾았습니다")}</div>
     </div>`;
 

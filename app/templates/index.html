@@ -31,7 +31,7 @@
   <ol>
     <li class="step is-active" data-step="1"><span class="num">1</span><span class="txt">시작</span></li>
     <li class="step" data-step="2"><span class="num">2</span><span class="txt">빈틈 점검</span></li>
-    <li class="step" data-step="3"><span class="num">3</span><span class="txt">약관·규정 근거</span></li>
+    <li class="step" data-step="3"><span class="num">3</span><span class="txt">규정·매뉴얼 근거</span></li>
     <li class="step" data-step="4"><span class="num">4</span><span class="txt">내보내기</span></li>
   </ol>
 </nav>
@@ -182,11 +182,19 @@
 
   <!-- ============================ 3단계 ============================ -->
   <section class="panel" id="panel-3">
+    <div class="optional-strip" id="terms-optional">
+      <div class="optional-strip-text">
+        <strong>참고할 규정·매뉴얼이 없으면 이 단계는 건너뛰어도 됩니다.</strong>
+        <span>별도 표준약관이 없는 회사도 1~2단계에서 정리한 내용 그대로 4단계에서 문서를 내보낼 수 있습니다.</span>
+      </div>
+      <button class="btn ghost" id="btn-skip-terms" type="button">건너뛰고 4단계 문서 내보내기 →</button>
+    </div>
+
     <section class="ai-mode" id="terms-source" aria-labelledby="terms-source-title">
       <div class="ai-mode-head">
         <div class="ai-mode-title">
-          <strong id="terms-source-title">약관·규정 근거 가져오기</strong>
-          <span class="muted small">사내 표준약관 AI가 있으면 연결하고, 없으면 규정 PDF를 올려 조항을 찾습니다. 나중에 바꿔도 됩니다.</span>
+          <strong id="terms-source-title">참고 규정·매뉴얼 근거 연결 <span class="optional-mark">선택</span></strong>
+          <span class="muted small">사내 규정·약관·매뉴얼이 있으면 연결해 조문을 찾고, 없으면 건너뛰고 4단계로 넘어가면 됩니다. 나중에 바꿔도 됩니다.</span>
         </div>
         <span class="ai-status is-check" id="terms-status">
           <span class="dot"></span><span id="terms-status-text">확인 중…</span>
@@ -196,11 +204,11 @@
         <label class="ai-option" title="사내 표준약관 AI 연결">
           <input type="radio" name="terms-source" value="internal" />
           <span class="ai-option-name">사내 표준약관 AI</span>
-          <span class="ai-option-cap">연결</span>
+          <span class="ai-option-cap">사내 규정 색인 연결</span>
         </label>
-        <label class="ai-option" title="규정 PDF 업로드 / 내장 샘플">
+        <label class="ai-option" title="규정·매뉴얼 PDF 업로드 / 내장 샘플">
           <input type="radio" name="terms-source" value="pdf" checked />
-          <span class="ai-option-name">규정 PDF</span>
+          <span class="ai-option-name">규정·매뉴얼 PDF</span>
           <span class="ai-option-cap">업로드 · 내장 샘플</span>
         </label>
       </div>
@@ -210,7 +218,7 @@
       <div class="terms-panel" id="terms-pdf-panel">
         <div class="terms-controls">
           <select id="regulation-select" class="select"></select>
-          <button class="btn ghost" id="btn-upload-reg">규정 PDF 올리기</button>
+          <button class="btn ghost" id="btn-upload-reg">규정·매뉴얼 PDF 올리기</button>
           <input type="file" id="reg-input" accept=".pdf" hidden />
           <button class="btn" id="btn-match">조항 매칭</button>
         </div>
@@ -220,17 +228,17 @@
       <div class="terms-panel" id="terms-internal-panel" hidden>
         <div class="terms-controls">
           <button class="btn" id="btn-match-internal">사내 표준약관 AI로 조항 찾기</button>
-          <button class="btn ghost" id="btn-terms-to-pdf">규정 PDF로 진행하기</button>
+          <button class="btn ghost" id="btn-terms-to-pdf">규정·매뉴얼 PDF로 진행하기</button>
           <label class="check-row small"><input type="checkbox" id="terms-mask" /> 개인정보를 가린 사본만 보내기</label>
         </div>
-        <p class="muted small" id="terms-internal-hint">사내망 안에서만 처리됩니다. 주소를 모르면 아래 '규정 PDF'로 진행하세요.</p>
+        <p class="muted small" id="terms-internal-hint">사내망 안에서만 처리됩니다. 주소를 모르면 '규정·매뉴얼 PDF'로 진행하거나 이 단계를 건너뛰세요.</p>
       </div>
     </section>
 
     <div class="card">
       <div class="card-head">
-        <h2>약관·규정 근거 위치</h2>
-        <p class="muted small">초안의 문장마다 근거가 될 만한 조항을 찾아 조문 번호·쪽수와 함께 보여 줍니다.</p>
+        <h2>참고 규정 근거 위치</h2>
+        <p class="muted small">초안의 문장마다 근거가 될 만한 조항을 찾아 조문 번호·쪽수와 함께 보여 줍니다. 참고할 규정이 없으면 비워 두고 4단계로 넘어가도 됩니다.</p>
       </div>
       <div class="reg-meta" id="reg-meta"></div>
       <p class="disclaimer">이 기능은 법적 판단이 아니라 <strong>확인이 필요한 지점과 근거 후보</strong>를 짚는 검토 보조입니다. 실제 적용 여부는 원문 조항과 사내 규정을 직접 확인하세요.</p>
@@ -255,7 +263,7 @@
         </div>
         <label class="check-row">
           <input type="checkbox" id="include-terms" checked />
-          <span>약관 근거 검토 결과 포함</span>
+          <span>근거 규정 검토 결과 포함</span>
         </label>
         <div class="btn-row">
           <button class="btn" id="btn-export">문서 생성</button>
