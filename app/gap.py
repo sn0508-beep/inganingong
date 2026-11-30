@@ -14,19 +14,18 @@ from __future__ import annotations
 import re
 
 from .checklist import DIMENSIONS, DIMENSION_MAP, VAGUE_PATTERNS
+from .draftparse import META_LINE_RE, cells, is_form_row, is_table_row
 from .llm import LLMClient
 
 MAX_RULE_QUESTIONS = 16
 
 
-#: 머리말/서식 줄 (인계자·인수자·작성일 등) — 내용 점검 대상이 아니다.
-META_LINE_RE = re.compile(
-    r"^-?\s*(인계자|인수자|소속|부서\s*/\s*직무|직무|작성일|인수인계\s*기간|파일명)\s*[:：]"
-)
-
-
 def _content_lines(text: str) -> list:
-    """제목(#)·TODO·(작성…) 같은 뼈대 줄과 머리말을 제외한 실제 내용 줄."""
+    """제목(#)·TODO·(작성…) 같은 뼈대 줄과 머리말을 제외한 실제 내용 줄.
+
+    .docx 표가 `| 셀 | 셀 |` 로 펴져 들어오므로, 결재란·서명란 같은 서식 행은
+    내용이 아니라고 보고 점검에서도 덜어 낸다(내보내기와 같은 판단).
+    """
     lines = []
     for raw in (text or "").split("\n"):
         line = raw.strip()
@@ -35,6 +34,8 @@ def _content_lines(text: str) -> list:
         if line.upper().startswith("TODO") or re.match(r"^\(작성", line):
             continue
         if META_LINE_RE.match(line):
+            continue
+        if is_table_row(line) and is_form_row(cells(line)):
             continue
         lines.append(line)
     return lines
