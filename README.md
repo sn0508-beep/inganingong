@@ -26,7 +26,7 @@ git add -A && git commit -m "chore: 정적 시연 재빌드" && git push origin 
 | `index.html` | Flask 템플릿(`app/templates/index.html`)을 렌더링한 결과 |
 | `app.js`, `app.css` | 원본 `app/static/` 파일. 화면 로직은 서버 버전과 **같은 파일**을 씁니다 |
 | `demo-api.js` | 화면이 부르는 `/api/...` 호출을 가로채 브라우저 안에서 응답을 만드는 어댑터 (원본: `build/demo-api.js`) |
-| `demo-core.js` | 서버 계산(`app/gap.py` · `app/terms.py` · `app/export.py` · `app/masking.py`)을 옮긴 모듈 (원본: `build/demo-core.js`) |
+| `demo-core.js` | 서버 계산(`app/draftparse.py` · `app/gap.py` · `app/terms.py` · `app/export.py` · `app/masking.py`)을 옮긴 모듈 (원본: `build/demo-core.js`) |
 | `demo.css` | 정적 시연 안내 줄 스타일(기존 디자인은 그대로) (원본: `build/demo.css`) |
 | `data/` | 빌드가 내보낸 데이터 — 12항목 신호·질문 은행, 샘플 초안, 약관 조문 단위·IDF·용어 가중치, 자체 점검 기대값 |
 | `samples/` | 1단계에서 내려받아 업로드해 볼 샘플 파일 |
