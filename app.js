@@ -31,7 +31,7 @@ const state = {
   imageNote: "",
 };
 
-const STEP_LABELS = ["시작", "빈틈 점검", "약관·규정 근거", "내보내기"];
+const STEP_LABELS = ["시작", "빈틈 점검", "규정·매뉴얼 근거", "내보내기"];
 
 /* ------------------------------------------------------------------ */
 /* 공통 유틸                                                           */
@@ -284,7 +284,7 @@ function setStep(step) {
   const next = $("#btn-next");
   prev.disabled = step === 1;
   next.disabled = !canGoNext();
-  const labels = ["빈틈 점검 →", "약관 근거 확인 →", "내보내기 →"];
+  const labels = ["빈틈 점검 →", "규정 근거 확인 →", "내보내기 →"];
   next.textContent = labels[step - 1] || "다음";
   if (step === 4) next.style.visibility = "hidden";
   else next.style.visibility = "visible";
