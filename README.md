@@ -3,7 +3,7 @@
 > **후임자의 질문으로 인수인계서의 빈틈을 채우는 AI 도구**
 > 한양대학교 「인간-인공지능협업제품서비스설계」 팀 프로젝트 · 팀원 4명 · 5주
 
-**현재 상태: 기획·MVP 범위 확정 단계 (2026-11-30 기준)**
+**현재 상태: 기획·MVP 범위 확정, 프로토타입 v0.1 팀 검토 단계 (2026-12-01 기준)**
 
 **웹 프로토타입 데모 바로 보기 → <https://sn0508-beep.github.io/inganingong/>** (설치·로그인 없이 브라우저에서 바로 열립니다. 원본 코드는 `feature/web-prototype` 브랜치에 있습니다)
 
@@ -66,10 +66,10 @@
 
 | 이름 | GitHub | 역할·기여 | 저장소에 남긴 기록 |
 |---|---|---|---|
-| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 공기업·사기업 공통 약관·용어 매칭 범용화 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`(개인 아이디어 메모) |
+| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`(개인 아이디어 메모), `feature/web-prototype`의 `docs/prototype-v0.1.md`·`docs/test-history.md`·`app/` |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
 | 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본) |
-| 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화) | `idea-exploration-BYEON.md` |
+| 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `feature/web-prototype`의 `app/export.py`·`app/draftparse.py`·`tests/test_export_tables.py` |
 
 GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명이 일치하는 것을 확인해 적었고, 역할은 커밋·파일에 남은 범위에서만 정리했습니다. 초기 저장소·문서·프로토타입 골격은 이시내(@sn0508-beep)를 중심으로 구축하고 있으며, 세부 개발·홍보 역할은 팀 협의를 통해 확장 중입니다.
 
@@ -87,7 +87,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 | 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | ⬜ 진행 예정 |
 | 5주차 | 12/09 ~ 12/15 | 문서화·시연 정리, 동종 업계·커뮤니티 홍보와 피드백 수집, 최종 점검 | ⬜ 진행 예정 |
 
-**지금까지 확인되는 진행 상황 (2026-11-30 기준)**
+**지금까지 확인되는 진행 상황 (2026-12-01 기준)**
 
 - 2026-11-11 저녁 팀 회의로 주제 방향 확정
 - 2026-11-11 같은 날 팀원별 탐색 기록과 회의 전사본 업로드 (총 6개 문서)
@@ -101,7 +101,10 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-11-26 3단계 사내 표준약관 AI 연결·규정 PDF 폴백 구현 (@sn0508-beep, `feature/web-prototype` — `app/internal_terms.py`·`tests/test_internal_terms.py`·`tools/screenshot_terms.py` 신규, `.env.example`) — 3단계에서 사내 표준약관 AI 주소만 넣으면 그 기관 색인에서 조항을 받아 `조문 번호 · 쪽수 · 이유`로 보여 주고, 사내 AI가 없거나 연결되지 않으면 규정 PDF를 올려 같은 카드 형식으로 근거를 봅니다. 어느 쪽도 안 되면 "연동할 수 있는 사내 표준약관 AI를 찾지 못하였어요." 안내와 `다시 연결`·`규정 PDF 업로드로 진행하기` 버튼을 같은 카드에 둡니다. 자동 테스트 26건 추가(67 → 93 passed / 1 skipped)
 - 2026-11-28 약관·용어 매칭 범용 중립화 (@sn0508-beep, `feature/web-prototype` — `app/terms.py`·`app/checklist.py`·`tests/test_terms.py`) — 고정 용어 사전에 있던 특정 업종 전용어(전기사용계약·계약전력·전력량계 같은 전력 업종 용어)를 덜어내고, 올린 규정의 조문 제목·장에서 그 문서의 용어를 뽑아 쓰는 동적 추출을 도입해 공기업·사기업 약관에 함께 쓸 수 있게 했습니다. 12개 표준 항목의 예시 문구도 특정 업종에 치우치지 않게 다듬었습니다. 자동 테스트 16건 추가(93 → 109 passed / 1 skipped)
 - 2026-11-28 정적 데모 사이트 배포 (@sn0508-beep, `gh-pages` 브랜치 → GitHub Pages <https://sn0508-beep.github.io/inganingong/>) — 서버 없이 브라우저에서 1~4단계 화면을 그대로 눌러 볼 수 있는 시연본입니다. 원본 코드는 `feature/web-prototype`에 있고, `gh-pages`는 그 화면을 정적으로 빌드해 올린 결과물입니다
-- 2026-11-30 범용 소개·3단계 선택 안내 정리 (@sn0508-beep — `README.md`, 화면은 `feature/web-prototype`의 `app/templates/index.html`·`app/static/app.css`·`app/static/app.js`) — 소개 문구를 '공기업·일반 기업'으로 넓히고 기준일을 11/30으로 맞췄습니다. 3단계는 '참고 규정·매뉴얼 근거 연결(선택)'로 바꾸고, 별도 표준약관이 없는 회사도 '건너뛰고 4단계 문서 내보내기'로 바로 넘어갈 수 있게 했습니다. 데모 사이트에도 같이 반영
+- 2026-11-29 화면·샘플·프롬프트 중립 문구 정리 (@sn0508-beep, `feature/web-prototype` — `app/templates/index.html`·`app/static/app.js`·`app/llm.py`·`app/content.py`·`app/samples/`) — 화면·질문 프롬프트에 남은 특정 업종 표현을 덜어내고 가상 샘플을 업종 중립 예시로 다시 썼습니다. 정적 데모도 재배포(자체 점검 24건 통과)
+- 2026-11-30 범용 소개·3단계 선택 안내 정리 (@sn0508-beep — `README.md`, 화면은 `feature/web-prototype`의 `app/templates/index.html`·`app/static/app.css`·`app/static/app.js`) — 소개 문구를 '공기업·일반 기업'으로 넓히고 기준일을 맞췄습니다. 3단계는 '참고 규정·매뉴얼 근거 연결(선택)'로 바꾸고, 별도 표준약관이 없는 회사도 '건너뛰고 4단계 문서 내보내기'로 바로 넘어갈 수 있게 했습니다. 데모 사이트에도 같이 반영
+- 2026-11-30 4단계 내보내기 표 중심 정리·화면 개선 (@drum101014-dev, `feature/web-prototype` — `app/export.py`·`app/draftparse.py`(신규)·`app/checklist.py`·`app/gap.py`·`app/static/app.js`·`app/static/app.css`·`app/templates/index.html`·`tests/test_export_tables.py`(신규)) — 표로 된 초안을 표 형식 그대로 내보내고, 결재·서명란을 본문 분류에서 덜어내며, 같은 질문의 중복 답변을 한 번만 적도록 정리했습니다. 화면은 AI 연결 바를 한 줄로 줄이고, 2단계 답변한 질문 카드 접기·항목 필터를 넣었습니다. 자동 테스트 16건 추가(109 → 125 passed / 1 skipped), 정적 데모 재배포(자체 점검 31건 통과)
+- 2026-12-01 테스트·수정 이력 정리 (@sn0508-beep, `feature/web-prototype`의 `docs/test-history.md` 신설) — 두 브랜치의 커밋 기록을 날짜 순서로 훑어 구현·수정 내용과 그때 돌린 테스트 수를 표로 정리하고, README·설계 문서의 테스트 수 표기와 기준일을 맞췄습니다. 코드 변경 없음
 - `main`에는 아직 코드가 없고, 프로토타입 원본은 `feature/web-prototype`에서 검토 중입니다. `LICENSE`·실행 안내는 미정
 
 ---
