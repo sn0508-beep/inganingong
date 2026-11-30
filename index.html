@@ -48,42 +48,39 @@
 <main>
   <!-- ============================ 1단계 ============================ -->
   <section class="panel is-active" id="panel-1">
-    <section class="ai-mode" id="ai-mode" aria-labelledby="ai-mode-title">
-      <div class="ai-mode-head">
-        <div class="ai-mode-title">
-          <strong id="ai-mode-title">AI 연결 환경</strong>
-          <span class="muted small">이 환경에서 AI를 어디까지 쓸지 고릅니다. 나중에 바꿔도 됩니다.</span>
+    <section class="ai-mode ai-mode-compact" id="ai-mode" aria-labelledby="ai-mode-title">
+      <div class="ai-mode-bar">
+        <strong class="ai-mode-title" id="ai-mode-title">AI 연결 환경</strong>
+        <div class="ai-mode-options" role="radiogroup" aria-label="AI 연결 환경">
+          
+          <label class="ai-option" title="사내 AI (텍스트+그림) — 텍스트+그림">
+            <input type="radio" name="ai-mode" value="internal_multimodal"  />
+            <span class="ai-option-name">사내 AI</span>
+            <span class="ai-option-cap">텍스트+그림</span>
+          </label>
+          
+          <label class="ai-option" title="사내 AI (텍스트만) — 텍스트만">
+            <input type="radio" name="ai-mode" value="internal_text"  />
+            <span class="ai-option-name">사내 AI</span>
+            <span class="ai-option-cap">텍스트만</span>
+          </label>
+          
+          <label class="ai-option" title="외부 AI 연동 (민감정보 가림) — 민감정보 가림">
+            <input type="radio" name="ai-mode" value="external_masked"  />
+            <span class="ai-option-name">외부 AI 연동</span>
+            <span class="ai-option-cap">민감정보 가림</span>
+          </label>
+          
+          <label class="ai-option" title="AI 미연결 (기본 규칙 점검) — 기본 규칙 점검">
+            <input type="radio" name="ai-mode" value="offline_rules" checked />
+            <span class="ai-option-name">AI 미연결</span>
+            <span class="ai-option-cap">기본 규칙 점검</span>
+          </label>
+          
         </div>
         <span class="ai-status is-check" id="ai-mode-status">
           <span class="dot"></span><span id="ai-mode-status-text">연결 확인 중…</span>
         </span>
-      </div>
-      <div class="ai-mode-options" role="radiogroup" aria-label="AI 연결 환경">
-        
-        <label class="ai-option" title="사내 AI (텍스트+그림)">
-          <input type="radio" name="ai-mode" value="internal_multimodal"  />
-          <span class="ai-option-name">사내 AI</span>
-          <span class="ai-option-cap">텍스트+그림</span>
-        </label>
-        
-        <label class="ai-option" title="사내 AI (텍스트만)">
-          <input type="radio" name="ai-mode" value="internal_text"  />
-          <span class="ai-option-name">사내 AI</span>
-          <span class="ai-option-cap">텍스트만</span>
-        </label>
-        
-        <label class="ai-option" title="외부 AI 연동 (민감정보 가림)">
-          <input type="radio" name="ai-mode" value="external_masked"  />
-          <span class="ai-option-name">외부 AI 연동</span>
-          <span class="ai-option-cap">민감정보 가림</span>
-        </label>
-        
-        <label class="ai-option" title="AI 미연결 (기본 규칙 점검)">
-          <input type="radio" name="ai-mode" value="offline_rules" checked />
-          <span class="ai-option-name">AI 미연결</span>
-          <span class="ai-option-cap">기본 규칙 점검</span>
-        </label>
-        
       </div>
       <div class="ai-mode-detail" id="ai-mode-detail"></div>
       <div class="ai-notice-wrap" id="ai-notice" hidden></div>
@@ -152,6 +149,7 @@
         <div class="card-head">
           <h2>작성 가이드 — 인수인계서 표준 12항목</h2>
           <p class="muted">2단계 점검은 이 12개 항목을 그대로 기준으로 씁니다.</p>
+          <p class="example-note">아래 ‘예시’는 다른 업무(고객지원·계약)를 가정해 쓴 예시 문장입니다. 현장·정비·생산처럼 다른 일을 한다면 내 업무에 맞게 바꿔 쓰세요.</p>
         </div>
         <div class="guide-list" id="guide-list">
           
@@ -350,6 +348,7 @@
           <h2>항목별 점검</h2>
           <p class="muted small">막대는 초안 기준, 옅은 부분은 답변으로 채워진 몫입니다.</p>
         </div>
+        <p class="sidebar-hint">항목을 누르면 오른쪽 질문이 <b>그 항목만</b> 보입니다. 다시 누르면 전체로 돌아옵니다.</p>
         <div id="coverage-list" class="coverage-list"></div>
       </aside>
 
@@ -366,6 +365,7 @@
             <button class="chip-tab" data-filter="skipped">건너뜀</button>
           </div>
         </div>
+        <div id="question-scope" class="scope-banner" hidden></div>
         <div id="question-list" class="question-list"></div>
       </div>
     </div>

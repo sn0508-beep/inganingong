@@ -211,6 +211,52 @@ ANSWER_SAMPLE = {
     "documents::path": {"text": "계약 서식 원본은 공유드라이브 고객지원/계약/_양식 폴더에 있습니다.", "skipped": False},
 }
 
+#: .docx 표를 파서가 편 그대로의 초안(가상 데이터) — 표 중심 내보내기·서식 행 제외를
+#: 서버와 똑같이 하는지 대조하는 데 쓴다(tests/test_export_tables.py 와 같은 자료).
+RAIL_DRAFT = """\
+| 전동차 검수 근무 인수인계서(2026년 11월 30일 월요일) | 결재 | 인계자 | 인수자 | 팀 장 |
+|  |  | 홍길동 (인) | 김철수 (인) |  |
+| 소 속 | OO차량사업소 검수팀 | 근무 교대 | 주간조 → 야간조 |
+| 작성 일시 | 2026. 11. 30.(월) 17:30 | 인계 / 인수자 | 대리 홍길동 / 주임 김철수 |
+1. 금일 편성별 작업 및 입·출고 현황
+| 편성번호 | 검수종류 | 작업위치 | 진행상태 | 비고 (특이사항) |
+| 312편성 | 일상검수 | 검수고 2번선 | 완료 | 18:10 출고 대기 (출고 전 팬터그래프 압상력 재확인 요망) |
+| 341편성 | 임시검수 | 유치선 7번선 | 완료 | 운행 중 승객실 출입문 이음 발생 건 → 도어 행거 롤러 조정 완료 |
+| 308편성 | 중정비입고 | 중수선 1번선 | 대기 | 명일 09:00 작업 개시 예정 (전원 차단 및 접지 상태 유지) |
+2. 주요 고장 조치 및 중점 확인 사항
+| 구 분 | 인계 및 중점 점검 세부 내용 |
+| 325편성(월상검수 잔여) | • 보조전원장치(SIV) 냉각팬 소음 간헐적 발생 확인 |
+3. 자재 불출 및 공기구·계측기 인계 현황
+| 주요 소모품불출 내역 | • 판토그래프 습판 2조(312편성 교체), 제동제륜자 4개(325편성 교체) |
+| 공기구 및계측기 현황 | • 디지털 절연저항계 2대, 토크렌치 3개 반납 완료 |
+4. 안전 및 기타 전달 사항
+| • [작업장 안전] 검수고 4번선 피트(Pit) 내 오일 누유 닦아낸 상태이나 바닥면 미끄럼 주의• [전차선 단전] 명일 새벽 01:00 ~ 04:00 검수고 1~3번선 전차선 단전 작업 예정이므로 접지봉 체결 확인 |
+"""
+
+#: 같은 답이 달린 질문 두 개 · 줄바꿈 답변 · 파이프가 든 답변 · 미답변 하나 —
+#: 답변 묶기와 표 칸 다듬기를 한 번에 대조한다.
+EXPORT_QUESTIONS = [
+    {"id": "routine::deadline", "dimension": "routine", "dimension_label": "일상·정기 업무",
+     "question": "정기 업무의 정확한 마감일을 적어 주세요.", "answer": "매월 3영업일까지 팀장에게 보고합니다.",
+     "status": "answered", "why": "", "priority": "high"},
+    {"id": "routine::channel", "dimension": "routine", "dimension_label": "일상·정기 업무",
+     "question": "결과물을 어느 시스템에 올리는지 적어 주세요.", "answer": "매월 3영업일까지 팀장에게 보고합니다.",
+     "status": "answered", "why": "", "priority": "high"},
+    {"id": "exception::criteria", "dimension": "exception", "dimension_label": "예외·돌발 상황 대응",
+     "question": "판단 기준은?",
+     "answer": "금액이 50만원을 넘으면 팀장 승인.\n기간이 3일을 넘으면 본부장 보고.",
+     "status": "answered", "why": "", "priority": "high"},
+    {"id": "contacts::channel", "dimension": "contacts", "dimension_label": "연락처·협력 체계",
+     "question": "연락처를 적어 주세요", "answer": "A업체 가나다 과장 010-1234-5678 | 문자 우선",
+     "status": "answered", "why": "담당자 부재 시 업무가 멈춥니다", "priority": "high"},
+    {"id": "verify::how", "dimension": "verify", "dimension_label": "검증·확인 방법",
+     "question": "무엇과 대조하나요?", "answer": "", "status": "unanswered",
+     "why": "틀렸을 때 정정 절차가 없습니다", "priority": "high"},
+]
+
+#: 그림 보완 메모(여러 줄) — 표 칸 안 줄나눔(<br>)을 대조한다.
+IMAGE_CASE = {"image_note": "3쪽 조직도 — 계약팀 3명 · 요금팀 5명\n4쪽 배치표 — 야간조 2명", "image_count": 2}
+
 EXPORT_META = {
     "author": "김하늘 대리",
     "successor": "이도윤 주임",
@@ -254,6 +300,7 @@ def expected_data(repo: Path, mods: dict) -> dict:
         "sample": slim_analysis(gap.assess(sample, {})),
         "sample_answered": slim_analysis(gap.assess(sample, ANSWER_SAMPLE)),
         "template": slim_analysis(gap.assess(mods["TEMPLATE_TEXT"], {})),
+        "table": slim_analysis(gap.assess(RAIL_DRAFT, {})),
     }
 
     mask_cases = [
@@ -286,12 +333,22 @@ def expected_data(repo: Path, mods: dict) -> dict:
 
     analysis = gap.assess(sample, ANSWER_SAMPLE)
     markdown, plain = export.build(EXPORT_META, sample, analysis, match)
+    image_markdown, image_plain = export.build(
+        EXPORT_META, sample, analysis, None,
+        image_note=IMAGE_CASE["image_note"], image_count=IMAGE_CASE["image_count"])
+    table_analysis = {"questions": EXPORT_QUESTIONS, "summary": {}, "stats": {}}
+    table_markdown, table_plain = export.build({}, RAIL_DRAFT, table_analysis)
     return {
         "analyses": analyses,
         "masked": masked,
         "terms": terms_expected,
         "export": {"markdown": markdown, "text": plain,
                    "filename": export.filename(EXPORT_META)},
+        "export_image": {"markdown": image_markdown, "text": image_plain,
+                         "case": IMAGE_CASE},
+        "export_table": {"markdown": table_markdown, "text": table_plain,
+                         "questions": EXPORT_QUESTIONS},
+        "rail_draft": RAIL_DRAFT,
         "answers": ANSWER_SAMPLE,
         "meta": EXPORT_META,
     }

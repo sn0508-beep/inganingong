@@ -177,12 +177,50 @@
     if (doc.text !== expected.export.text) reportDiff('text', doc.text, expected.export.text);
 
     const imageDoc = DEMO_CORE.buildExport(expected.meta, samples.sample_text, analysis, null, {
-      checklist, now: '2026-11-28 14:00', image_note: '3쪽 조직도 — 계약팀 3명 · 요금팀 5명', image_count: 2,
+      checklist, now: '2026-11-28 14:00',
+      image_note: expected.export_image.case.image_note,
+      image_count: expected.export_image.case.image_count,
     });
     check('export · 그림 보완 절 포함', imageDoc.markdown.includes('## 그림 속 내용 보완'), true);
     check('export · 약관 근거 제외', imageDoc.markdown.includes('## 검토한 근거 규정'), false);
+    check('export · 그림 보완 문서', imageDoc.markdown, expected.export_image.markdown);
+    if (imageDoc.markdown !== expected.export_image.markdown) {
+      reportDiff('image markdown', imageDoc.markdown, expected.export_image.markdown);
+    }
 
-    line('head', '5) 브라우저 기능');
+    line('head', '5) 표 중심 내보내기 (app/draftparse.py · app/export.py)');
+    const tableAnalysis = DEMO_CORE.assess(expected.rail_draft, {}, checklist);
+    const slimTable = {
+      coverage: tableAnalysis.coverage.map((row) => ({
+        key: row.key, status: row.status, draft_ratio: row.draft_ratio, effective_ratio: row.effective_ratio,
+      })),
+      questions: tableAnalysis.questions.map((q) => ({
+        id: q.id, dimension: q.dimension, priority: q.priority, status: q.status,
+        source: q.source, signal: q.signal === undefined ? null : q.signal,
+      })),
+      stats: tableAnalysis.stats,
+      summary: tableAnalysis.summary,
+    };
+    const expTable = expected.analyses.table;
+    check('analyze table · 커버리지', slimTable.coverage, expTable.coverage);
+    check('analyze table · 질문 목록', slimTable.questions, expTable.questions);
+    check('analyze table · 통계', slimTable.stats, expTable.stats);
+    check('analyze table · 요약', slimTable.summary, expTable.summary);
+
+    const tableDoc = DEMO_CORE.buildExport({}, expected.rail_draft, {
+      questions: expected.export_table.questions, summary: {}, stats: {},
+    }, null, { checklist, now: '2026-11-28 14:00', image_note: '', image_count: 0 });
+    if (check('export · 표 중심 문서', tableDoc.markdown, expected.export_table.markdown)) {
+      /* 본문이 같으면 텍스트 변환도 같아야 한다 */
+    } else {
+      reportDiff('table markdown', tableDoc.markdown, expected.export_table.markdown);
+    }
+    check('export · 표 중심 일반 텍스트', tableDoc.text, expected.export_table.text);
+    if (tableDoc.text !== expected.export_table.text) {
+      reportDiff('table text', tableDoc.text, expected.export_table.text);
+    }
+
+    line('head', '6) 브라우저 기능');
     check('압축 해제(DecompressionStream) 지원', typeof DecompressionStream !== 'undefined', true);
     check('정규식 lookbehind 지원', (() => { try { new RegExp('(?<=[.다요음])\\s+'); return true; } catch (e) { return false; } })(), true);
   } catch (error) {

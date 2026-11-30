@@ -160,6 +160,8 @@
       if (line.toUpperCase().startsWith('TODO')) return;
       if (test('^\\(작성', line)) return;
       if (test(META_LINE_RE, line)) return;
+      // 결재란·서명란 같은 서식 행은 내용이 아니라고 보고 점검에서도 덜어 낸다(내보내기와 같은 판단).
+      if (isTableRow(line) && isFormRow(cells(line))) return;
       lines.push(line);
     });
     return lines;
@@ -669,7 +671,206 @@
   CORE.tokenize = tokenize;
 
   /* ================================================================== */
-  /* 4) 내보내기 (app/export.py)                                        */
+  /* 4) 초안 나누기 (app/draftparse.py)                                  */
+  /* ================================================================== */
+
+  //: 문서 정보를 담은 머리말 행의 첫 칸 → 내보내기 문서 정보 키
+  const META_ROW_KEYS = {
+    '인계자': 'author',
+    '인수자': 'successor',
+    '소속': 'team',
+    '부서': 'team',
+    '부서·직무': 'team',
+    '직무': 'team',
+    '인수인계기간': 'period',
+  };
+
+  //: 서명·결재란 표시 — 이런 행은 내용이 아니라 서식이다.
+  const SIGNATURE_RE = '\\(인\\)|（인）|\\(사인\\)|\\(서명\\)|㊞|날인';
+
+  //: 결재란 머리말로 흔히 쓰는 낱말. 한 행에 둘 이상 있으면 서식 행으로 본다.
+  const APPROVAL_WORDS = ['결재', '인계자', '인수자', '팀장', '대표자', '확인자', '승인자'];
+
+  //: 표 머리말 행을 알아보는 낱말. 값 행에는 잘 쓰이지 않는다.
+  const HEADER_WORDS = [
+    '구분', '항목', '내용', '번호', '일시', '일자', '기간', '상태', '비고', '명칭',
+    '위치', '담당', '부서', '역할', '주기', '마감', '산출물', '제목', '조항', '근거',
+    '방법', '목록', '이름', '연락처', '금액', '종류', '건수', '순번', '단계', '대상',
+    '성명', '소속', '직위', '현황', '세부',
+  ];
+
+  //: 표에 머리말 행이 없을 때 붙이는 기본 머리말(칸 수별).
+  const SYNTHETIC_HEADERS = {
+    1: ['내용'],
+    2: ['구분', '내용'],
+    3: ['구분', '항목', '내용'],
+    4: ['구분', '항목', '담당', '내용'],
+  };
+
+  //: 항목 '신호'로는 잘 안 잡히지만 현장 인수인계서에 자주 나오는 낱말 → 담을 항목.
+  //: 신호(DIMENSIONS)와 분리해 둔 이유: 신호는 빈틈 점검 비율 계산에도 쓰이므로,
+  //: 여기에 낱말을 더하면 문서 완성도 점수가 같이 흔들린다. 이 힌트는 내보낼 때
+  //: "어느 항목에 담을까"를 정하는 데만 쓴다.
+  const FIELD_HINTS = [
+    ['routine', ['자재|소모품|공기구|계측기|비품|불출', '공구\\s*(실|관리|반납)']],
+    ['exception', ['안전|단전|위험|접지|보호구', '사고\\s*예방|주의\\s*사항|작업\\s*전\\s*확인']],
+  ];
+
+  function squash(text) {
+    return String(text == null ? '' : text).replace(/\s+/g, '');
+  }
+
+  function isTableRow(line) {
+    return line.replace(/^\s+/, '').charAt(0) === '|';
+  }
+
+  /** `| a | b |` → ['a', 'b'] (양끝 파이프는 버린다). */
+  function cells(line) {
+    return line.trim().replace(/^\|+|\|+$/g, '').split('|').map((cell) => cell.trim());
+  }
+
+  /** 머리말 행의 첫 칸이 문서 정보 항목이면 그 키를 돌려준다. */
+  function metaKey(label) {
+    return META_ROW_KEYS[squash(label).replace(/\//g, '')] || '';
+  }
+
+  /** 결재란·서명란·문서 머리말처럼 '내용'이 아닌 표 행인지. */
+  function isFormRow(row) {
+    if (row.some((cell) => test(SIGNATURE_RE, cell))) return true;
+    if (!row.some((cell) => cell)) return true;
+    const first = squash(row[0]);
+    if (!first) return false;
+    if (metaKey(row[0])) return true;
+    if (['파일명', '문서번호', '작성자', '작성일', '근무교대']
+      .some((key) => first.indexOf(squash(key)) === 0)) return true;
+    const approval = row.filter((cell) => APPROVAL_WORDS.indexOf(squash(cell)) !== -1).length;
+    return approval >= 2;
+  }
+
+  /** 초안의 머리말 행·`- 인계자: …` 줄에서 문서 정보를 읽는다(비어 있을 때만 쓴다). */
+  function formMeta(lines) {
+    const found = {};
+    const usable = (value) => value && ['(미정)', '(미입력)', '-'].indexOf(value) === -1;
+    lines.forEach((raw) => {
+      const line = String(raw == null ? '' : raw).trim();
+      if (!line) return;
+      if (isTableRow(line)) {
+        const row = cells(line);
+        const key = row.length ? metaKey(row[0]) : '';
+        if (key && row.length > 1) {
+          const value = row[1].trim();
+          if (usable(value) && !(key in found)) found[key] = value;
+        }
+        return;
+      }
+      const match = line.match(/^[-•·]?\s*(인계자|인수자|소속|부서\s*\/\s*직무|직무|인수인계\s*기간)\s*[:：]\s*(.+)$/);
+      if (match) {
+        const key = metaKey(match[1]);
+        const value = match[2].trim();
+        if (key && usable(value) && !(key in found)) found[key] = value;
+      }
+    });
+    return found;
+  }
+
+  /** 표의 첫 행이 머리말인지(값 행이면 기본 머리말을 새로 붙인다). */
+  function looksLikeHeader(row) {
+    const filled = row.filter((cell) => cell);
+    if (filled.length < 2) return false;
+
+    function headerish(cell) {
+      const text = String(cell).trim();
+      if (!text || text.length > 20) return false;
+      if (test('(다|요|함|음|것|바람|예정|요망)$', text)) return false;
+      const squashed = squash(text);
+      return HEADER_WORDS.some((word) => squashed.indexOf(word) !== -1);
+    }
+
+    const hits = filled.filter(headerish).length;
+    return hits >= Math.max(2, Math.trunc((filled.length + 1) / 2));
+  }
+
+  function syntheticHeader(width) {
+    if (SYNTHETIC_HEADERS[width]) return SYNTHETIC_HEADERS[width].slice();
+    const header = ['구분'];
+    for (let number = 2; number < width; number += 1) header.push('항목 ' + number);
+    header.push('내용');
+    return header;
+  }
+
+  /** 초안을 ['table', [행…]] / ['line', 한 줄] 조각으로 나눈다(순서 유지). */
+  function segments(draft) {
+    const out = [];
+    String(draft || '').split('\n').forEach((raw) => {
+      const line = raw.trim();
+      if (!line) return;
+      if (isTableRow(line)) {
+        if (out.length && out[out.length - 1][0] === 'table') out[out.length - 1][1].push(line);
+        else out.push(['table', [line]]);
+      } else {
+        out.push(['line', line]);
+      }
+    });
+    return out;
+  }
+
+  /** 연속된 표 행을 표 단위로 자른다(칸 수가 바뀌거나 서식 행이 끼면 끊는다). */
+  function splitBlocks(rows) {
+    const blocks = [];
+    let current = [];
+    rows.forEach((row) => {
+      if (isFormRow(row)) {
+        if (current.length) { blocks.push(current); current = []; }
+        return;
+      }
+      if (current.length && row.length !== current[0].length) {
+        blocks.push(current);
+        current = [];
+      }
+      current.push(row);
+    });
+    if (current.length) blocks.push(current);
+    return blocks;
+  }
+
+  /** 한 줄이 각 표준 항목에 얼마나 가까운지(신호 일치 + 항목 이름 낱말 가산). */
+  function dimensionScores(line, dims) {
+    const scores = {};
+    dims.forEach((dim) => {
+      let score = 0;
+      dim.signals.forEach((signal) => {
+        if (signal.patterns.some((pattern) => firstMatch(pattern, line, 'i'))) score += 1;
+      });
+      dim.label.split('·').forEach((part) => {
+        const trimmed = part.trim();
+        if (trimmed.length >= 2 && line.indexOf(trimmed) !== -1) score += 2;
+      });
+      if (score) scores[dim.key] = score;
+    });
+    return scores;
+  }
+
+  /** 점수가 가장 높은 항목. 같은 점수면 표준 항목 순서가 앞선 쪽을 쓴다. */
+  function bestDimension(scores, dims) {
+    let best = '';
+    let bestScore = 0;
+    dims.forEach((dim) => {
+      const score = scores[dim.key] || 0;
+      if (score > bestScore) { best = dim.key; bestScore = score; }
+    });
+    return [best, bestScore];
+  }
+
+  /** 현장 업무 낱말이 있으면 그 낱말에 어울리는 항목을 돌려준다(없으면 빈 문자열). */
+  function fieldDimension(text) {
+    for (const [key, patterns] of FIELD_HINTS) {
+      if (patterns.some((pattern) => test(pattern, text, 'i'))) return key;
+    }
+    return '';
+  }
+
+  /* ================================================================== */
+  /* 5) 내보내기 (app/export.py)                                        */
   /* ================================================================== */
 
   const EXPORT_META_LINE_RE = '^-?\\s*(인계자|인수자|소속|부서\\s*/\\s*직무|직무|작성일|인수인계\\s*기간|파일명)\\s*[:：]';
@@ -689,6 +890,14 @@
     ['업무 개요', 'scope'], ['담당 업무', 'scope'], ['개요', 'scope'],
   ];
 
+  //: 초안에 이렇게 적힌 줄은 '업무 서술'로 보아 업무 개요로 보낸다.
+  const SCOPE_FALLBACK_RE = '(접수|처리|담당|관리|등록|회신|안내|작성|보고|검토)';
+
+  const NUMBERED_HEADING_RE = /^\d+[).]\s+(?=\S)/;
+
+  //: 표 칸 안에서 글머리 기호가 이어질 때 줄을 나누는 표시
+  const BULLET_SPLIT_RE = /\s*•\s*/g;
+
   function headingDimension(line) {
     const heading = line.replace(/^#+/, '').trim();
     for (const [needle, key] of HEADING_HINTS) {
@@ -699,27 +908,219 @@
 
   function isHeading(line) {
     return line.startsWith('#')
-      || test('^\\d+[).]\\s+\\S', line)
+      || NUMBERED_HEADING_RE.test(line)
       || test('^[□■○●▸▶]\\s*\\S', line);
   }
 
-  function dimensionOf(line, dims) {
-    let best = '';
-    let bestScore = 0;
-    dims.forEach((dim) => {
-      let score = 0;
-      dim.signals.forEach((signal) => {
-        if (signal.patterns.some((pattern) => firstMatch(pattern, line, 'i'))) score += 1;
-      });
-      dim.label.split('·').forEach((part) => {
-        const trimmed = part.trim();
-        if (trimmed.length >= 2 && line.indexOf(trimmed) !== -1) score += 2;
-      });
-      if (score > bestScore) { best = dim.key; bestScore = score; }
+  /** 한 줄짜리 문장으로 다듬는다(표 칸 안에서 줄바꿈이 표 문법을 깨지 않게). */
+  function clean(value) {
+    return String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * 표 한 칸에 넣을 문자열로 다듬는다.
+   * - `|`는 표 칸 구분자와 겹치므로 `/`로 바꾼다.
+   * - 줄바꿈과 이어 붙은 글머리 기호(`• …• …`)는 `<br>`로 바꿔 한 칸 안에서 줄을 나눈다.
+   */
+  function cell(value, multiline) {
+    let text = String(value == null ? '' : value).trim();
+    if (multiline === false) {
+      text = clean(text);
+    } else {
+      text = text.replace(/\r\n/g, '\n');
+      text = text.replace(/\n+/g, '<br>');
+      text = text.replace(BULLET_SPLIT_RE, '<br>• ');
+      text = text.replace(/^(<br>)+/, '');
+      text = text.replace(/[ \t]+/g, ' ');
+    }
+    return text.replace(/\|/g, '/');
+  }
+
+  /** 초안을 항목별 항목 목록으로 나눈다. → {assigned, unassigned} */
+  function classify(draft, dims) {
+    const assigned = {};
+    dims.forEach((dim) => { assigned[dim.key] = []; });
+    const unassigned = [];
+    let current = null;
+    let caption = null;
+
+    function push(key, item) {
+      const bucket = (key && assigned[key]) ? assigned[key] : unassigned;
+      if (caption) {
+        bucket.push({ kind: 'caption', text: caption });
+        caption = null;
+      }
+      bucket.push(item);
+    }
+
+    segments(draft).forEach(([kind, payload]) => {
+      if (kind === 'table') {
+        splitBlocks(payload.map(cells)).forEach((block) => {
+          const scores = {};
+          block.forEach((row) => {
+            const rowText = row.filter((entry) => entry).join(' | ');
+            const rowScores = dimensionScores(rowText, dims);
+            Object.keys(rowScores).forEach((key) => {
+              scores[key] = (scores[key] || 0) + rowScores[key];
+            });
+          });
+          let [key, score] = bestDimension(scores, dims);
+          if (score <= 1) {
+            const allText = [];
+            block.forEach((row) => row.forEach((entry) => { if (entry) allText.push(entry); }));
+            key = fieldDimension(allText.join(' | ')) || key;
+          }
+          if (current) key = current;
+          const widest = Math.max.apply(null, block.map((row) => row.length));
+          if (widest === 1) {
+            // 한 칸짜리 표는 표로 그리지 않고 본문 줄로 옮긴다(칸 하나짜리 표는 읽기만 나쁘다).
+            block.forEach((row) => push(key, { kind: 'text', text: row[0] }));
+            return;
+          }
+          push(key, { kind: 'table', rows: block, has_header: looksLikeHeader(block[0]) });
+        });
+        return;
+      }
+
+      const line = payload;
+      if (isHeading(line)) {
+        const hint = headingDimension(line);
+        current = hint;
+        if (!hint && NUMBERED_HEADING_RE.test(line)) {
+          // 항목을 정하지 못한 절 제목은 버리지 않고 다음 표·문장의 제목으로 붙인다.
+          const title = line.replace(NUMBERED_HEADING_RE, ' ').trim();
+          caption = title || null;
+        }
+        return;
+      }
+      if (line.toUpperCase().indexOf('TODO') === 0 || test(EXPORT_META_LINE_RE, line)) return;
+
+      const text = line.replace(/^[-•·]\s*/, '');
+      let key;
+      if (current) {
+        key = current;
+      } else {
+        let score;
+        [key, score] = bestDimension(dimensionScores(text, dims), dims);
+        if (score <= 1) key = fieldDimension(text) || key;
+        if (!key && test(SCOPE_FALLBACK_RE, text)) key = 'scope';
+      }
+      push(key, { kind: 'text', text });
     });
-    if (bestScore) return [best, bestScore];
-    if (test('(접수|처리|담당|관리|등록|회신|안내|작성|보고|검토)', line)) return ['scope', 1];
-    return ['', 0];
+
+    return { assigned, unassigned };
+  }
+
+  /** 표 한 덩어리를 마크다운 표 줄로 만든다(머리말 행 + 구분선 + 값 행). */
+  function tableLines(block) {
+    const rows = block.rows;
+    const width = Math.max.apply(null, rows.map((row) => row.length));
+    let header;
+    let body;
+    if (block.has_header) {
+      header = rows[0];
+      body = rows.slice(1);
+    } else {
+      header = syntheticHeader(width);
+      body = rows;
+    }
+
+    const lines = ['| ' + header.map((entry) => cell(entry)).join(' | ') + ' |'];
+    const divider = [];
+    for (let i = 0; i < width; i += 1) divider.push('---');
+    lines.push('| ' + divider.join(' | ') + ' |');
+    body.forEach((row) => {
+      const padded = row.slice();
+      while (padded.length < width) padded.push('');
+      lines.push('| ' + padded.map((entry) => cell(entry)).join(' | ') + ' |');
+    });
+    return lines;
+  }
+
+  /** 본문 줄들을 `| 순번 | 내용 |` 표로 만든다(줄글 대신 표로 훑어 읽게). */
+  function textTable(texts, start) {
+    const first = start || 1;
+    const lines = ['| 순번 | 내용 |', '| --- | --- |'];
+    texts.forEach((text, offset) => {
+      lines.push('| ' + (first + offset) + ' | ' + cell(text) + ' |');
+    });
+    return lines;
+  }
+
+  /** 한 항목의 내용(제목·표·본문)을 마크다운으로 낸다. 덩어리마다 빈 줄 하나. */
+  function renderItems(markdown, items) {
+    let buffer = [];
+    let number = 1;
+
+    function flushText() {
+      if (!buffer.length) return;
+      markdown.push.apply(markdown, textTable(buffer, number));
+      markdown.push('');
+      number += buffer.length;
+      buffer = [];
+    }
+
+    items.forEach((item) => {
+      if (item.kind === 'text') {
+        buffer.push(item.text);
+        return;
+      }
+      flushText();
+      if (item.kind === 'caption') {
+        markdown.push('**' + clean(item.text) + '**');
+        markdown.push('');
+      } else if (item.kind === 'table') {
+        markdown.push.apply(markdown, tableLines(item));
+        markdown.push('');
+      }
+    });
+    flushText();
+
+    if (!markdown.length || markdown[markdown.length - 1] !== '') markdown.push('');
+  }
+
+  /** 같은 답이 달린 질문끼리 묶는다(답은 한 번만 적고, 질문은 한 칸에 모은다). */
+  function groupAnswers(questions) {
+    const groups = [];
+    const index = {};
+    questions.forEach((question) => {
+      const answer = String((question && question.answer) || '').trim();
+      if (!clean(answer)) return;
+      // 묶는 기준은 공백을 접은 문장, 실제로 적는 값은 줄바꿈을 살린 원문
+      const key = clean(answer).toLowerCase();
+      if (key in index) groups[index[key]][1].push(question);
+      else { index[key] = groups.length; groups.push([answer, [question]]); }
+    });
+    return groups;
+  }
+
+  /** 질문·답변을 `| 확인 항목 | 답변 |` 표로 낸다. */
+  function renderAnswers(markdown, questions) {
+    if (!questions.length) return;
+    markdown.push('**추가 확인한 내용**');
+    markdown.push('');
+    markdown.push('| 확인 항목 | 답변 |');
+    markdown.push('| --- | --- |');
+    groupAnswers(questions).forEach(([answer, group]) => {
+      let asked;
+      if (group.length === 1) asked = cell(group[0].question);
+      // 같은 답이 달린 질문은 한 칸에 모아 답을 한 번만 적는다.
+      else asked = group.map((question) => '· ' + cell(question.question)).join('<br>');
+      markdown.push('| ' + asked + ' | ' + cell(answer) + ' |');
+    });
+    markdown.push('');
+  }
+
+  function renderOpenQuestions(markdown, questions) {
+    if (!questions.length) return;
+    markdown.push('**확인 필요**');
+    markdown.push('');
+    markdown.push('| 확인할 질문 | 왜 필요한가 |');
+    markdown.push('| --- | --- |');
+    questions.forEach((question) => {
+      markdown.push('| ' + cell(question.question) + ' | ' + cell(question.why) + ' |');
+    });
+    markdown.push('');
   }
 
   function nowStamp(now) {
@@ -743,61 +1144,60 @@
     const imageNote = String(opts.image_note || '').trim();
     const imageCount = Number(opts.image_count || 0) || 0;
 
-    const assigned = {};
-    dims.forEach((dim) => { assigned[dim.key] = []; });
-    const unassigned = [];
-    let current = null;
+    const m = {};
+    Object.keys(meta || {}).forEach((key) => { m[key] = meta[key]; });
 
-    String(draft || '').split('\n').forEach((raw) => {
-      const line = raw.trim();
-      if (!line) return;
-      if (isHeading(line)) { current = headingDimension(line); return; }
-      if (line.toUpperCase().startsWith('TODO') || test(EXPORT_META_LINE_RE, line)) return;
-      const text = line.replace(/^[-•·]\s*/, '');
-      if (current) { assigned[current].push(text); return; }
-      const [key, score] = dimensionOf(text, dims);
-      if (key && score > 0) assigned[key].push(text);
-      else unassigned.push(text);
+    // 화면에서 비워 둔 문서 정보는 초안 머리말(인계자·소속·기간 …)에서 채운다.
+    const derived = formMeta(String(draft || '').split('\n'));
+    ['author', 'successor', 'team', 'period'].forEach((key) => {
+      if (!String(m[key] || '').trim() && derived[key]) m[key] = derived[key];
     });
 
-    const m = meta || {};
+    const { assigned, unassigned } = classify(draft || '', dims);
+
     const md = [];
     md.push('# 인수인계서 — ' + (m.team || '업무 인수인계'));
     md.push('');
     md.push('| 항목 | 내용 |');
     md.push('| --- | --- |');
     [['인계자', 'author'], ['인수자', 'successor'], ['부서·직무', 'team'],
-      ['인수인계 기간', 'period'], ['작성 기준', 'base'], ['문서 생성', 'generated']]
+      ['인수인계 기간', 'period'], ['작성 기준', 'base']]
       .forEach(([label, key]) => {
-        let value = m[key] || (key === 'successor' ? '(미정)' : '');
-        if (key === 'generated') value = now + ' · 인수인계서 AI 프로토타입(가상 데모)';
-        md.push('| ' + label + ' | ' + value + ' |');
+        let value = clean(m[key]);
+        // 비워 둔 칸은 빈칸으로 두지 않는다('인수인계 기간'이 비어 보이던 문제).
+        if (!value) value = key === 'successor' ? '(미정)' : '(미입력)';
+        md.push('| ' + label + ' | ' + cell(value, false) + ' |');
       });
+    md.push('| 문서 생성 | ' + now + ' · 인수인계서 AI 프로토타입(가상 데모) |');
     md.push('');
 
     const summary = (analysis && analysis.summary) || {};
+    const stats = (analysis && analysis.stats) || {};
     md.push('## 문서 완성도 요약');
     md.push('');
-    md.push('- 초안 기준 커버리지: **' + Math.trunc((summary.draft_score || 0) * 100) + '%**');
-    md.push('- 답변 반영 커버리지: **' + Math.trunc((summary.effective_score || 0) * 100) + '%**');
-    md.push('- 항목 점검(초안의 표현을 기준으로): 충실 ' + (summary.covered || 0) + '개 · 일부 '
-      + (summary.partial || 0) + '개 · 비어 있음 ' + (summary.missing || 0) + '개 (총 '
-      + (summary.dimensions || 12) + '개)');
-    const stats = (analysis && analysis.stats) || {};
-    md.push('- 질문 ' + (stats.total || 0) + '개 중 답변 ' + (stats.answered || 0) + '개, 건너뜀 '
-      + (stats.skipped || 0) + '개, 미답변 ' + (stats.unanswered || 0) + '개');
+    md.push('| 구분 | 값 |');
+    md.push('| --- | --- |');
+    md.push('| 초안 기준 커버리지 | **' + Math.trunc((summary.draft_score || 0) * 100) + '%** |');
+    md.push('| 답변 반영 커버리지 | **' + Math.trunc((summary.effective_score || 0) * 100) + '%** |');
+    md.push('| 항목 점검 | 충실 ' + (summary.covered || 0) + '개 · 일부 ' + (summary.partial || 0)
+      + '개 · 비어 있음 ' + (summary.missing || 0) + '개 (총 ' + (summary.dimensions || 12) + '개) |');
+    md.push('| 질문 진행 | ' + (stats.total || 0) + '개 중 답변 ' + (stats.answered || 0)
+      + '개 · 건너뜀 ' + (stats.skipped || 0) + '개 · 미답변 ' + (stats.unanswered || 0) + '개 |');
     md.push('');
 
     if (imageCount || imageNote) {
       md.push('## 그림 속 내용 보완');
       md.push('');
-      if (imageCount) md.push('- 문서에서 그림 ' + imageCount + '장이 감지되었습니다.');
+      md.push('| 구분 | 내용 |');
+      md.push('| --- | --- |');
+      if (imageCount) {
+        md.push('| 감지된 그림 | 문서에서 그림 ' + imageCount + '장이 감지되었습니다. |');
+      }
       if (imageNote) {
-        md.push('- 그림 속 표기·글자는 자동으로 읽지 않았고, 인계자가 확인해 아래와 같이 적었습니다.');
-        md.push('');
-        md.push(imageNote);
+        md.push('| 인계자 확인 | 그림 속 표기·글자는 자동으로 읽지 않았고, 인계자가 확인해 적었습니다. |');
+        md.push('| 보완 메모 | ' + cell(imageNote) + ' |');
       } else {
-        md.push('- 그림 속 내용은 아직 보완되지 않았습니다. 후임자가 직접 확인해야 합니다.');
+        md.push('| 보완 메모 | 그림 속 내용은 아직 보완되지 않았습니다. 후임자가 직접 확인해야 합니다. |');
       }
       md.push('');
     }
@@ -805,31 +1205,12 @@
     dims.forEach((dim, index) => {
       md.push('## ' + (index + 1) + '. ' + dim.label);
       md.push('');
-      if (assigned[dim.key] && assigned[dim.key].length) {
-        assigned[dim.key].forEach((line) => md.push('- ' + line));
-      } else {
-        md.push('- (초안에 해당 항목이 없습니다)');
-      }
-      md.push('');
+      const items = assigned[dim.key] || [];
+      if (items.length) renderItems(md, items);
+      else { md.push('- (초안에 해당 항목이 없습니다)'); md.push(''); }
 
-      const answers = questions.filter((q) => q.dimension === dim.key && q.status === 'answered');
-      if (answers.length) {
-        md.push('**추가 확인한 내용**');
-        md.push('');
-        answers.forEach((q) => {
-          md.push('- ' + q.question);
-          md.push('  → ' + q.answer);
-        });
-        md.push('');
-      }
-
-      const openQuestions = questions.filter((q) => q.dimension === dim.key && q.status === 'unanswered');
-      if (openQuestions.length) {
-        md.push('**확인 필요**');
-        md.push('');
-        openQuestions.forEach((q) => md.push('- ' + q.question));
-        md.push('');
-      }
+      renderAnswers(md, questions.filter((q) => q.dimension === dim.key && q.status === 'answered'));
+      renderOpenQuestions(md, questions.filter((q) => q.dimension === dim.key && q.status === 'unanswered'));
     });
 
     const pending = questions.filter((q) => q.status === 'unanswered');
@@ -841,9 +1222,8 @@
       md.push('| # | 항목 | 질문 | 왜 필요한가 |');
       md.push('| --- | --- | --- | --- |');
       pending.forEach((q, index) => {
-        const why = String(q.why || '').replace(/\|/g, '/');
-        const question = String(q.question || '').replace(/\|/g, '/');
-        md.push('| ' + (index + 1) + ' | ' + (q.dimension_label || '') + ' | ' + question + ' | ' + why + ' |');
+        md.push('| ' + (index + 1) + ' | ' + cell(q.dimension_label) + ' | ' + cell(q.question)
+          + ' | ' + cell(q.why) + ' |');
       });
     } else {
       md.push('없습니다. 모든 질문에 답변이 등록되었습니다.');
@@ -861,8 +1241,8 @@
       md.push('| --- | --- | --- | --- |');
       termsResult.matches.forEach((item) => {
         const primary = item.primary;
-        md.push('| ' + String(item.sentence).replace(/\|/g, '/') + ' | ' + primary.article_no + ' '
-          + primary.title + ' | ' + primary.printed_page + '쪽 | ' + primary.confidence + ' |');
+        md.push('| ' + cell(item.sentence) + ' | ' + primary.article_no + ' ' + primary.title
+          + ' | ' + primary.printed_page + '쪽 | ' + primary.confidence + ' |');
       });
       md.push('');
       md.push('> ' + (reg.disclaimer || termsResult.disclaimer || ''));
@@ -872,8 +1252,7 @@
     if (unassigned.length) {
       md.push('## 부록 A. 초안 원문 중 항목을 정하지 못한 문장');
       md.push('');
-      unassigned.forEach((line) => md.push('- ' + line));
-      md.push('');
+      renderItems(md, unassigned);
     }
 
     md.push('## 부록 B. 초안 원문 (가공 없이 보존)');
@@ -904,12 +1283,12 @@
         return;
       }
       if (line.startsWith('|')) {
-        const cells = line.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
-        if (cells.join('').split('').every((ch) => ch === '-')) return;
-        out.push(cells.join('  '));
+        const cellsOut = line.replace(/^\||\|$/g, '').split('|').map((entry) => entry.trim());
+        if (cellsOut.join('').split('').every((ch) => ch === '-')) return;
+        out.push(cellsOut.join('  '));
         return;
       }
-      out.push(line.replace(/\*\*/g, '').replace(/> /g, ''));
+      out.push(line.replace(/\*\*/g, '').replace(/> /g, '').replace(/<br>/g, ' / '));
     });
     return out.join('\n').trim() + '\n';
   }
@@ -923,7 +1302,7 @@
   }
 
   /* ================================================================== */
-  /* 5) 파일 읽기 (.docx · .hwpx · .md · .txt)                          */
+  /* 6) 파일 읽기 (.docx · .hwpx · .md · .txt)                          */
   /* ================================================================== */
 
   const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tif', '.tiff',
