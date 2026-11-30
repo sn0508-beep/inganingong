@@ -17,6 +17,7 @@ const state = {
   exportDoc: null,
   focusDimension: null,
   questionFilter: "all",
+  openIds: new Set(),      // 답변한 카드를 펼쳐 둔 질문 id(기본은 접힘)
   aiMode: window.__AI_DEFAULT__ || "offline_rules",
   aiCheck: null,
   aiEndpoint: "",
@@ -577,32 +578,75 @@ function renderSummary(analysis) {
 
 function renderCoverage(analysis) {
   const list = $("#coverage-list");
+  const questions = state.analysis?.questions || [];
   list.innerHTML = (analysis.coverage || []).map((row) => {
     const draft = Math.round(row.draft_ratio * 100);
     const effective = Math.round(row.effective_ratio * 100);
     const missing = (row.missing || []).map((m) => m.label).join(", ");
+    const count = questions.filter((q) => q.dimension === row.key).length;
+    const active = state.focusDimension === row.key;
     return `
-      <div class="coverage-row ${state.focusDimension === row.key ? "is-focused" : ""}" data-dim="${row.key}">
+      <div class="coverage-row ${active ? "is-focused" : ""}" data-dim="${row.key}"
+           role="button" tabindex="0" aria-pressed="${active}"
+           title="${esc(row.label)} 항목의 질문만 보기">
         <div class="coverage-top">
           <span class="status-dot ${row.status}"></span>
           <span class="coverage-label">${esc(row.label)}</span>
-          <span class="coverage-ratio">${draft}%${effective > draft ? ` → <b style="color:var(--teal)">${effective}%</b>` : ""}</span>
+          <span class="coverage-ratio">${draft}%${effective > draft ? ` → <b style="color:var(--teal-dark)">${effective}%</b>` : ""}</span>
         </div>
         <div class="bar">
           <span class="fill" style="width:${draft}%"></span>
           <span class="fill-answer" style="width:${Math.max(effective - draft, 0)}%"></span>
         </div>
         ${missing ? `<div class="coverage-missing">빠진 것: <b>${esc(missing)}</b></div>` : ""}
+        <div class="coverage-foot">
+          <span class="coverage-count">질문 ${count}개</span>
+          <span class="coverage-cue">${active ? "✕ 필터 해제" : "질문 보기 →"}</span>
+        </div>
       </div>`;
   }).join("");
 
   $$(".coverage-row", list).forEach((row) => {
-    row.addEventListener("click", () => {
-      state.focusDimension = state.focusDimension === row.dataset.dim ? null : row.dataset.dim;
-      renderCoverage(state.analysis);
-      renderQuestions();
+    row.addEventListener("click", () => setFocus(row.dataset.dim));
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setFocus(row.dataset.dim);
+      }
     });
   });
+}
+
+/** 왼쪽 '항목별 점검'에서 항목을 눌렀을 때 — 그 항목 질문만 보여 준다. */
+function setFocus(dim) {
+  state.focusDimension = dim && state.focusDimension !== dim ? dim : null;
+  if (state.analysis) renderCoverage(state.analysis);
+  renderQuestions();
+  if (!state.focusDimension) return;
+  const list = $("#question-list");
+  list.classList.remove("is-flashing");
+  void list.offsetWidth;          // 애니메이션을 다시 시작하려고 레이아웃을 한 번 읽는다
+  list.classList.add("is-flashing");
+  if (window.matchMedia("(max-width: 1020px)").matches) {
+    list.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+/** 지금 항목 필터가 걸려 있으면 질문 목록 위에 '무엇만 보고 있는지'를 띄운다. */
+function renderScopeBanner() {
+  const box = $("#question-scope");
+  if (!box) return;
+  if (!state.focusDimension) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  const row = (state.analysis?.coverage || []).find((item) => item.key === state.focusDimension);
+  const label = row?.label || state.focusDimension;
+  box.hidden = false;
+  box.innerHTML = `<span><b>${esc(label)}</b> 항목 질문 ${filteredQuestions().length}개만 보고 있습니다.</span>
+    <button type="button" class="chip-tab" id="scope-clear">전체 질문 보기</button>`;
+  $("#scope-clear").addEventListener("click", () => setFocus(null));
 }
 
 function filteredQuestions() {
@@ -626,6 +670,8 @@ function renderQuestions() {
     tab.textContent = `${({ all: "전체", unanswered: "미답변", answered: "답변 완료", skipped: "건너뜀" })[filter]} ${count}`;
   });
 
+  renderScopeBanner();
+
   if (!questions.length) {
     list.innerHTML = `<div class="empty-state">${total ? "이 조건에 해당하는 질문이 없습니다." : "질문이 없습니다. 초안이 충분히 채워져 있습니다."}</div>`;
     return;
@@ -634,30 +680,57 @@ function renderQuestions() {
   list.innerHTML = questions.map((question) => {
     const priority = question.priority === "high" ? "우선" : "보통";
     const statusText = { answered: "답변 완료", skipped: "건너뜀", unanswered: "미답변" }[question.status];
+    const collapsed = isCardCollapsed(question);
     return `
-      <article class="question-card ${question.source === "llm" ? "is-llm" : ""} is-${question.status}" data-id="${esc(question.id)}">
+      <article class="question-card ${question.source === "llm" ? "is-llm" : ""} is-${question.status}${collapsed ? " is-collapsed" : ""}" data-id="${esc(question.id)}">
         <div class="q-head">
-          <span class="q-dim">${esc(question.dimension_label)}</span>
+          <button type="button" class="q-dim q-dim-btn" data-dim="${esc(question.dimension)}" title="${esc(question.dimension_label)} 항목의 질문만 보기 — 같은 방식으로 누르면 전체로 돌아갑니다">${esc(question.dimension_label)}</button>
           <span class="q-priority ${question.priority === "high" ? "" : "normal"}">${priority}</span>
           ${question.source === "llm" ? `<span class="q-source">AI 추가 질문</span>` : ""}
           ${question.signal ? `<span class="chip weak">${esc(question.signal)}</span>` : ""}
           <span class="q-status ${question.status}">${statusText}</span>
+          <button type="button" class="q-toggle" data-act="toggle" aria-expanded="${collapsed ? "false" : "true"}">${collapsed ? "답변 보기" : "접기"}</button>
         </div>
-        <div class="q-text">${esc(question.question)}</div>
-        <div class="q-why">${esc(question.why || "")}</div>
-        ${question.evidence ? `<div class="q-evidence"><b>초안에서</b>${esc(question.evidence)}</div>` : ""}
-        <div class="q-answer">
-          <textarea rows="2" placeholder="여기에 답을 적으면 초안에 함께 정리됩니다. (입력하면 자동 저장)">${esc(question.answer || "")}</textarea>
+        <div class="q-text" data-act="toggle">${esc(question.question)}</div>
+        <div class="q-answer-preview" data-act="toggle"><b>내 답변</b><span>${esc(question.answer || "")}</span></div>
+        <div class="q-body">
+          <div class="q-why">${esc(question.why || "")}</div>
+          ${question.evidence ? `<div class="q-evidence"><b>초안에서</b>${esc(question.evidence)}</div>` : ""}
+          <div class="q-answer">
+            <textarea rows="2" placeholder="여기에 답을 적으면 초안에 함께 정리됩니다. (입력하면 자동 저장)">${esc(question.answer || "")}</textarea>
+          </div>
+          <div class="q-actions">
+            <button type="button" class="link-btn toggle-skip">${question.status === "skipped" ? "건너뜀 해제" : "건너뜀으로 표시"}</button>
+            <span class="saved"></span>
+          </div>
+          ${question.hint ? `<details class="q-hint-wrap"><summary class="link-btn">예시로 이렇게 적으면 좋아요</summary><div class="q-hint"><span class="q-hint-label">아래는 다른 업무를 가정한 예시 문장입니다. 그대로 쓰지 말고 내 업무에 맞게 바꿔 적어 주세요.</span><span class="q-hint-text">${esc(question.hint)}</span></div></details>` : ""}
         </div>
-        <div class="q-actions">
-          <button class="link-btn toggle-skip">${question.status === "skipped" ? "건너뜀 해제" : "건너뜀으로 표시"}</button>
-          <span class="saved"></span>
-        </div>
-        ${question.hint ? `<details><summary class="link-btn" style="margin-top:6px">이렇게 적으면 좋아요</summary><div class="q-hint">${esc(question.hint)}</div></details>` : ""}
       </article>`;
   }).join("");
 
   $$(".question-card", list).forEach((card) => bindQuestionCard(card));
+}
+
+/** 답변을 마친 카드는 기본으로 접어 두고, 사용자가 편 것을 기억한다. */
+function isCardCollapsed(question) {
+  if (question.status !== "answered") return false;
+  return !state.openIds.has(question.id);
+}
+
+function setCardCollapsed(card, collapsed) {
+  const id = card.dataset.id;
+  card.classList.toggle("is-collapsed", collapsed);
+  if (collapsed) state.openIds.delete(id);
+  else state.openIds.add(id);
+  const toggle = $(".q-toggle", card);
+  if (toggle) {
+    toggle.textContent = collapsed ? "답변 보기" : "접기";
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+  }
+  const preview = $(".q-answer-preview span", card);
+  const textarea = $("textarea", card);
+  if (preview && textarea) preview.textContent = textarea.value.trim();
+  if (!collapsed && textarea) autosize(textarea);   // 펼칠 때 내용 높이에 맞춘다
 }
 
 function bindQuestionCard(card) {
@@ -665,6 +738,18 @@ function bindQuestionCard(card) {
   const textarea = $("textarea", card);
   const saved = $(".saved", card);
   const question = (state.analysis?.questions || []).find((q) => q.id === id);
+
+  // 카드 머리·질문 문장·답변 미리보기를 누르면 접기/펼치기. 항목 배지를 누르면 그 항목 질문만.
+  card.addEventListener("click", (event) => {
+    const dimButton = event.target.closest(".q-dim-btn");
+    if (dimButton) {
+      setFocus(dimButton.dataset.dim);
+      return;
+    }
+    if (event.target.closest("[data-act='toggle']")) {
+      setCardCollapsed(card, !card.classList.contains("is-collapsed"));
+    }
+  });
 
   const save = debounce(async () => {
     const value = textarea.value.trim();
@@ -677,9 +762,11 @@ function bindQuestionCard(card) {
   }, 700);
 
   textarea.addEventListener("input", () => {
+    state.openIds.add(id);          // 쓰는 동안에는 카드가 접히지 않게 한다
     autosize(textarea);
     save();
   });
+  textarea.addEventListener("focus", () => { state.openIds.add(id); });
   autosize(textarea);
 
   $(".toggle-skip", card).addEventListener("click", async () => {
@@ -1302,6 +1389,8 @@ function mdToHtml(markdown) {
   let tableBuffer = [];
 
   const flushList = () => { if (listOpen) { out.push("</ul>"); listOpen = false; } };
+  // 표 칸 안의 줄바꿈은 <br>로 살린다(내보내기 문서의 표 칸 줄나눔)
+  const cellHtml = (cell) => cell.replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   const flushTable = () => {
     if (!tableBuffer.length) return;
     const rows = tableBuffer.map((row) => row.split("|").slice(1, -1).map((cell) => cell.trim()));
@@ -1309,8 +1398,8 @@ function mdToHtml(markdown) {
     if (isDivider) { tableBuffer = []; return; }
     const head = rows[0] || [];
     const body = rows.slice(1).filter((cells) => !cells.every((cell) => /^:?-{2,}:?$/.test(cell)));
-    out.push("<table><thead><tr>" + head.map((cell) => `<th>${cell}</th>`).join("") + "</tr></thead><tbody>");
-    body.forEach((cells) => out.push("<tr>" + cells.map((cell) => `<td>${cell}</td>`).join("") + "</tr>"));
+    out.push("<table><thead><tr>" + head.map((cell) => `<th>${cellHtml(cell)}</th>`).join("") + "</tr></thead><tbody>");
+    body.forEach((cells) => out.push("<tr>" + cells.map((cell) => `<td>${cellHtml(cell)}</td>`).join("") + "</tr>"));
     out.push("</tbody></table>");
     tableBuffer = [];
   };
