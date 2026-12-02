@@ -3,7 +3,7 @@
 > **후임자의 질문으로 인수인계서의 빈틈을 채우는 AI 도구**
 > 한양대학교 「인간-인공지능협업제품서비스설계」 팀 프로젝트 · 팀원 4명 · 5주
 
-**현재 상태: 웹 프로토타입 v0.1 동작 (2026-12-01 기준)**
+**현재 상태: 웹 프로토타입 v0.1 동작 (2026-12-02 기준)**
 
 **웹 프로토타입 데모 바로 보기 → <https://sn0508-beep.github.io/inganingong/>** (설치·로그인 없이 브라우저에서 바로 열립니다)
 
@@ -64,7 +64,7 @@
 
 | 이름 | GitHub | 역할·기여 | 저장소에 남긴 기록 |
 |---|---|---|---|
-| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`(개인 아이디어 메모) |
+| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
 | 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본) |
 | 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `app/export.py`, `app/draftparse.py`, `tests/test_export_tables.py` |
@@ -85,7 +85,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 | 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | ⬜ 진행 예정 |
 | 5주차 | 12/09 ~ 12/15 | 문서화·시연 정리, 동종 업계·커뮤니티 홍보와 피드백 수집, 최종 점검 | ⬜ 진행 예정 |
 
-**지금까지 확인되는 진행 상황 (2026-12-01 기준)**
+**지금까지 확인되는 진행 상황 (2026-12-02 기준)**
 
 - 2026-11-11 저녁 팀 회의로 주제 방향 확정
 - 2026-11-11 같은 날 팀원별 탐색 기록과 회의 전사본 업로드 (총 6개 문서)
@@ -105,6 +105,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-11-30 범용 소개·3단계 선택 안내 정리 (@sn0508-beep — `README.md`·`app/templates/index.html`·`app/static/app.css`·`app/static/app.js`) — README 소개 문구를 '공기업·일반 기업'으로 넓히고 기준일을 11/30으로 맞췄습니다. 3단계 제목을 '참고 규정·매뉴얼 근거 연결(선택)'로 바꾸고, 별도 표준약관이 없는 회사도 '건너뛰고 4단계 문서 내보내기'로 바로 넘어갈 수 있게 안내와 버튼을 두었습니다. 사내 표준약관 AI 연결·규정 PDF 업로드·내장 샘플 기능은 그대로 — 109 passed / 1 skipped 유지
 - 2026-11-30 4단계 내보내기 표 형식·항목 분류 개선, 화면 가독성 다듬기 (@drum101014-dev, `feature/web-prototype` — `app/export.py`·`app/draftparse.py`(신규)·`app/checklist.py`·`app/gap.py`·`app/static/app.js`·`app/static/app.css`·`app/templates/index.html`·`tests/test_export_tables.py`(신규)) — ① .docx 표를 올려 만든 인수인계서가 `- | 셀 | 셀 |` 목록으로 나가 표가 깨지던 것을, 칸 수가 같은 행끼리 묶어 머리말 행 + `| --- |` 구분선이 있는 표로 내보내도록 고쳤습니다. 머리말이 없는 표에는 `구분/내용` 기본 머리말을 붙였습니다. ② 내보내기 문서 전체를 표 중심으로 바꿨습니다 — 초안에서 온 내용은 `| 순번 | 내용 |`, 질문·답변은 `| 확인 항목 | 답변 |`, 미답변은 `| 확인할 질문 | 왜 필요한가 |`, 완성도 요약과 문서 머리말도 표로 정리했습니다. 표 칸 안의 줄바꿈·글머리 기호는 `<br>`로 바꿔 표 문법이 깨지지 않게 했습니다. ③ 결재란·서명란(`결재 | 인계자 | 인수자 | 팀 장`, `| | | 홍길동 (인) | 김철수 (인) |`)을 문서 서식 행으로 보고 '6. 근거 규정·약관'·'부록 A'에서 덜어냈습니다(원문은 부록 B에 보존). ④ `검수`·`편성`·`물품` 같은 낱말이 계약·정산 신호에 걸려 임시검수·중정비입고·소모품 불출·작업장 안전·전차선 단전·검수고 항목이 '9. 예산·계약·정산'으로 가던 문제를, 신호를 계약·정산 전용 표현(검수확인서, 예산 편성, 물품 구매 등)으로 좁혀 고쳤습니다. ⑤ 같은 항목에서 두 질문에 같은 답이 달리면 질문은 한 칸에 모으고 답은 한 번만 적습니다. ⑥ '인수인계 기간'이 비면 `(미입력)`으로 내보내고, 화면에서 비워 둔 인계자·인수자·부서·기간은 초안 머리말 표에서 읽어 채웁니다. ⑦ 화면은 AI 연결 환경을 한 줄짜리 알약 바로 줄이고, 2단계 답변한 질문 카드는 자동으로 접히며(다시 펼쳐 수정), 왼쪽 '항목별 점검'을 누르면 그 항목 질문만 보인다는 것을 배너·안내선으로 분명히 했습니다. 색 대비를 올리고 미리보기 표를 다듬었습니다. 자동 테스트 16건 추가(109 → 125 passed / 1 skipped)
 - 2026-12-01 테스트 이력 문서 작성·문서 표기 정리 (@sn0508-beep, `docs/test-history.md` 신설 — 두 브랜치의 커밋 기록과 그때 돌린 테스트 결과를 날짜별로 정리, README·설계 문서의 테스트 수 표기와 기준일 정리) — 코드 변경 없이 125 passed / 1 skipped, 정적 시연 자체 점검 31건 통과를 재확인했습니다
+- 2026-12-02 2단계 입력 부담 낮추기 (@sn0508-beep, `feature/web-prototype` — `app/templates/index.html`·`app/static/app.js`·`app/static/app.css`·`app/gap.py`·`tests/test_gap_export.py`) — 프로토타입을 본 사람들의 "적어야 할 항목이 많다"는 의견에 대해, 질문 수는 줄이지 않고 답을 적는 수고만 낮추는 세 가지를 넣었습니다. ① 질문 카드마다 `해당 없음`·`사내 문서·폴더 참고`·`구두 인계 예정` **원클릭 선택 칩** — 누르면 답이 채워지고 상태·진행률·커버리지가 바로 바뀝니다(채운 뒤 직접 수정 가능). ② 질문 목록 위 **전체 질문 / 핵심 질문만** 전환과 답변 진행 현황 — 기존 항목별 점검 필터·카드 접기와 함께 동작합니다. ③ 질문 칸별 **🎤 음성 입력**(브라우저 기본 음성인식, `ko-KR`) — 듣는 중 상태와 미지원 브라우저 안내를 포함합니다. 배경과 판단은 `planning/ideas/idea-exploration-LEESINE4.md`에 남겼습니다. 자동 테스트 1건 추가(125 → 126 passed / 1 skipped), 정적 시연 재배포(자체 점검 31건 통과)
 - `LICENSE`는 여전히 미정
 
 
@@ -144,6 +145,7 @@ inganingong/
     │   ├── idea-exploration-LEESINE.md    # 이시내 — 아이디어 후보 정리와 검토 기준
     │   ├── idea-exploration-LEESINE2.md   # 이시내 — AI와의 토론 로그 (2026-11-08 ~ 11-09)
     │   ├── idea-exploration-LEESINE3.md   # 이시내 — 개인 아이디어 메모 (상황 맞춤형 사람 목소리 안전 경고, 과제 범위 밖)
+    │   ├── idea-exploration-LEESINE4.md   # 이시내 — 질문은 그대로, 입력만 가볍게 (원클릭 칩·핵심 필터·음성 입력, 2026-12-02 구현)
     │   ├── idea-exploration-CHOISUNJU.md  # 최선주 — 회의록 실행 추적 → 인수인계 인터뷰어
     │   ├── idea-exploration-Hong.md       # 오홍걸 — 업무 자동화 후보 탐색과 판단 기준
     │   └── idea-exploration-BYEON.md      # 변지훈 — 현장 노하우 매뉴얼화(Field-Tail)
@@ -205,6 +207,8 @@ inganingong/
 
 2026-11-25에는 여기에 **AI 연결 환경 선택(4단계)** 과 **문서 그림 감지·보완 흐름**을 더했습니다. 정한 내용과 근거는 [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md)에 정리했습니다.
 
+2026-12-02에는 "적어야 할 항목이 많다"는 피드백에 대응해 2단계에 **원클릭 선택 칩**, **전체 질문/핵심 질문만 전환과 진행 표시**, **질문 칸별 음성 입력**을 더했습니다. 질문을 줄이는 대신 입력 부담만 낮추는 방향과 그 이유는 [`planning/ideas/idea-exploration-LEESINE4.md`](planning/ideas/idea-exploration-LEESINE4.md)에 정리했습니다.
+
 > **화면을 고칠 때는** `gh-pages`가 아니라 `feature/web-prototype`의 `app/templates/index.html`(화면 구조·문구) · `app/static/app.css`(스타일) · `app/static/app.js`(동작)를 고칩니다. `gh-pages`는 이 화면을 정적으로 빌드해 올린 시연본이라, 거기를 고쳐도 다음 배포에서 덮어써집니다.
 
 **실행**
@@ -216,14 +220,14 @@ python run.py            # http://127.0.0.1:8000
 python -m pytest tests   # 자동 테스트
 ```
 
-설치 없이 바로 보는 데모 사이트: <https://sn0508-beep.github.io/inganingong/> (같은 화면을 서버 없이 연 시연본, 2026-11-30 재배포 · 자체 점검 31건 통과)
+설치 없이 바로 보는 데모 사이트: <https://sn0508-beep.github.io/inganingong/> (같은 화면을 서버 없이 연 시연본, 2026-12-02 재배포 · 자체 점검 31건 통과)
 
 **화면 4단계**
 
 | 단계 | 하는 일 |
 | --- | --- |
 | 1. 시작 | `.hwp` `.hwpx` `.docx` `.pdf` `.txt` 업로드 또는 붙여넣기 · 인수인계서 표준 12항목 틀로 시작 · AI 연결 환경 선택(사내 AI 텍스트+그림 / 텍스트만 / 외부 AI 가림 / AI 미연결) · 개인정보 가림 미리보기 |
-| 2. 빈틈 점검 | 12개 항목 커버리지 표시, 빈 곳과 모호한 표현을 겨냥한 후임자 관점 질문, 답변 입력·건너뜀 추적 · 그림을 읽지 못하는 모드에서는 그림 N장 감지 안내와 보완 입력 |
+| 2. 빈틈 점검 | 12개 항목 커버리지 표시, 빈 곳과 모호한 표현을 겨냥한 후임자 관점 질문, 답변 입력·건너뜀 추적 · 그림을 읽지 못하는 모드에서는 그림 N장 감지 안내와 보완 입력 · 원클릭 선택 칩(`해당 없음`·`사내 문서·폴더 참고`·`구두 인계 예정`), 전체 질문/핵심 질문만 전환과 진행 표시, 질문 칸별 🎤 음성 입력 |
 | 3. 규정·매뉴얼 근거 (선택) | 초안 문장별 근거 후보 조문을 `조문 번호 · 쪽수 · 발췌`로 표시 — **사내 표준약관 AI 연결**(주소만 넣으면 그 기관 색인에서 조항) 또는 **규정·매뉴얼 PDF 업로드·내장 샘플**(사내 AI가 없을 때 기본·폴백). 참고할 규정이 없으면 이 단계를 건너뛰고 4단계로 넘어가도 됩니다 |
 | 4. 내보내기 | 정리된 인수인계서 + **아직 답하지 못한 질문 목록**을 `.md` / `.txt`로 내려받기 |
 
