@@ -7,7 +7,7 @@
 
 **웹 프로토타입 데모 바로 보기 → <https://sn0508-beep.github.io/inganingong/>** (설치·로그인 없이 브라우저에서 바로 열립니다)
 
-`app/`에 4단계 웹 프로토타입이 있습니다. 2026-12-02에 팀 검토를 마친 `feature/web-prototype`을 `main`으로 병합해, 저장소 첫 화면에서 바로 코드를 볼 수 있습니다. 초안을 올리면(또는 표준 틀에서 시작하면) 빈틈을 점검해 후임자 관점 질문을 던지고, 참고 규정·약관의 근거 조항을 조문 번호·쪽수와 함께 보여 준 뒤, 정리된 인수인계서와 "아직 답하지 못한 질문 목록"으로 내보냅니다. 실행 방법과 검증 결과는 [9. 웹 프로토타입](#9-웹-프로토타입-v01)과 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md)에 정리했습니다. 이 버전을 만들며 정한 내용과 11/18 회의 기록은 [`planning/meetings/261118-meeting-summary.md`](planning/meetings/261118-meeting-summary.md)에, 11/25 회의의 결정(인계자 우선 구조·범위 축소·역할·일정·홍보)과 같은 날 더한 AI 연결 환경 선택·문서 그림 감지·보완 흐름은 [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md)에 있습니다.
+`app/`에 4단계 웹 프로토타입이 있습니다. 2026-12-02에 팀 검토를 마친 `feature/web-prototype`을 `main`으로 병합해, 저장소 첫 화면에서 바로 코드를 볼 수 있습니다. 초안을 올리면(또는 표준 틀에서 시작하면) 빈틈을 점검해 후임자 관점 질문을 던지고, 참고 규정·약관의 근거 조항을 조문 번호·쪽수와 함께 보여 준 뒤, 정리된 인수인계서와 "아직 답하지 못한 질문 목록"으로 내보냅니다. 실행 방법과 검증 결과는 [9. 웹 프로토타입](#9-웹-프로토타입-v01)과 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md)에 정리했습니다. 이 버전을 만들며 정한 내용과 11/18 회의 기록은 [`planning/meetings/261118-meeting-summary.md`](planning/meetings/261118-meeting-summary.md)에, 11/25 회의의 결정(인계자 우선 구조·범위 축소·역할·일정·홍보)과 같은 날 더한 AI 연결 환경 선택·문서 그림 감지·보완 흐름은 [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md)에 있습니다. 12/2 회의에서 정한 홍보 방법(밈 형식 쇼츠·설명형 릴스·프로그램 공유 커뮤니티 게시·통일 양식 설문)과 구현하지 못한 부분·남은 보완 과제는 [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md)에 정리했습니다.
 
 ---
 
@@ -64,7 +64,7 @@
 
 | 이름 | GitHub | 역할·기여 | 저장소에 남긴 기록 |
 |---|---|---|---|
-| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
+| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
 | 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본) |
 | 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `app/export.py`, `app/draftparse.py`, `tests/test_export_tables.py` |
@@ -82,7 +82,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 | 1주차 | 11/11 ~ 11/17 | 방향 수렴, 팀원별 아이디어 탐색 기록 6건 업로드, 저장소 개설·세팅(@sn0508-beep) | ✅ 완료 |
 | 2주차 | 11/18 ~ 11/24 | MVP 범위 확정, 가상 인수인계서 샘플 설계, 꼬리질문 프레임워크·체크리스트 초안, 화면·구조 설계 | ✅ 완료 — 화면·구조·12항목 체크리스트·가상 샘플 완료(v0.1) |
 | 3주차 | 11/25 ~ 12/01 | 핵심 기능 구현 — 초안 입력 → 꼬리질문 생성 → 빈틈 목록·정리본 출력 | ✅ 완료 — 1차 구현 완료, 11/25 회의의 인계자 중심 구조로 범위를 좁혀 반영(2026-12-02 `main` 병합) |
-| 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | 🟨 진행 중 — 12/02 2단계 입력 부담 낮추기(원클릭 칩·핵심 필터·음성 입력)와 `main` 병합·MIT License |
+| 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | 🟨 진행 중 — 12/02 2단계 입력 부담 낮추기(원클릭 칩·핵심 필터·음성 입력)와 `main` 병합·MIT License, 12/02 회의에서 홍보 채널(밈 쇼츠·설명형 릴스·커뮤니티 게시·설문)과 설문 기한(12/13) 확정 |
 | 5주차 | 12/09 ~ 12/15 | 문서화·시연 정리, 동종 업계·커뮤니티 홍보와 피드백 수집, 최종 점검 | ⬜ 진행 예정 |
 
 **지금까지 확인되는 진행 상황 (2026-12-02 기준)**
@@ -107,6 +107,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-12-01 테스트 이력 문서 작성·문서 표기 정리 (@sn0508-beep, `docs/test-history.md` 신설 — 두 브랜치의 커밋 기록과 그때 돌린 테스트 결과를 날짜별로 정리, README·설계 문서의 테스트 수 표기와 기준일 정리) — 코드 변경 없이 125 passed / 1 skipped, 정적 시연 자체 점검 31건 통과를 재확인했습니다
 - 2026-12-02 2단계 입력 부담 낮추기 (@sn0508-beep, `app/templates/index.html`·`app/static/app.js`·`app/static/app.css`·`app/gap.py`·`tests/test_gap_export.py`) — 프로토타입을 본 사람들의 "적어야 할 항목이 많다"는 의견에 대해, 질문 수는 줄이지 않고 답을 적는 수고만 낮추는 세 가지를 넣었습니다. ① 질문 카드마다 `해당 없음`·`사내 문서·폴더 참고`·`구두 인계 예정` **원클릭 선택 칩** — 누르면 답이 채워지고 상태·진행률·커버리지가 바로 바뀝니다(채운 뒤 직접 수정 가능). ② 질문 목록 위 **전체 질문 / 핵심 질문만** 전환과 답변 진행 현황 — 기존 항목별 점검 필터·카드 접기와 함께 동작합니다. ③ 질문 칸별 **🎤 음성 입력**(브라우저 기본 음성인식, `ko-KR`) — 듣는 중 상태와 미지원 브라우저 안내를 포함합니다. 배경과 판단은 `planning/ideas/idea-exploration-LEESINE4.md`에 남겼습니다. 자동 테스트 1건 추가(125 → 126 passed / 1 skipped), 정적 시연 재배포(자체 점검 31건 통과)
 - 2026-12-02 `feature/web-prototype` → `main` 병합·`MIT License` 추가 (@sn0508-beep — `README.md`·`LICENSE`) — 팀 검토를 마친 프로토타입을 `main`에 합쳐 저장소 첫 화면에서 `app/` 코드를 바로 볼 수 있게 했습니다. `README.md`는 `main` 기준으로 다듬어 "코드는 다른 브랜치에 있다"는 안내를 걷어냈고, 라이선스를 MIT License로 정했습니다. `feature/web-prototype`도 같은 내용으로 맞춰 두어 어느 브랜치에서 이어서 작업해도 충돌이 없습니다. 병합 후 `main`에서 126 passed / 1 skipped
+- 2026-12-02 12/2 회의 요약 (@sn0508-beep, [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md)) — 회의 전사본만을 근거로 정리. 중심 두 가지는 **홍보 방법**(유튜브 밈 형식 쇼츠, 인스타그램 설명형 릴스, 프로그램 공유 커뮤니티 게시, 각자 조직 내 홍보, 통일 양식 구글 설문 — 인당 5~6명 이상·팀 합계 20~30건 목표·12/13까지)과 **구현하지 못한 부분·남은 보완 과제**(판단 기준이 규정에 치우쳐 규정 기반 업무와 내부 매뉴얼 기반 업무를 구분하지 못하는 한계, 그 영향으로 꼬리질문에 답할 내용이 적은 문제, 화면 다듬기 잔여분)입니다. 일정은 다음 주까지 각자 쇼츠 1편, 12/16 최종 발표 준비
 
 ---
 
@@ -152,7 +153,8 @@ ganingong/
     ├── meetings/
     │   ├── 261111-meeting-summary.md      # 2026-11-11 회의 결정·세팅·남은 일 요약 (전사본 근거, 2026-11-18 정리)
     │   ├── 261118-meeting-summary.md      # 2026-11-18 회의 요약 + 같은 날 설계·구현 (문제 정의·4단계 흐름·입력 형식·약관 방식·보안·홍보·v0.1 검증)
-    │   └── 261125-meeting-summary.md      # 2026-11-25 회의 요약 + 같은 날 설계·보완 (인계자 우선 구조·Q&A 범위·역할·일정·홍보·AI 연결 4단계·그림 감지)
+    │   ├── 261125-meeting-summary.md      # 2026-11-25 회의 요약 + 같은 날 설계·보완 (인계자 우선 구조·Q&A 범위·역할·일정·홍보·AI 연결 4단계·그림 감지)
+    │   └── 261202-meeting-summary.md      # 2026-12-02 회의 요약 (홍보 방법 — 밈 쇼츠·설명형 릴스·커뮤니티 게시·설문, 구현하지 못한 부분·남은 보완 과제, 역할·일정)
     └── promote/
         ├── promotion-strategy.md          # 홍보 전략 초안 (2026-11-18, 팀 검토 전)
         ├── channel-copy-drafts.md         # 채널별 게시 문구 초안 (A~F)
@@ -161,7 +163,7 @@ ganingong/
 
 위 문서 6건은 2026-11-18에 파일명에 `.md` 확장자를 붙여 GitHub에서 마크다운으로 렌더링되도록 했습니다(내용은 수정하지 않았습니다). 결정 기록·기술 검증 문서는 `docs/`에 모아 정리하고 있습니다.
 
-`planning/meetings/`는 회의 요약과 날짜별 설계·진행 정리를 날짜 순으로 모으는 폴더입니다. 회의는 전사본을 원문으로 두고 결정과 근거 발언을 시간 표시와 함께 정리하고, 같은 날 진행한 설계·구현 기록은 그 회의 요약에 이어 붙여 한 파일로 남깁니다. 회의가 없는 날 진행한 설계·보완은 별도 파일로 남깁니다. 지금은 `261111-meeting-summary.md`, `261118-meeting-summary.md`, `261125-meeting-summary.md` 세 파일이 있습니다. 11/25에는 설계 보완 문서를 따로 두었다가 같은 날 회의 요약과 다루는 내용이 겹쳐 회의 요약 한 파일로 합쳤고, 이후 같은 날 기록은 처음부터 한 파일로 정리합니다.
+`planning/meetings/`는 회의 요약과 날짜별 설계·진행 정리를 날짜 순으로 모으는 폴더입니다. 회의는 전사본을 원문으로 두고 결정과 근거 발언을 시간 표시와 함께 정리하고, 같은 날 진행한 설계·구현 기록은 그 회의 요약에 이어 붙여 한 파일로 남깁니다. 회의가 없는 날 진행한 설계·보완은 별도 파일로 남깁니다. 지금은 `261111-meeting-summary.md`, `261118-meeting-summary.md`, `261125-meeting-summary.md`, `261202-meeting-summary.md` 네 파일이 있습니다. 11/25에는 설계 보완 문서를 따로 두었다가 같은 날 회의 요약과 다루는 내용이 겹쳐 회의 요약 한 파일로 합쳤고, 이후 같은 날 기록은 처음부터 한 파일로 정리합니다.
 
 ---
 
@@ -265,5 +267,6 @@ python -m pytest tests   # 자동 테스트
 - 회의 요약본: `planning/meetings/261111-meeting-summary.md` (2026-11-11 회의의 결정·근거·저장소 세팅 합의·남은 일을 전사본만을 근거로 정리, 2026-11-18 작성)
 - 11/18 회의 요약: `planning/meetings/261118-meeting-summary.md` (2026-11-18 회의의 결정·근거 발언과 같은 날 확정한 설계(문제 정의·화면 4단계·입력 형식·약관 처리·사내 보안) 및 v0.1 검증 결과를 한 문서로 정리)
 - 11/25 회의 요약: [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md) (2026-11-25 회의의 결정·근거 발언 — 인계자 우선 구조, Q&A 탭 범위, "보안이 엄격한 조직에서도 무겁지 않게" 원칙, 역할·일정·홍보 — 과 같은 날 설계·보완(AI 연결 환경 4단계, 연동 실패 시 대안 선택, 문서 그림 감지·보완) 및 프로토타입 반영 결과를 한 문서로 정리)
+- 12/2 회의 요약: [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md) (2026-12-02 회의의 결정·근거 발언 — 홍보 방법(밈 형식 쇼츠·설명형 릴스·커뮤니티 게시·조직 내 홍보·통일 양식 설문과 기한), 구현하지 못한 부분과 남은 보완 과제(규정 기반 업무·내부 매뉴얼 기반 업무 구분, 꼬리질문의 근거 편중), 역할·일정)
 - 팀원별 탐색 기록: `planning/ideas/` 각 파일
 - 같은 업무를 하는 분들의 의견, 특히 **인수인계서에서 실제로 가장 많이 빠지는 항목**에 대한 피드백을 환영합니다. 홍보·피드백 기록도 이 저장소에 계속 남깁니다.
