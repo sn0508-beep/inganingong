@@ -80,6 +80,23 @@ def test_base_question_answer_raises_dimension_coverage():
     assert after["summary"]["effective_score"] > base["summary"]["effective_score"]
 
 
+def test_core_question_stats_match_high_priority_questions():
+    """화면의 '핵심 질문만' 필터가 쓰는 핵심 질문 수·답변 수를 점검 결과에 함께 센다."""
+    analysis = gap.assess(SAMPLE_DRAFT)
+    stats = analysis["stats"]
+    core = [q for q in analysis["questions"] if q["priority"] == "high"]
+    assert stats["core_total"] == len(core) > 0
+    assert stats["core_answered"] == 0
+    assert stats["core_unanswered"] == len(core)
+
+    target = core[0]
+    after = gap.assess(SAMPLE_DRAFT, {target["id"]: {"text": "담당자 확인 후 기재"}})
+    assert after["stats"]["answered"] == 1
+    assert after["stats"]["core_answered"] == 1
+    assert after["stats"]["core_unanswered"] == len(core) - 1
+    assert after["stats"]["total"] == stats["total"]
+
+
 def test_skipped_question_counts_as_skipped():
     base = gap.assess(SAMPLE_DRAFT)
     question = base["questions"][0]

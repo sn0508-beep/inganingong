@@ -206,11 +206,17 @@ def assess(draft: str, answers: dict | None = None) -> dict:
         question["status"] = ("answered" if answer and answer["text"]
                               else "skipped" if question["skipped"] else "unanswered")
 
+    # '핵심 질문'은 화면의 '핵심 질문만' 필터가 쓰는 묶음이다.
+    # 항목이 통째로 비었거나 우선순위가 높은 질문(priority='high')을 센다.
+    core = [q for q in questions if q.get("priority") == "high"]
     stats = {
         "total": len(questions),
         "answered": sum(1 for q in questions if q["status"] == "answered"),
         "skipped": sum(1 for q in questions if q["status"] == "skipped"),
         "unanswered": sum(1 for q in questions if q["status"] == "unanswered"),
+        "core_total": len(core),
+        "core_answered": sum(1 for q in core if q["status"] == "answered"),
+        "core_unanswered": sum(1 for q in core if q["status"] == "unanswered"),
     }
 
     draft_score = round(sum(c["draft_ratio"] for c in coverage) / len(coverage), 2)
