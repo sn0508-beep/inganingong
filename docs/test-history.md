@@ -2,7 +2,7 @@
 
 인수인계서 AI 웹 프로토타입을 만들면서 **어떤 것을 구현·수정했고, 그때 자동 테스트가 몇 건 통과했는지**를 날짜와 커밋 순서대로 정리한 문서입니다.
 
-- 범위: `feature/web-prototype`(프로토타입 원본)과 `gh-pages`(정적 시연 배포본) 두 브랜치의 첫 커밋부터 2026-12-02까지
+- 범위: `main`·`feature/web-prototype`(프로토타입 원본, 2026-12-02 `main`에 병합)과 `gh-pages`(정적 시연 배포본) 세 브랜치의 첫 커밋부터 2026-12-02까지
 - 근거: 두 브랜치의 `git log`(커밋 메시지·변경 파일)와, 각 시점 커밋을 그대로 받아 다시 실행한 테스트 결과
 - 표의 테스트 수는 **그 커밋에서 실제로 돌려 나온 값**입니다. 문서만 고친 커밋은 코드가 바뀌지 않아 수치가 그대로 유지되고, 그런 커밋은 2장 날짜별 이력에 함께 적었습니다.
 - `pytest`의 `1 skipped`는 실제 한글 문서(`.hwp`) 파일이 있는 환경에서만 도는 검사 한 건입니다. 샘플에 포함된 실제 `.hwp` 파일이 있는 저장소에서는 함께 실행됩니다.
@@ -26,6 +26,7 @@
 | 2026-12-01 | `99220ad` | 문서 정리(이 문서 신설, README·설계 문서 표기 정리) — 코드 변경 없음 | **125 passed**, 1 skipped | **31 PASS**, 0 FAIL |
 | 2026-12-02 | `7f8f1e0` | 2단계 원클릭 선택 칩·핵심 질문 필터·질문 칸별 음성 입력 | **126 passed**, 1 skipped (+1) | — |
 | 2026-12-02 | `0cfda01` | 정적 시연 재배포 — 위 2단계 UI 반영 | — | **31 PASS**, 0 FAIL |
+| 2026-12-02 | `2158807` | `feature/web-prototype` → `main` 병합, MIT License 추가 — 코드 변경 없음 | **126 passed**, 1 skipped | — |
 
 자동 테스트 항목은 46건(45 통과 + skip 1)에서 127건(126 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
 
@@ -157,7 +158,7 @@
 ## 4. 직접 확인하는 방법
 
 ```bash
-# 서버 버전 (feature/web-prototype)
+# 서버 버전 (main, feature/web-prototype과 같은 내용)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest tests                                  # 126 passed, 1 skipped
