@@ -17,6 +17,7 @@ const state = {
   exportDoc: null,
   focusDimension: null,
   questionFilter: "all",
+  questionScope: "all",      // "all" | "core" — 상단 '전체 질문 / 핵심 질문만'
   openIds: new Set(),      // 답변한 카드를 펼쳐 둔 질문 id(기본은 접힘)
   aiMode: window.__AI_DEFAULT__ || "offline_rules",
   aiCheck: null,
@@ -649,9 +650,76 @@ function renderScopeBanner() {
   $("#scope-clear").addEventListener("click", () => setFocus(null));
 }
 
+const QUICK_ANSWERS = ["해당 없음", "사내 문서·폴더 참고", "구두 인계 예정"];
+const STATUS_LABELS = { all: "모든 상태", unanswered: "미답변", answered: "답변 완료", skipped: "건너뜀" };
+
+/** 화면의 '핵심 질문' — 초안에 비어 있거나 우선순위가 높은 질문. */
+function isCore(question) {
+  return question?.priority === "high";
+}
+
+function questionStats() {
+  const questions = state.analysis?.questions || [];
+  const stats = state.analysis?.stats || {};
+  const core = questions.filter(isCore);
+  const count = (list, status) => list.filter((q) => q.status === status).length;
+  return {
+    total: stats.total ?? questions.length,
+    answered: stats.answered ?? count(questions, "answered"),
+    skipped: stats.skipped ?? count(questions, "skipped"),
+    unanswered: stats.unanswered ?? count(questions, "unanswered"),
+    coreTotal: stats.core_total ?? core.length,
+    coreAnswered: stats.core_answered ?? count(core, "answered"),
+    coreUnanswered: stats.core_unanswered ?? count(core, "unanswered"),
+    coreSkipped: count(core, "skipped"),
+  };
+}
+
+/** 상단 질문 범위 전환과 진행 현황을 현재 점검 결과에 맞춘다. */
+function renderQuestionToolbar() {
+  if (!state.analysis) return;
+  const stats = questionStats();
+  const core = state.questionScope === "core";
+  const total = core ? stats.coreTotal : stats.total;
+  const answered = core ? stats.coreAnswered : stats.answered;
+  const unanswered = core ? stats.coreUnanswered : stats.unanswered;
+  const skipped = core ? stats.coreSkipped : stats.skipped;
+  const percent = total ? Math.round((answered / total) * 100) : 0;
+
+  $$(".scope-btn").forEach((button) => {
+    const active = (button.dataset.scope === "core") === core;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const countAll = $("#scope-count-all");
+  const countCore = $("#scope-count-core");
+  if (countAll) countAll.textContent = stats.total;
+  if (countCore) countCore.textContent = stats.coreTotal;
+
+  const text = $("#q-progress-text");
+  const fill = $("#q-progress-fill");
+  const note = $("#q-progress-note");
+  if (text) text.innerHTML = `${core ? "핵심 답변" : "답변"} <b>${answered}</b> / ${total} <small>${percent}%</small>`;
+  if (fill) fill.style.width = `${percent}%`;
+  if (note) note.textContent = total ? `미답변 ${unanswered} · 건너뜀 ${skipped}` : "";
+}
+
+/** 지금 범위(전체/핵심) 안에서 상태 탭 개수를 다시 센다. */
+function syncStatusTabs() {
+  const scoped = (state.analysis?.questions || [])
+    .filter((question) => state.questionScope === "all" || isCore(question));
+  $$(".chip-tab", $("#question-filter")).forEach((tab) => {
+    const filter = tab.dataset.filter;
+    tab.classList.toggle("is-active", filter === state.questionFilter);
+    const count = scoped.filter((q) => filter === "all" || q.status === filter).length;
+    tab.textContent = `${STATUS_LABELS[filter] || filter} ${count}`;
+  });
+}
+
 function filteredQuestions() {
   const questions = state.analysis?.questions || [];
   return questions.filter((question) => {
+    if (state.questionScope === "core" && !isCore(question)) return false;
     if (state.focusDimension && question.dimension !== state.focusDimension) return false;
     if (state.questionFilter === "all") return true;
     return question.status === state.questionFilter;
@@ -660,20 +728,22 @@ function filteredQuestions() {
 
 function renderQuestions() {
   const list = $("#question-list");
+  if (voice.active) stopVoice();      // 목록을 다시 그리기 전에 듣던 음성 인식을 마무리한다
   const questions = filteredQuestions();
-  const total = state.analysis?.questions?.length || 0;
+  const allQuestions = state.analysis?.questions || [];
 
-  $$(".chip-tab", $("#question-filter")).forEach((tab) => {
-    const filter = tab.dataset.filter;
-    tab.classList.toggle("is-active", filter === state.questionFilter);
-    const count = (state.analysis?.questions || []).filter((q) => filter === "all" || q.status === filter).length;
-    tab.textContent = `${({ all: "전체", unanswered: "미답변", answered: "답변 완료", skipped: "건너뜀" })[filter]} ${count}`;
-  });
-
+  syncStatusTabs();
+  renderQuestionToolbar();
   renderScopeBanner();
 
   if (!questions.length) {
-    list.innerHTML = `<div class="empty-state">${total ? "이 조건에 해당하는 질문이 없습니다." : "질문이 없습니다. 초안이 충분히 채워져 있습니다."}</div>`;
+    let empty = "질문이 없습니다. 초안이 충분히 채워져 있습니다.";
+    if (allQuestions.length) {
+      empty = state.questionScope === "core" && !state.focusDimension && state.questionFilter === "all"
+        ? "핵심 질문이 없습니다. '전체 질문'을 눌러 나머지를 확인해 보세요."
+        : "이 조건에 해당하는 질문이 없습니다.";
+    }
+    list.innerHTML = `<div class="empty-state">${empty}</div>`;
     return;
   }
 
@@ -681,6 +751,7 @@ function renderQuestions() {
     const priority = question.priority === "high" ? "우선" : "보통";
     const statusText = { answered: "답변 완료", skipped: "건너뜀", unanswered: "미답변" }[question.status];
     const collapsed = isCardCollapsed(question);
+    const answerText = question.answer || "";
     return `
       <article class="question-card ${question.source === "llm" ? "is-llm" : ""} is-${question.status}${collapsed ? " is-collapsed" : ""}" data-id="${esc(question.id)}">
         <div class="q-head">
@@ -696,8 +767,18 @@ function renderQuestions() {
         <div class="q-body">
           <div class="q-why">${esc(question.why || "")}</div>
           ${question.evidence ? `<div class="q-evidence"><b>초안에서</b>${esc(question.evidence)}</div>` : ""}
+          <div class="q-chips" role="group" aria-label="자주 쓰는 답변을 한 번에 채우기">
+            <span class="q-chips-label">빠른 입력</span>
+            ${QUICK_ANSWERS.map((phrase) => `<button type="button" class="q-chip${answerText.includes(phrase) ? " is-on" : ""}" data-fill="${esc(phrase)}" aria-pressed="${answerText.includes(phrase)}">${esc(phrase)}</button>`).join("")}
+          </div>
           <div class="q-answer">
-            <textarea rows="2" placeholder="여기에 답을 적으면 초안에 함께 정리됩니다. (입력하면 자동 저장)">${esc(question.answer || "")}</textarea>
+            <textarea rows="2" placeholder="여기에 답을 적으면 초안에 함께 정리됩니다. (입력하면 자동 저장)">${esc(answerText)}</textarea>
+            <div class="q-voice">
+              <button type="button" class="q-mic" data-mic aria-pressed="false"${MIC_SUPPORTED ? "" : ` disabled title="${esc(micDisabledReason())}"`}>
+                <span class="q-mic-icon" aria-hidden="true">🎤</span><span class="q-mic-text">음성 입력</span>
+              </button>
+              <span class="q-mic-status" role="status" aria-live="polite"></span>
+            </div>
           </div>
           <div class="q-actions">
             <button type="button" class="link-btn toggle-skip">${question.status === "skipped" ? "건너뜀 해제" : "건너뜀으로 표시"}</button>
@@ -751,23 +832,34 @@ function bindQuestionCard(card) {
     }
   });
 
-  const save = debounce(async () => {
-    const value = textarea.value.trim();
-    const previous = state.answers[id] || {};
-    state.answers[id] = { text: value, skipped: value ? false : previous.skipped || false };
-    if (!value && !state.answers[id].skipped) delete state.answers[id];
-    saved.textContent = "저장됨";
-    setTimeout(() => { saved.textContent = ""; }, 1400);
-    await refreshCoverageOnly();
-  }, 700);
+  const save = debounce(() => commitAnswer(card, textarea.value, { savedText: "저장됨" }), 700);
 
   textarea.addEventListener("input", () => {
     state.openIds.add(id);          // 쓰는 동안에는 카드가 접히지 않게 한다
     autosize(textarea);
+    setChipState(card, textarea.value.trim());
     save();
   });
   textarea.addEventListener("focus", () => { state.openIds.add(id); });
   autosize(textarea);
+
+  // 원클릭 선택 칩 — 자주 쓰는 답을 한 번에 채운다. 누른 뒤에도 직접 고칠 수 있다.
+  $$(".q-chip", card).forEach((chip) => {
+    chip.addEventListener("click", (event) => {
+      event.stopPropagation();
+      applyQuickAnswer(card, chip.dataset.fill);
+    });
+  });
+
+  // 🎤 음성 입력 — 같은 카드에서 다시 누르면 멈춘다.
+  const mic = $(".q-mic", card);
+  if (mic) {
+    mic.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (voice.active) { stopVoice(); return; }
+      startVoice(card);
+    });
+  }
 
   $(".toggle-skip", card).addEventListener("click", async () => {
     const current = state.answers[id] || { text: "", skipped: false };
@@ -787,6 +879,200 @@ function bindQuestionCard(card) {
 function autosize(el) {
   el.style.height = "auto";
   el.style.height = `${Math.min(Math.max(el.scrollHeight, 54), 260)}px`;
+}
+
+/** 카드의 상태 배지·테두리·칩 표시를 점검 결과에 맞춘다(카드를 다시 그리지 않는다). */
+function updateCardStatus(card, question) {
+  card.classList.remove("is-answered", "is-skipped", "is-unanswered");
+  card.classList.add(`is-${question.status}`);
+  const status = $(".q-status", card);
+  if (status) {
+    status.textContent = { answered: "답변 완료", skipped: "건너뜀", unanswered: "미답변" }[question.status];
+    status.className = `q-status ${question.status}`;
+  }
+  const skip = $(".toggle-skip", card);
+  if (skip) skip.textContent = question.status === "skipped" ? "건너뜀 해제" : "건너뜀으로 표시";
+  setChipState(card, question.answer || "");
+}
+
+function setChipState(card, answerText) {
+  $$(".q-chip", card).forEach((chip) => {
+    const on = String(answerText || "").includes(chip.dataset.fill);
+    chip.classList.toggle("is-on", on);
+    chip.setAttribute("aria-pressed", String(on));
+  });
+}
+
+/** 답변을 저장하고 카드 상태·진행률을 바로 갱신한다. */
+async function commitAnswer(card, value, { savedText = "저장됨" } = {}) {
+  const id = card.dataset.id;
+  const question = (state.analysis?.questions || []).find((q) => q.id === id);
+  if (!question) return;
+  const text = String(value ?? "").trim();
+  const previous = state.answers[id] || {};
+  const skipped = text ? false : previous.skipped || false;
+  if (text || skipped) state.answers[id] = { text, skipped };
+  else delete state.answers[id];
+
+  question.answer = text;
+  question.skipped = skipped;
+  question.status = text ? "answered" : skipped ? "skipped" : "unanswered";
+  const preview = $(".q-answer-preview span", card);
+  if (preview) preview.textContent = text;
+  const saved = $(".saved", card);
+  if (saved) {
+    saved.textContent = savedText;
+    setTimeout(() => { saved.textContent = ""; }, 1400);
+  }
+  updateCardStatus(card, question);
+  await refreshCoverageOnly();
+}
+
+/** 칩을 누르면 답을 채운다. 이미 적힌 답은 지우지 않고 뒤에 덧붙인다. */
+async function applyQuickAnswer(card, phrase) {
+  const textarea = $("textarea", card);
+  if (!textarea || !phrase) return;
+  const current = textarea.value.trim();
+  if (current.includes(phrase)) return;      // 같은 답을 두 번 붙이지 않는다
+  const next = current ? `${current} / ${phrase}` : phrase;
+  textarea.value = next;
+  autosize(textarea);
+  state.openIds.add(card.dataset.id);
+  await commitAnswer(card, next, { savedText: "채워 넣음" });
+}
+
+/* ------------------------------------------------------------------ */
+/* 2단계 — 질문 칸별 음성 입력 (Web Speech API)                        */
+/* ------------------------------------------------------------------ */
+
+const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const MIC_SUPPORTED = !!SpeechRecognitionClass && window.isSecureContext;
+
+const VOICE_ERRORS = {
+  "not-allowed": "마이크 사용이 허용되지 않았습니다. 주소창의 마이크 권한을 '허용'으로 바꾼 뒤 다시 눌러 주세요.",
+  "service-not-allowed": "이 브라우저에서는 음성 인식 서비스가 막혀 있습니다. 다른 브라우저에서 시도해 주세요.",
+  "audio-capture": "마이크를 찾지 못했습니다. 마이크가 연결되어 있는지 확인해 주세요.",
+  "network": "음성 인식 서버에 연결하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.",
+  "language-not-supported": "이 브라우저는 한국어 음성 인식을 지원하지 않습니다.",
+};
+
+/** 음성 입력을 쓸 수 없는 이유(없으면 빈 문자열). */
+function micDisabledReason() {
+  if (!SpeechRecognitionClass) return "이 브라우저는 음성 인식을 지원하지 않습니다. Chrome·Edge 최신 버전에서 사용할 수 있어요.";
+  if (!window.isSecureContext) return "음성 인식은 https 주소에서만 동작합니다. 데모 사이트(https)나 localhost에서 사용해 주세요.";
+  return "";
+}
+
+function renderMicNote() {
+  const note = $("#mic-note");
+  if (!note) return;
+  const reason = micDisabledReason();
+  note.hidden = !reason;
+  note.textContent = reason ? `🎤 음성 입력을 쓸 수 없습니다 — ${reason}` : "";
+}
+
+const voice = { active: false, recognition: null, card: null, textarea: null, base: "", finalText: "", error: "", timer: null };
+
+function setVoiceButton(card, listening) {
+  const button = $(".q-mic", card);
+  if (button) {
+    button.classList.toggle("is-listening", listening);
+    button.setAttribute("aria-pressed", String(listening));
+    const label = $(".q-mic-text", button);
+    if (label) label.textContent = listening ? "듣는 중… (눌러서 중지)" : "음성 입력";
+  }
+  const status = $(".q-mic-status", card);
+  if (status) status.textContent = listening ? "듣고 있어요. 말씀을 마치면 자동으로 멈춥니다." : "";
+}
+
+function stopVoice() {
+  if (!voice.active || !voice.recognition) return;
+  try { voice.recognition.stop(); } catch (error) { /* 이미 끝난 인식은 무시 */ }
+}
+
+function startVoice(card) {
+  const reason = micDisabledReason();
+  const status = $(".q-mic-status", card);
+  if (reason) { if (status) status.textContent = reason; return; }
+  const textarea = $("textarea", card);
+  if (!textarea) return;
+
+  const recognition = new SpeechRecognitionClass();
+  recognition.lang = "ko-KR";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  voice.active = true;
+  voice.recognition = recognition;
+  voice.card = card;
+  voice.textarea = textarea;
+  voice.base = textarea.value.trim() ? `${textarea.value.trim()} ` : "";
+  voice.finalText = "";
+  voice.error = "";
+
+  state.openIds.add(card.dataset.id);
+  setCardCollapsed(card, false);
+  setVoiceButton(card, true);
+  // 인식이 끝나지 않는 브라우저에서도 버튼이 계속 '듣는 중'으로 남지 않게 30초에서 멈춘다.
+  clearTimeout(voice.timer);
+  voice.timer = setTimeout(() => { if (voice.recognition === recognition) stopVoice(); }, 30000);
+
+  recognition.onresult = (event) => {
+    if (voice.recognition !== recognition) return;
+    let finalText = "";
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const result = event.results[i];
+      if (result.isFinal) finalText += result[0].transcript;
+      else interim += result[0].transcript;
+    }
+    if (finalText) voice.finalText += finalText;
+    if (textarea.isConnected) {
+      textarea.value = `${voice.base}${voice.finalText}${interim}`.trimStart();
+      autosize(textarea);
+    }
+  };
+
+  recognition.onerror = (event) => { voice.error = event.error || "unknown"; };
+
+  recognition.onend = async () => {
+    if (voice.recognition !== recognition) return;
+    clearTimeout(voice.timer);
+    voice.timer = null;
+    const target = voice.card;
+    const field = voice.textarea;
+    const error = voice.error;
+    const heard = voice.finalText;
+    voice.active = false;
+    voice.recognition = null;
+    setVoiceButton(target, false);
+    const statusEl = $(".q-mic-status", target);
+
+    if (!heard) {
+      if (field && field.isConnected) { field.value = voice.base.trim(); autosize(field); }
+      if (statusEl) {
+        statusEl.textContent = error && error !== "aborted"
+          ? (VOICE_ERRORS[error] || "음성 인식을 마치지 못했습니다. 다시 한 번 눌러 주세요.")
+          : "음성이 잘 들리지 않았습니다. 다시 한 번 눌러 말해 주세요.";
+      }
+      return;
+    }
+    const value = field && field.isConnected ? field.value : `${voice.base}${heard}`;
+    if (statusEl) statusEl.textContent = "음성을 글자로 옮겼습니다. 필요하면 고쳐 주세요.";
+    await commitAnswer(target, value, { savedText: "음성으로 입력됨" });
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    voice.active = false;
+    voice.recognition = null;
+    clearTimeout(voice.timer);
+    voice.timer = null;
+    setVoiceButton(card, false);
+    if (status) status.textContent = "음성 인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+  }
 }
 
 async function refreshCoverageOnly() {
@@ -811,9 +1097,12 @@ async function refreshCoverageOnly() {
     const filterCount = $$(".chip-tab", $("#question-filter"));
     filterCount.forEach((tab) => {
       const filter = tab.dataset.filter;
-      const count = data.questions.filter((q) => filter === "all" || q.status === filter).length;
-      tab.textContent = `${({ all: "전체", unanswered: "미답변", answered: "답변 완료", skipped: "건너뜀" })[filter]} ${count}`;
+      const count = data.questions
+        .filter((q) => state.questionScope === "all" || isCore(q))
+        .filter((q) => filter === "all" || q.status === filter).length;
+      tab.textContent = `${STATUS_LABELS[filter] || filter} ${count}`;
     });
+    renderQuestionToolbar();
     if (previous && previous.stats.unanswered !== data.stats.unanswered) {
       $("#step-hint").textContent = `미답변 질문 ${data.stats.unanswered}개 · 답변하면 커버리지가 올라갑니다.`;
     }
@@ -825,6 +1114,13 @@ async function refreshCoverageOnly() {
 $$(".chip-tab", $("#question-filter")).forEach((tab) => {
   tab.addEventListener("click", () => {
     state.questionFilter = tab.dataset.filter;
+    renderQuestions();
+  });
+});
+
+$$(".scope-btn").forEach((button) => {
+  button.addEventListener("click", () => {
+    state.questionScope = button.dataset.scope === "core" ? "core" : "all";
     renderQuestions();
   });
 });
@@ -1446,6 +1742,7 @@ function mdToHtml(markdown) {
   updateModeBadge();
   updatePrivacyNote(null);
   renderImageNotice();
+  renderMicNote();
   await loadRegulations();
   setStep(1);
   runAiCheck();

@@ -380,11 +380,15 @@
       question.status = (answer && answer.text) ? 'answered' : (question.skipped ? 'skipped' : 'unanswered');
     });
 
+    const core = limited.filter((q) => q.priority === 'high');
     const stats = {
       total: limited.length,
       answered: limited.filter((q) => q.status === 'answered').length,
       skipped: limited.filter((q) => q.status === 'skipped').length,
       unanswered: limited.filter((q) => q.status === 'unanswered').length,
+      core_total: core.length,
+      core_answered: core.filter((q) => q.status === 'answered').length,
+      core_unanswered: core.filter((q) => q.status === 'unanswered').length,
     };
 
     const draftScore = pyRound(coverage.reduce((sum, row) => sum + row.draft_ratio, 0) / coverage.length, 2);

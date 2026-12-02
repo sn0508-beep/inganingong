@@ -365,6 +365,18 @@
             <button class="chip-tab" data-filter="skipped">건너뜀</button>
           </div>
         </div>
+        <div class="q-toolbar" id="question-toolbar">
+          <div class="q-scope" role="group" aria-label="질문 범위">
+            <button type="button" class="scope-btn is-active" data-scope="all" aria-pressed="true">전체 질문 <b id="scope-count-all">0</b></button>
+            <button type="button" class="scope-btn" data-scope="core" aria-pressed="false">핵심 질문만 <b id="scope-count-core">0</b></button>
+          </div>
+          <div class="q-progress" id="question-progress">
+            <span class="q-progress-text" id="q-progress-text">답변 0 / 0</span>
+            <span class="q-progress-bar" aria-hidden="true"><span class="q-progress-fill" id="q-progress-fill"></span></span>
+            <span class="q-progress-note" id="q-progress-note">미답변 0 · 건너뜀 0</span>
+          </div>
+        </div>
+        <p class="mic-note" id="mic-note" hidden></p>
         <div id="question-scope" class="scope-banner" hidden></div>
         <div id="question-list" class="question-list"></div>
       </div>

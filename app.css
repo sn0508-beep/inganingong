@@ -1120,6 +1120,163 @@ main {
 .coverage-row.is-focused .coverage-cue { opacity: 1; transform: none; }
 .coverage-row.is-focused .coverage-cue { color: var(--red); }
 
+/* ---------------- 2단계: 질문 범위 전환·진행 표시 ---------------- */
+.q-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfdff;
+}
+.q-scope {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #edf3f9;
+}
+.scope-btn {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sub);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.scope-btn b {
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+}
+.scope-btn:hover { color: var(--ink-2); }
+.scope-btn.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(20, 55, 90, .14);
+}
+.scope-btn.is-active b { color: var(--brand); }
+.q-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--sub);
+}
+.q-progress-text { white-space: nowrap; }
+.q-progress-text b { font-size: 13.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.q-progress-text small { color: var(--teal-dark); font-weight: 700; }
+.q-progress-bar {
+  display: block;
+  width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+.q-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), var(--teal));
+  transition: width .25s ease;
+}
+.q-progress-note { white-space: nowrap; }
+
+/* ---------------- 2단계: 원클릭 선택 칩·음성 입력 ---------------- */
+.q-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.q-chips-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sub-2);
+  margin-right: 1px;
+}
+.q-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #cfe0ee;
+  background: #fff;
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.q-chip:hover { background: var(--brand-soft); border-color: var(--brand); }
+.q-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.q-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.q-voice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.q-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #cfe0ee;
+  background: #fff;
+  color: var(--brand);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.q-mic:hover { background: var(--brand-soft); border-color: var(--brand); }
+.q-mic.is-listening {
+  background: #fdeceb;
+  border-color: var(--red);
+  color: var(--red);
+  animation: micPulse 1.3s ease-in-out infinite;
+}
+.q-mic[disabled] { opacity: .55; background: #f6f8fa; color: var(--sub); cursor: not-allowed; }
+.q-mic-icon { font-size: 13px; line-height: 1; }
+.q-mic-status { font-size: 11.5px; color: var(--sub); line-height: 1.5; }
+.q-mic-status:empty { display: none; }
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(190, 60, 50, .22); }
+  50% { box-shadow: 0 0 0 5px rgba(190, 60, 50, 0); }
+}
+.mic-note {
+  margin: -4px 0 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #f7f9fb;
+  border: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--sub);
+}
+.mic-note[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .q-toolbar { padding: 8px 10px; }
+  .q-progress-bar { width: 76px; }
+  .q-progress-note { display: none; }
+  .scope-btn { padding: 6px 10px; }
+}
+
 /* ---------------- 2단계: 질문 목록 필터 배너 ---------------- */
 .scope-banner {
   display: flex;
