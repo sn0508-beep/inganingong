@@ -1,0 +1,318 @@
+{% macro icon(name) %}{% endmacro %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>인수인계서 AI — 후임자의 질문으로 빈틈을 채우는 인수인계서</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">인</span>
+      <div class="brand-text">
+        <strong>인수인계서 AI</strong>
+        <span>후임자의 질문으로 빈틈을 채우는 인수인계서</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="mode-badge" id="mode-badge" title="LLM 연결 상태">
+        <span class="dot"></span><span id="mode-label">{{ llm.label }}</span>
+      </span>
+      <span class="privacy-note" id="privacy-note">외부 전송 없음</span>
+    </div>
+  </div>
+</header>
+
+<nav class="stepper" aria-label="진행 단계">
+  <ol>
+    <li class="step is-active" data-step="1"><span class="num">1</span><span class="txt">시작</span></li>
+    <li class="step" data-step="2"><span class="num">2</span><span class="txt">빈틈 점검</span></li>
+    <li class="step" data-step="3"><span class="num">3</span><span class="txt">규정·매뉴얼 근거</span></li>
+    <li class="step" data-step="4"><span class="num">4</span><span class="txt">내보내기</span></li>
+  </ol>
+</nav>
+
+<main>
+  <!-- ============================ 1단계 ============================ -->
+  <section class="panel is-active" id="panel-1">
+    <section class="ai-mode ai-mode-compact" id="ai-mode" aria-labelledby="ai-mode-title">
+      <div class="ai-mode-bar">
+        <strong class="ai-mode-title" id="ai-mode-title">AI 연결 환경</strong>
+        <div class="ai-mode-options" role="radiogroup" aria-label="AI 연결 환경">
+          {% for mode in ai_mode_list %}
+          <label class="ai-option" title="{{ mode.label }} — {{ mode.capability }}">
+            <input type="radio" name="ai-mode" value="{{ mode.key }}" {% if mode.key == ai_default %}checked{% endif %} />
+            <span class="ai-option-name">{{ mode.name }}</span>
+            <span class="ai-option-cap">{{ mode.capability }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <span class="ai-status is-check" id="ai-mode-status">
+          <span class="dot"></span><span id="ai-mode-status-text">연결 확인 중…</span>
+        </span>
+      </div>
+      <div class="ai-mode-detail" id="ai-mode-detail"></div>
+      <div class="ai-notice-wrap" id="ai-notice" hidden></div>
+    </section>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>초안 준비</h2>
+          <p class="muted">기존 인수인계서가 있으면 올리고, 없으면 표준 틀에서 시작하세요.</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab is-active" data-tab="file" role="tab">파일 올리기</button>
+          <button class="tab" data-tab="paste" role="tab">직접 붙여넣기</button>
+        </div>
+
+        <div class="tab-panel is-active" id="tab-file">
+          <label class="dropzone" id="dropzone" for="file-input">
+            <span class="dz-icon">↑</span>
+            <strong>파일을 끌어다 놓거나 클릭해서 선택</strong>
+            <span class="muted small">.hwp · .hwpx · .docx · .pdf · .txt · .md (최대 25MB)</span>
+            <input type="file" id="file-input" accept=".hwp,.hwpx,.docx,.pdf,.txt,.md" hidden />
+          </label>
+          <p class="file-status muted small" id="file-status"></p>
+          <ul class="warn-list" id="parse-warnings"></ul>
+        </div>
+
+        <div class="tab-panel" id="tab-paste">
+          <label class="field-label" for="draft-input">초안 텍스트</label>
+          <p class="muted small">업무 메모, 기존 인수인계서 내용, 회의 메모를 그대로 붙여넣어도 됩니다.</p>
+        </div>
+
+        <div class="btn-row mt">
+          <button class="btn ghost" id="btn-sample">가상 샘플 불러오기</button>
+          <button class="btn ghost" id="btn-template">표준 템플릿으로 시작</button>
+        </div>
+        <div class="sample-links">
+          <span class="muted small">같은 샘플을 파일로 받아 업로드 테스트:</span>
+          <a href="/api/samples/handover/md">.md</a>
+          <a href="/api/samples/handover/docx">.docx</a>
+          <a href="/api/samples/handover/hwpx">.hwpx</a>
+          <a href="/api/samples/handover/pdf">.pdf</a>
+        </div>
+        <p class="muted small mt-s" id="sample-notice">{{ sample_notice }}</p>
+
+        <label class="field-label mt" for="draft-input">초안 (여기서 바로 고칠 수 있습니다)</label>
+        <textarea id="draft-input" class="editor" rows="11"
+          placeholder="예)&#10;# 인수인계서&#10;- 담당 업무: 계약 변경 접수&#10;- 정기 업무: 매월 초 결과 보고"></textarea>
+
+        <div class="mask-box">
+          <div class="mask-row">
+            <div>
+              <strong>개인정보 자동 가림</strong>
+              <p class="muted small">전화번호·이메일·주민등록번호 등을 LLM에 보내기 전에 가립니다. 원문은 화면과 내보내기에 그대로 남습니다.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="mask-toggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="mask-report" id="mask-report"></div>
+        </div>
+      </div>
+
+      <div class="card guide-card">
+        <div class="card-head">
+          <h2>작성 가이드 — 인수인계서 표준 12항목</h2>
+          <p class="muted">2단계 점검은 이 12개 항목을 그대로 기준으로 씁니다.</p>
+          <p class="example-note">아래 ‘예시’는 다른 업무(고객지원·계약)를 가정해 쓴 예시 문장입니다. 현장·정비·생산처럼 다른 일을 한다면 내 업무에 맞게 바꿔 쓰세요.</p>
+        </div>
+        <div class="guide-list" id="guide-list">
+          {% for item in checklist %}
+          <details class="guide-item">
+            <summary>
+              <span class="guide-num">{{ loop.index }}</span>
+              <span class="guide-title">{{ item.label }}</span>
+              <span class="muted small">{{ item.summary }}</span>
+            </summary>
+            <div class="guide-body">
+              <p>{{ item.guide }}</p>
+              <ul class="small">
+                {% for miss in item.misses %}<li>{{ miss }}</li>{% endfor %}
+              </ul>
+              <p class="example"><span>예시</span> {{ item.example }}</p>
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 2단계 ============================ -->
+  <section class="panel" id="panel-2">
+    <div class="image-notice-wrap" id="image-notice" hidden></div>
+    <div class="summary-strip" id="analysis-summary"></div>
+    <div class="grid grid-side">
+      <aside class="card">
+        <div class="card-head">
+          <h2>항목별 점검</h2>
+          <p class="muted small">막대는 초안 기준, 옅은 부분은 답변으로 채워진 몫입니다.</p>
+        </div>
+        <p class="sidebar-hint">항목을 누르면 오른쪽 질문이 <b>그 항목만</b> 보입니다. 다시 누르면 전체로 돌아옵니다.</p>
+        <div id="coverage-list" class="coverage-list"></div>
+      </aside>
+
+      <div class="card">
+        <div class="card-head row">
+          <div>
+            <h2>후임자 관점 꼬리질문</h2>
+            <p class="muted small">질문에 답하면 초안이 그만큼 채워집니다. 답을 모르면 '건너뜀'으로 남겨 두세요 — 마지막 문서에 '아직 답하지 못한 질문'으로 들어갑니다.</p>
+          </div>
+          <div class="filter-tabs" id="question-filter">
+            <button class="chip-tab is-active" data-filter="all">전체</button>
+            <button class="chip-tab" data-filter="unanswered">미답변</button>
+            <button class="chip-tab" data-filter="answered">답변 완료</button>
+            <button class="chip-tab" data-filter="skipped">건너뜀</button>
+          </div>
+        </div>
+        <div class="q-toolbar" id="question-toolbar">
+          <div class="q-scope" role="group" aria-label="질문 범위">
+            <button type="button" class="scope-btn is-active" data-scope="all" aria-pressed="true">전체 질문 <b id="scope-count-all">0</b></button>
+            <button type="button" class="scope-btn" data-scope="core" aria-pressed="false">핵심 질문만 <b id="scope-count-core">0</b></button>
+          </div>
+          <div class="q-progress" id="question-progress">
+            <span class="q-progress-text" id="q-progress-text">답변 0 / 0</span>
+            <span class="q-progress-bar" aria-hidden="true"><span class="q-progress-fill" id="q-progress-fill"></span></span>
+            <span class="q-progress-note" id="q-progress-note">미답변 0 · 건너뜀 0</span>
+          </div>
+        </div>
+        <p class="mic-note" id="mic-note" hidden></p>
+        <div id="question-scope" class="scope-banner" hidden></div>
+        <div id="question-list" class="question-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 3단계 ============================ -->
+  <section class="panel" id="panel-3">
+    <div class="optional-strip" id="terms-optional">
+      <div class="optional-strip-text">
+        <strong>참고할 규정·매뉴얼이 없으면 이 단계는 건너뛰어도 됩니다.</strong>
+        <span>별도 표준약관이 없는 회사도 1~2단계에서 정리한 내용 그대로 4단계에서 문서를 내보낼 수 있습니다.</span>
+      </div>
+      <button class="btn ghost" id="btn-skip-terms" type="button">건너뛰고 4단계 문서 내보내기 →</button>
+    </div>
+
+    <section class="ai-mode" id="terms-source" aria-labelledby="terms-source-title">
+      <div class="ai-mode-head">
+        <div class="ai-mode-title">
+          <strong id="terms-source-title">참고 규정·매뉴얼 근거 연결 <span class="optional-mark">선택</span></strong>
+          <span class="muted small">사내 규정·약관·매뉴얼이 있으면 연결해 조문을 찾고, 없으면 건너뛰고 4단계로 넘어가면 됩니다. 나중에 바꿔도 됩니다.</span>
+        </div>
+        <span class="ai-status is-check" id="terms-status">
+          <span class="dot"></span><span id="terms-status-text">확인 중…</span>
+        </span>
+      </div>
+      <div class="ai-mode-options terms-source-options" role="radiogroup" aria-label="참고 규정·매뉴얼 근거 연결">
+        <label class="ai-option" title="사내 표준약관 AI 연결">
+          <input type="radio" name="terms-source" value="internal" />
+          <span class="ai-option-name">사내 표준약관 AI</span>
+          <span class="ai-option-cap">사내 규정 색인 연결</span>
+        </label>
+        <label class="ai-option" title="규정·매뉴얼 PDF 업로드 / 내장 샘플">
+          <input type="radio" name="terms-source" value="pdf" checked />
+          <span class="ai-option-name">규정·매뉴얼 PDF</span>
+          <span class="ai-option-cap">업로드 · 내장 샘플</span>
+        </label>
+      </div>
+      <div class="ai-mode-detail" id="terms-source-detail"></div>
+      <div class="ai-notice-wrap" id="terms-notice" hidden></div>
+
+      <div class="terms-panel" id="terms-pdf-panel">
+        <div class="terms-controls">
+          <select id="regulation-select" class="select"></select>
+          <button class="btn ghost" id="btn-upload-reg">규정·매뉴얼 PDF 올리기</button>
+          <input type="file" id="reg-input" accept=".pdf" hidden />
+          <button class="btn" id="btn-match">조항 매칭</button>
+        </div>
+        <p class="muted small">내장 샘플은 공개 약관(법제처 게시본)입니다.</p>
+      </div>
+
+      <div class="terms-panel" id="terms-internal-panel" hidden>
+        <div class="terms-controls">
+          <button class="btn" id="btn-match-internal">사내 표준약관 AI로 조항 찾기</button>
+          <button class="btn ghost" id="btn-terms-to-pdf">규정·매뉴얼 PDF로 진행하기</button>
+          <label class="check-row small"><input type="checkbox" id="terms-mask" /> 개인정보를 가린 사본만 보내기</label>
+        </div>
+        <p class="muted small" id="terms-internal-hint">사내망 안에서만 처리됩니다. 주소를 모르면 '규정·매뉴얼 PDF'로 진행하거나 이 단계를 건너뛰세요.</p>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>참고 규정 근거 위치</h2>
+        <p class="muted small">초안의 문장마다 근거가 될 만한 조항을 찾아 조문 번호·쪽수와 함께 보여 줍니다. 참고할 규정이 없으면 비워 두고 4단계로 넘어가도 됩니다.</p>
+      </div>
+      <div class="reg-meta" id="reg-meta"></div>
+      <p class="disclaimer">이 기능은 법적 판단이 아니라 <strong>확인이 필요한 지점과 근거 후보</strong>를 짚는 검토 보조입니다. 실제 적용 여부는 원문 조항과 사내 규정을 직접 확인하세요.</p>
+    </div>
+    <div id="terms-summary" class="summary-strip"></div>
+    <div id="match-list" class="match-list"></div>
+  </section>
+
+  <!-- ============================ 4단계 ============================ -->
+  <section class="panel" id="panel-4">
+    <div class="grid grid-side">
+      <aside class="card">
+        <div class="card-head">
+          <h2>문서 정보</h2>
+          <p class="muted small">비워 두면 '(미정)'으로 내보냅니다.</p>
+        </div>
+        <div class="form-grid">
+          <label><span>인계자</span><input id="meta-author" placeholder="예) 김하늘 대리" /></label>
+          <label><span>인수자</span><input id="meta-successor" placeholder="예) 이도윤 주임" /></label>
+          <label class="wide"><span>부서 · 직무</span><input id="meta-team" placeholder="예) 고객지원팀 계약·요금 업무" /></label>
+          <label class="wide"><span>인수인계 기간</span><input id="meta-period" placeholder="예) 2026-12-01 ~ 2026-12-05" /></label>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="include-terms" checked />
+          <span>근거 규정 검토 결과 포함</span>
+        </label>
+        <div class="btn-row">
+          <button class="btn" id="btn-export">문서 생성</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="btn-download-md" disabled>.md 내려받기</button>
+          <button class="btn ghost" id="btn-download-txt" disabled>.txt 내려받기</button>
+          <button class="btn ghost" id="btn-copy" disabled>복사</button>
+        </div>
+        <div class="open-questions" id="open-questions"></div>
+      </aside>
+
+      <div class="card preview-card">
+        <div class="card-head">
+          <h2>정리된 인수인계서</h2>
+          <p class="muted small" id="export-hint">문서를 생성하면 여기에 미리보기가 나옵니다.</p>
+        </div>
+        <div class="md-preview" id="export-preview"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bottombar">
+  <div class="bottombar-inner">
+    <button class="btn ghost" id="btn-prev">← 이전</button>
+    <div class="step-hint" id="step-hint">초안을 준비하면 다음 단계로 갈 수 있습니다.</div>
+    <button class="btn primary" id="btn-next" disabled>빈틈 점검 →</button>
+  </div>
+</footer>
+
+<script>
+  window.__LLM__ = {{ llm | tojson }};
+  window.__AI_MODES__ = {{ ai_mode_list | tojson }};
+  window.__AI_DEFAULT__ = {{ ai_default | tojson }};
+  window.__CLIPBOARD_NOTICE__ = "복사되었습니다";
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
