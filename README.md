@@ -1,20 +1,23 @@
 # 인수인계서 AI — 정적 시연 (GitHub Pages)
 
-`feature/web-prototype` 브랜치의 웹 화면을 **서버 없이 그대로 열어 볼 수 있게** 만든 시연 사이트입니다.
+`main` 브랜치의 웹 화면을 **서버 없이 그대로 열어 볼 수 있게** 만든 시연 사이트입니다.
 
 - 주소: <https://sn0508-beep.github.io/inganingong/>
-- 원본 코드·문서: [`feature/web-prototype`](https://github.com/sn0508-beep/inganingong/tree/feature/web-prototype)
+- 원본 코드·문서: [`main`](https://github.com/sn0508-beep/inganingong) — 저장소 첫 화면에서 `app/` 코드와 문서를 바로 볼 수 있습니다
+- 라이선스: MIT License (원본 `main`의 [`LICENSE`](https://github.com/sn0508-beep/inganingong/blob/main/LICENSE))
 - 자체 점검 페이지: <https://sn0508-beep.github.io/inganingong/selftest.html>
+
+> 2026-12-02에 `feature/web-prototype`을 `main`으로 병합했습니다. 그 뒤로는 **`main`이 원본**이고, 이 브랜치의 화면은 `main` 내용을 정적으로 빌드해 올린 사본입니다(마지막 재배포 2026-12-02 — 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력 반영).
 
 ## 이 브랜치는 자동 생성물입니다
 
 `gh-pages` 브랜치의 파일은 대부분 빌드 결과입니다. 손으로 고치면 다음 빌드에서 덮어써집니다.
-고칠 곳은 `feature/web-prototype` 브랜치의 원본(`app/templates/index.html`, `app/static/app.js`,
+고칠 곳은 `main` 브랜치의 원본(`app/templates/index.html`, `app/static/app.js`,
 `app/static/app.css`, `app/*.py`)과 이 브랜치의 `build/` 안에 있는 `demo-*.js` · `demo.css` ·
 `selftest.html`(서버 계산을 브라우저로 옮긴 부분)입니다. 고친 뒤 다시 빌드해서 이 브랜치에 올립니다.
 
 ```bash
-# 원본 저장소 클론 안에서
+# 원본 저장소 클론 안에서 (main 브랜치 기준)
 python3 build/build_static.py --repo ../inganingong --site .
 git add -A && git commit -m "chore: 정적 시연 재빌드" && git push origin gh-pages
 ```
