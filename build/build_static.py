@@ -1,4 +1,4 @@
-"""feature/web-prototype 의 Flask 화면을 GitHub Pages 용 정적 사이트로 빌드한다.
+"""main 브랜치의 Flask 화면을 GitHub Pages 용 정적 사이트로 빌드한다.
 
 하는 일
 1. Flask 테스트 클라이언트로 `/` 를 렌더링해 index.html 을 만든다(템플릿·가이드 12항목 포함).
@@ -33,8 +33,8 @@ FAVICON_SVG = (
     '</svg>\n'
 )
 DEMO_NOTE = (
-    "GitHub Pages 정적 시연 버전 · <code>feature/web-prototype</code> UI 미리보기 — "
-    "서버 없이 브라우저에서 4단계가 모두 동작합니다"
+    "GitHub Pages 정적 시연 버전 · <code>main</code> 브랜치 기준 — "
+    "서버·외부 AI 없이 브라우저에서 4단계가 모두 동작합니다"
 )
 
 
