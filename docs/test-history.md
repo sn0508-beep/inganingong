@@ -2,10 +2,10 @@
 
 인수인계서 AI 웹 프로토타입을 만들면서 **어떤 것을 구현·수정했고, 그때 자동 테스트가 몇 건 통과했는지**를 날짜와 커밋 순서대로 정리한 문서입니다.
 
-- 범위: `main`·`feature/web-prototype`(프로토타입 원본, 2026-12-02 `main`에 병합)과 `gh-pages`(정적 시연 배포본) 세 브랜치의 첫 커밋부터 2026-12-02까지
-- 근거: 두 브랜치의 `git log`(커밋 메시지·변경 파일)와, 각 시점 커밋을 그대로 받아 다시 실행한 테스트 결과
+- 범위: `main`·`feature/web-prototype`(프로토타입 원본, 2026-12-02 `main`에 병합)과 `gh-pages`(정적 시연 배포본) 세 브랜치의 첫 커밋부터 2026-12-04까지
+- 근거: 세 브랜치의 `git log`(커밋 메시지·변경 파일)와, 각 시점 커밋을 그대로 받아 다시 실행한 테스트 결과
 - 표의 테스트 수는 **그 커밋에서 실제로 돌려 나온 값**입니다. 문서만 고친 커밋은 코드가 바뀌지 않아 수치가 그대로 유지되고, 그런 커밋은 2장 날짜별 이력에 함께 적었습니다.
-- `pytest`의 `1 skipped`는 실제 한글 문서(`.hwp`) 파일이 있는 환경에서만 도는 검사 한 건입니다. 샘플에 포함된 실제 `.hwp` 파일이 있는 저장소에서는 함께 실행됩니다.
+- `pytest`의 skip은 두 갈래입니다. ① `reportlab`이 없을 때 도는 검사(`test_image_count.py`의 PDF 그림 세기 — 샘플 PDF를 그때그때 만들기 때문) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사(`HWP_FIXTURE`). 그래서 `requirements.txt`만 설치하면 **125 passed, 2 skipped**, `reportlab`을 더하면 **126 passed, 1 skipped**입니다. 아래 표의 `126 passed, 1 skipped`는 `reportlab`을 포함한 환경의 값입니다.
 
 ---
 
@@ -24,9 +24,14 @@
 | 2026-11-30 | `06988ff` | 내보내기 문서를 표 중심으로 — 표 형식 복원, 결재·서명란 분리, 항목 분류 손질 | **125 passed**, 1 skipped (+16) | — |
 | 2026-11-30 | `2123d9c` | 정적 시연 재배포 — 표 중심 내보내기·1·2단계 UI 개선 반영 | — | **31 PASS**, 0 FAIL |
 | 2026-12-01 | `99220ad` | 문서 정리(이 문서 신설, README·설계 문서 표기 정리) — 코드 변경 없음 | **125 passed**, 1 skipped | **31 PASS**, 0 FAIL |
+| 2026-12-02 | `9683ce2` | 테스트 이력 표의 2026-12-01 커밋 SHA 정정(`f7512a6` → `99220ad`) — 문서 | — (코드 변경 없음) | — |
 | 2026-12-02 | `7f8f1e0` | 2단계 원클릭 선택 칩·핵심 질문 필터·질문 칸별 음성 입력 | **126 passed**, 1 skipped (+1) | — |
 | 2026-12-02 | `0cfda01` | 정적 시연 재배포 — 위 2단계 UI 반영 | — | **31 PASS**, 0 FAIL |
+| 2026-12-02 | `88e623b`·`ddd8e01` | 2단계 칩·핵심 필터·음성 입력 진행 기록과 아이디어 노트(LEESINE4) 정리 — 문서 | — (코드 변경 없음) | — |
 | 2026-12-02 | `2158807` | `feature/web-prototype` → `main` 병합, MIT License 추가 — 코드 변경 없음 | **126 passed**, 1 skipped | — |
+| 2026-12-02 | `119e046` | 테스트 이력 범위에 `main` 병합 반영 — 문서 | — (코드 변경 없음) | — |
+| 2026-12-02 | `6e1cc76` | 12/2 회의 요약(홍보 방법·구현하지 못한 부분·남은 보완 과제) — 문서 | — (코드 변경 없음) | — |
+| 2026-12-04 | `(문서 커밋)` | 문서 표기·수치 정리(README 구조도·테스트 표기, 설계 문서 6장 날짜·글자 수·색인 단위, gh-pages README)와 통일 구글 설문 초안 문서화 — 코드 변경 없음 | **126 passed**, 1 skipped (`reportlab` 포함) | **31 PASS**, 0 FAIL (배포본 그대로) |
 
 자동 테스트 항목은 46건(45 통과 + skip 1)에서 127건(126 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
 
@@ -128,11 +133,21 @@
   - `app/gap.py` — 점검 결과 `stats`에 `core_total`·`core_answered`·`core_unanswered` 추가
   - `tests/test_gap_export.py` — 핵심 질문 집계 테스트 1건 추가
 - `0cfda01` 정적 시연 재배포 — 위 UI 반영. `demo-core.js`의 점검 통계에도 핵심 질문 수를 더해 `expected.json`과 대조
-- 같은 날 `docs/prototype-v0.1.md`·`README.md`(두 브랜치)·`planning/ideas/idea-exploration-LEESINE4.md` 정리
+- 같은 날 문서 커밋 — `9683ce2` 테스트 이력 표의 2026-12-01 커밋 SHA 정정(`f7512a6` → `99220ad`), `88e623b`·`ddd8e01` 2단계 칩·핵심 필터·음성 입력 진행 기록과 아이디어 노트(LEESINE4) 정리, `119e046` 테스트 이력 범위에 `main` 병합 반영, `6e1cc76` 12/2 회의 요약(홍보 방법·구현하지 못한 부분·남은 보완 과제). `docs/prototype-v0.1.md`·`README.md`(두 브랜치)·`planning/ideas/idea-exploration-LEESINE4.md`도 이날 정리했습니다
 - 검증
   - `pytest` → **126 passed, 1 skipped** (1건 추가, 실패 0)
   - `selftest` → **31 PASS, 0 FAIL** (배포본, 핵심 질문 통계 포함해 대조)
   - 브라우저 클릭 확인 — 칩 클릭으로 `답변 완료`·진행률 `0/16 → 1/16`, `핵심 질문만` 전환 시 11개·`핵심 답변 1/11`, 항목 필터와 교차 동작, 음성 성공/권한 거부/미지원 세 경우 모두 오류 없이 동작. 콘솔 오류 **0건**
+
+### 2026-12-04 — 문서 표기·수치 정리, 구글 설문 기획 문서화 (코드 변경 없음)
+
+- `README.md`·`docs/prototype-v0.1.md` — 저장소 구조도의 루트 이름 오타(`ganingong/` → `inganingong/`)와 빠져 있던 `app/ai_modes.py`를 바로잡고, `tests/` 표기를 실제 실행 기준(8개 파일, 테스트 함수 109개 · 매개변수화 포함 127항목)으로 맞췄습니다. 설계 문서 6장 제목 날짜를 2026-12-04로 갱신하고, 현재 샘플로 다시 추출한 글자 수(`.hwpx` 624 · `.docx` 677 · `.pdf` 665자)와 내장 약관 색인 단위(455개)를 반영했습니다.
+- `gh-pages` README — 12/02 `main` 병합 뒤에도 `feature/web-prototype`을 기준으로 안내하던 문장을 `main` 기준으로 고치고 MIT License·12/02 재배포 사실을 더했습니다(화면·스크립트 파일은 건드리지 않음).
+- `planning/promote/google-survey-draft.md` 신설 — 12/2 회의에서 맡은 통일 구글 설문의 기획 배경·홍보 연계·문항별 확인 포인트·폼 문구 전문.
+- 검증
+  - `pytest` → **126 passed, 1 skipped** (`reportlab` 포함 환경에서 재실행, 코드 변경 없음). `requirements.txt`만 설치한 새 환경은 **125 passed, 2 skipped** — skip 두 건의 이유는 문서 머리말에 적었습니다.
+  - 정적 시연 `selftest.html` → **31 PASS, 0 FAIL** (배포본 그대로, 재배포 없음)
+  - 문서 수치 재확인 — 내장 기본공급약관 PDF 136쪽 → 조문 107개 · 검색 단위 455개, `요금 이의신청` 문장 → `제74조의2 · 59쪽 · 높음` 그대로 재현
 
 ---
 
@@ -161,7 +176,7 @@
 # 서버 버전 (main, feature/web-prototype과 같은 내용)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest tests                                  # 126 passed, 1 skipped
+python -m pytest tests                                  # 126 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 125 passed, 2 skipped
 python run.py                                           # http://127.0.0.1:8000
 
 # 화면 확인 (서버 실행 중)
