@@ -25,6 +25,9 @@ import sys
 from pathlib import Path
 
 FIXED_NOW = "2026-11-28 14:00"          # 골든 값 비교용 고정 시각
+# 정적 자산 캐시 무효화용 버전. 화면·스크립트를 바꾸고 다시 배포할 때 날짜를 올린다.
+# (브라우저가 예전 demo-core.js·app.js 를 그대로 쓰면 고친 화면이 안 보일 수 있다)
+ASSET_VERSION = "20261207"
 FAVICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
     '<rect width="64" height="64" rx="14" fill="#1d5b86"/>'
@@ -76,17 +79,20 @@ def render_index(mods: dict, repo: Path) -> str:
     html = response.get_data(as_text=True)
 
     # 정적 경로 (템플릿은 /static/... 으로 렌더링된다 → 같은 폴더 기준 상대 경로로)
-    html = html.replace("/static/app.css", "app.css")
-    html = html.replace('src="/static/app.js"', 'src="app.js"')
+    # ?v= 는 캐시 무효화용. 브라우저가 예전 app.js·demo-core.js 를 들고 있으면 고친 화면이 안 보인다.
+    ver = ASSET_VERSION
+    html = html.replace("/static/app.css", "app.css?v=" + ver)
     html = html.replace(
-        '<script src="app.js"></script>',
-        '<script src="demo-core.js"></script>\n'
-        '<script src="demo-api.js"></script>\n'
-        '<script src="app.js"></script>',
+        '<script src="/static/app.js"></script>',
+        f'<script src="demo-core.js?v={ver}"></script>\n'
+        f'<script src="demo-api.js?v={ver}"></script>\n'
+        f'<script src="app.js?v={ver}"></script>',
     )
+    html = html.replace('src="/static/app.js"', 'src="app.js?v=' + ver + '"')
     html = html.replace(
-        '<link rel="stylesheet" href="app.css" />',
-        '<link rel="stylesheet" href="app.css" />\n<link rel="stylesheet" href="demo.css" />',
+        f'<link rel="stylesheet" href="app.css?v={ver}" />',
+        f'<link rel="stylesheet" href="app.css?v={ver}" />\n'
+        f'<link rel="stylesheet" href="demo.css?v={ver}" />',
     )
     html = html.replace(
         '<meta name="viewport" content="width=device-width, initial-scale=1" />',
