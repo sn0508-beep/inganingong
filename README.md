@@ -64,7 +64,7 @@
 
 | 이름 | GitHub | 역할·기여 | 저장소에 남긴 기록 |
 |---|---|---|---|
-| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
+| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리, 12/07 2단계 요약·4단계 문서 숫자 일치 수정과 문서·브랜치 동기화 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
 | 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리, 12/6 숏폼 홍보 영상 기획·제작 기록 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본), `planning/promote/shorts-video-note.md`(숏폼 기획·제작 기록) |
 | 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `app/export.py`, `app/draftparse.py`, `tests/test_export_tables.py` |
@@ -167,7 +167,7 @@ inganingong/
         ├── promotion-strategy.md          # 홍보 전략 초안 (2026-11-18, 팀 검토 전)
         ├── channel-copy-drafts.md         # 채널별 게시 문구 초안 (A~F)
         ├── handover-checklist-draft.md    # 인수인계서 품질 체크리스트 초안 (6개 영역 46개 항목)
-        └── google-survey-draft.md         # 통일 구글 설문 기획·초안 (2026-12-04, 홍보 연계·문항별 의도·폼 문구 전문)
+        ├── google-survey-draft.md         # 통일 구글 설문 기획·초안 (2026-12-04, 홍보 연계·문항별 의도·폼 문구 전문)
         └── shorts-video-note.md           # 숏폼 홍보 영상 기획·제작 기록 (2026-12-06, 오홍걸 — 장면 구성·도구 선정·내레이션·남은 편집)
 ```
 
