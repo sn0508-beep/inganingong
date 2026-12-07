@@ -7,7 +7,7 @@
 - 라이선스: MIT License (원본 `main`의 [`LICENSE`](https://github.com/sn0508-beep/inganingong/blob/main/LICENSE))
 - 자체 점검 페이지: <https://sn0508-beep.github.io/inganingong/selftest.html>
 
-> 2026-12-02에 `feature/web-prototype`을 `main`으로 병합했습니다. 그 뒤로는 **`main`이 원본**이고, 이 브랜치의 화면은 `main` 내용을 정적으로 빌드해 올린 사본입니다(마지막 재배포 2026-12-04 — 상단 배너를 `main` 기준으로 바꾸고 다시 빌드).
+> 2026-12-02에 `feature/web-prototype`을 `main`으로 병합했습니다. 그 뒤로는 **`main`이 원본**이고, 이 브랜치의 화면은 `main` 내용을 정적으로 빌드해 올린 사본입니다(마지막 재배포 2026-12-07 — 2단계 요약·4단계 문서 숫자 일치 수정 반영, 자체 점검 35 PASS).
 
 ## 이 브랜치는 자동 생성물입니다
 
