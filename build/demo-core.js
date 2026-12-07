@@ -1136,6 +1136,14 @@
   }
 
   /**
+   * 비율(0~1)을 정수 % 로 바꾼다. 2단계 요약 스트립(app.js `pct`)과 같은 반올림 규칙이다.
+   * Math.trunc 로 자르면 0.29 가 28% 로 내려가 화면(29%)과 문서가 1%p 어긋난다.
+   */
+  function pct(ratio) {
+    return Math.round((Number(ratio) || 0) * 100);
+  }
+
+  /**
    * 정리된 인수인계서(마크다운)와 일반 텍스트를 만든다.
    * chk 는 data/checklist.json (표준 12항목 정의), termsResult 는 3단계 결과 또는 null.
    */
@@ -1181,8 +1189,8 @@
     md.push('');
     md.push('| 구분 | 값 |');
     md.push('| --- | --- |');
-    md.push('| 초안 기준 커버리지 | **' + Math.trunc((summary.draft_score || 0) * 100) + '%** |');
-    md.push('| 답변 반영 커버리지 | **' + Math.trunc((summary.effective_score || 0) * 100) + '%** |');
+    md.push('| 초안 기준 커버리지 | **' + pct(summary.draft_score) + '%** |');
+    md.push('| 답변 반영 커버리지 | **' + pct(summary.effective_score) + '%** |');
     md.push('| 항목 점검 | 충실 ' + (summary.covered || 0) + '개 · 일부 ' + (summary.partial || 0)
       + '개 · 비어 있음 ' + (summary.missing || 0) + '개 (총 ' + (summary.dimensions || 12) + '개) |');
     md.push('| 질문 진행 | ' + (stats.total || 0) + '개 중 답변 ' + (stats.answered || 0)

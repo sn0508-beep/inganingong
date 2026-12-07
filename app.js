@@ -35,6 +35,9 @@ const state = {
 
 const STEP_LABELS = ["시작", "빈틈 점검", "규정·매뉴얼 근거", "내보내기"];
 
+// 질문 카드별 '답변 저장' 디바운서 — 단계를 옮기거나 문서를 만들기 전에 모아서 비운다.
+const answerSaves = new Map();
+
 /* ------------------------------------------------------------------ */
 /* 공통 유틸                                                           */
 /* ------------------------------------------------------------------ */
@@ -47,10 +50,24 @@ function esc(value) {
 
 function debounce(fn, wait) {
   let timer = null;
-  return (...args) => {
+  let lastArgs = [];
+  const wrapped = (...args) => {
+    lastArgs = args;
     clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), wait);
+    timer = setTimeout(() => { timer = null; fn(...lastArgs); }, wait);
   };
+  // 대기 중인 호출을 버리거나(cancel), 기다리지 않고 지금 실행한다(flush).
+  // 답변 저장이 0.7초 늦게 반영되면 화면 요약과 내보낸 문서의 숫자가 서로 달라지므로,
+  // 단계를 옮기거나 문서를 만들기 전에 flush 로 먼저 저장한다.
+  wrapped.cancel = () => { clearTimeout(timer); timer = null; };
+  wrapped.pending = () => timer !== null;
+  wrapped.flush = () => {
+    if (timer === null) return null;
+    clearTimeout(timer);
+    timer = null;
+    return fn(...lastArgs);
+  };
+  return wrapped;
 }
 
 let toastTimer = null;
@@ -524,12 +541,19 @@ $("#mask-toggle").addEventListener("change", (event) => {
   refreshMaskPreview();
 });
 
-$("#btn-prev").addEventListener("click", () => { if (state.step > 1) setStep(state.step - 1); });
-$("#btn-next").addEventListener("click", () => {
+$("#btn-prev").addEventListener("click", async () => {
+  if (state.step <= 1) return;
+  await flushAnswerEdits();
+  setStep(state.step - 1);
+});
+$("#btn-next").addEventListener("click", async () => {
   if (!canGoNext()) return;
   const next = state.step + 1;
+  // 2단계를 떠나기 전에 입력 중이던 답변을 저장하고 점검값을 갱신한다.
+  // (저장은 0.7초 디바운스라, 그냥 넘어가면 화면 요약이 옛 숫자로 남는다.)
+  if (state.step === 2) await flushAnswerEdits();
   setStep(next);
-  if (next === 2) runAnalysis();
+  if (next === 2) await runAnalysis();
   if (next === 3) ensureTerms();
   if (next === 4) prepareExportStep();
 });
@@ -558,11 +582,16 @@ async function runAnalysis({ silent = false } = {}) {
   }
 }
 
+/** 비율(0~1)을 화면·문서가 함께 쓰는 정수 % 로 바꾼다. 내보내기 문서도 같은 규칙을 쓴다. */
+function pct(ratio) {
+  return Math.round((Number(ratio) || 0) * 100);
+}
+
 function renderSummary(analysis) {
   const summary = analysis.summary || {};
   const stats = analysis.stats || {};
-  const draft = Math.round((summary.draft_score || 0) * 100);
-  const effective = Math.round((summary.effective_score || 0) * 100);
+  const draft = pct(summary.draft_score);
+  const effective = pct(summary.effective_score);
   const items = [
     { label: "초안 기준 커버리지", value: `${draft}`, unit: "%", note: "12개 항목 평균" },
     { label: "답변 반영 커버리지", value: `${effective}`, unit: "%", note: effective > draft ? `+${effective - draft}%p 올라감` : "답변을 적으면 올라갑니다" },
@@ -581,8 +610,8 @@ function renderCoverage(analysis) {
   const list = $("#coverage-list");
   const questions = state.analysis?.questions || [];
   list.innerHTML = (analysis.coverage || []).map((row) => {
-    const draft = Math.round(row.draft_ratio * 100);
-    const effective = Math.round(row.effective_ratio * 100);
+    const draft = pct(row.draft_ratio);
+    const effective = pct(row.effective_ratio);
     const missing = (row.missing || []).map((m) => m.label).join(", ");
     const count = questions.filter((q) => q.dimension === row.key).length;
     const active = state.focusDimension === row.key;
@@ -833,6 +862,7 @@ function bindQuestionCard(card) {
   });
 
   const save = debounce(() => commitAnswer(card, textarea.value, { savedText: "저장됨" }), 700);
+  answerSaves.set(id, save);      // 단계 이동·내보내기 직전에 flush 하려고 들고 있는다
 
   textarea.addEventListener("input", () => {
     state.openIds.add(id);          // 쓰는 동안에는 카드가 접히지 않게 한다
@@ -1072,6 +1102,36 @@ function startVoice(card) {
     voice.timer = null;
     setVoiceButton(card, false);
     if (status) status.textContent = "음성 인식을 시작하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+  }
+}
+
+/** 디바운스 대기 중인 답변을 지금 저장하고, 점검값 갱신까지 기다린다. */
+async function flushAnswerEdits() {
+  const jobs = [];
+  answerSaves.forEach((save) => {
+    const job = save.flush();
+    if (job) jobs.push(job);
+  });
+  await Promise.all(jobs);
+  return jobs.length;
+}
+
+/** 2단계 요약 스트립과 4단계 문서가 같은 점검값을 쓰도록, 내보내기 직전에 한 번 더 계산한다. */
+async function refreshAnalysis() {
+  if (state.text.trim().length < 20) return null;
+  try {
+    const data = await api("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: state.text, answers: state.answers, mask: state.mask, ai_mode: state.aiMode }),
+    });
+    state.analysis = data;
+    renderSummary(data);
+    renderCoverage(data);
+    return data;
+  } catch (error) {
+    // 갱신에 실패해도 화면에 마지막으로 보여 준 값(state.analysis)으로 문서를 만든다 — 두 숫자는 여전히 같다.
+    return null;
   }
 }
 
@@ -1615,6 +1675,10 @@ function prepareExportStep() {
 }
 
 $("#btn-export").addEventListener("click", async () => {
+  // 입력 중이던 답변을 먼저 저장하고, 그 답변으로 요약·문서 숫자를 다시 계산한다.
+  // 이렇게 해야 2단계 상단 요약과 문서의 완성도 숫자가 항상 같은 값이 된다.
+  await flushAnswerEdits();
+  await refreshAnalysis();
   const meta = {
     author: $("#meta-author").value,
     successor: $("#meta-successor").value,

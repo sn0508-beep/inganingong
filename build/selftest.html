@@ -188,6 +188,52 @@
       reportDiff('image markdown', imageDoc.markdown, expected.export_image.markdown);
     }
 
+    /* 2단계 요약 스트립과 4단계 문서의 숫자가 같은지 — 시연 중 어긋났던 자리 */
+    line('head', '4-1) 요약 스트립 ↔ 문서 완성도 숫자');
+    const docNumbers = (markdown) => {
+      const draft = markdown.match(/\| 초안 기준 커버리지 \| \*\*(\d+)%\*\* \|/);
+      const effective = markdown.match(/\| 답변 반영 커버리지 \| \*\*(\d+)%\*\* \|/);
+      const progress = markdown.match(/\| 질문 진행 \| (\d+)개 중 답변 (\d+)개 · 건너뜀 (\d+)개 · 미답변 (\d+)개 \|/);
+      return {
+        draft: draft ? Number(draft[1]) : null,
+        effective: effective ? Number(effective[1]) : null,
+        total: progress ? Number(progress[1]) : null,
+        answered: progress ? Number(progress[2]) : null,
+        skipped: progress ? Number(progress[3]) : null,
+        unanswered: progress ? Number(progress[4]) : null,
+      };
+    };
+    const screenNumbers = (result) => ({
+      draft: Math.round(result.summary.draft_score * 100),
+      effective: Math.round(result.summary.effective_score * 100),
+      total: result.stats.total,
+      answered: result.stats.answered,
+      skipped: result.stats.skipped,
+      unanswered: result.stats.unanswered,
+    });
+    const filmedIds = ['exception::case', 'exception::criteria', 'rules::base'];
+    const filmedAnswers = (count) => {
+      const out = {};
+      filmedIds.slice(0, count).forEach((id) => {
+        out[id] = { text: '시연 확인용 답변입니다. 조건과 담당자를 함께 적었습니다.', skipped: false };
+      });
+      return out;
+    };
+    [2, 3].forEach((count) => {
+      const result = DEMO_CORE.assess(samples.sample_text, filmedAnswers(count), checklist);
+      const filmedDoc = DEMO_CORE.buildExport(expected.meta, samples.sample_text, result, null, {
+        checklist, now: '2026-11-28 14:00', image_note: '', image_count: 0,
+      });
+      check('내보내기 숫자 = 요약 스트립 (답변 ' + count + '개)', docNumbers(filmedDoc.markdown), screenNumbers(result));
+    });
+    const roundDoc = DEMO_CORE.buildExport({}, samples.sample_text, {
+      questions: [],
+      summary: { draft_score: 0.29, effective_score: 0.455, covered: 0, partial: 0, missing: 0, dimensions: 12 },
+      stats: { total: 16, answered: 0, skipped: 0, unanswered: 16 },
+    }, null, { checklist, now: '2026-11-28 14:00', image_note: '', image_count: 0 });
+    check('내보내기 % 반올림 (0.29 → 29%)', docNumbers(roundDoc.markdown).draft, 29);
+    check('내보내기 % = 화면 반올림 (0.455 → 46%)', docNumbers(roundDoc.markdown).effective, Math.round(0.455 * 100));
+
     line('head', '5) 표 중심 내보내기 (app/draftparse.py · app/export.py)');
     const tableAnalysis = DEMO_CORE.assess(expected.rail_draft, {}, checklist);
     const slimTable = {
