@@ -2,10 +2,10 @@
 
 인수인계서 AI 웹 프로토타입을 만들면서 **어떤 것을 구현·수정했고, 그때 자동 테스트가 몇 건 통과했는지**를 날짜와 커밋 순서대로 정리한 문서입니다.
 
-- 범위: `main`·`feature/web-prototype`(프로토타입 원본, 2026-12-02 `main`에 병합)과 `gh-pages`(정적 시연 배포본) 세 브랜치의 첫 커밋부터 2026-12-04까지
+- 범위: `main`·`feature/web-prototype`(프로토타입 원본, 2026-12-02 `main`에 병합)과 `gh-pages`(정적 시연 배포본) 세 브랜치의 첫 커밋부터 2026-12-07까지
 - 근거: 세 브랜치의 `git log`(커밋 메시지·변경 파일)와, 각 시점 커밋을 그대로 받아 다시 실행한 테스트 결과
 - 표의 테스트 수는 **그 커밋에서 실제로 돌려 나온 값**입니다. 문서만 고친 커밋은 코드가 바뀌지 않아 수치가 그대로 유지되고, 그런 커밋은 2장 날짜별 이력에 함께 적었습니다.
-- `pytest`의 skip은 두 갈래입니다. ① `reportlab`이 없을 때 도는 검사(`test_image_count.py`의 PDF 그림 세기 — 샘플 PDF를 그때그때 만들기 때문) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사(`HWP_FIXTURE`). 그래서 `requirements.txt`만 설치하면 **125 passed, 2 skipped**, `reportlab`을 더하면 **126 passed, 1 skipped**입니다. 아래 표의 `126 passed, 1 skipped`는 `reportlab`을 포함한 환경의 값입니다.
+- `pytest`의 skip은 두 갈래입니다. ① `reportlab`이 없을 때 도는 검사(`test_image_count.py`의 PDF 그림 세기 — 샘플 PDF를 그때그때 만들기 때문) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사(`HWP_FIXTURE`). 그래서 `requirements.txt`만 설치하면 **129 passed, 2 skipped**, `reportlab`을 더하면 **130 passed, 1 skipped**입니다. 아래 표의 `130 passed, 1 skipped`는 `reportlab`을 포함한 환경의 값입니다.
 
 ---
 
@@ -34,8 +34,10 @@
 | 2026-12-04 | `738a2d7` | 문서 표기·수치 정리(README 구조도·테스트 표기, 설계 문서 6장 날짜·글자 수·색인 단위, gh-pages README)와 통일 구글 설문 초안 문서화 — 코드 변경 없음 | **126 passed**, 1 skipped (`reportlab` 포함) | **31 PASS**, 0 FAIL (배포본 그대로) |
 | 2026-12-04 | `e013656` | 회의록 설문 목표(인당 10명 이상)에 12/2 조정 상호 참조 추가, `feature/web-prototype`을 같은 커밋으로 동기화 — 문서 | — (코드 변경 없음) | — |
 | 2026-12-04 | `5e8d3f6` | 정적 시연 상단 배너를 `main` 브랜치 기준으로 변경·재배포 (`gh-pages`) | — (코드 변경 없음) | **31 PASS**, 0 FAIL |
+| 2026-12-06 | `3852daf` | 12/06 숏폼 홍보 영상 기획·제작 기록 (@zhdzm123, `planning/promote/shorts-video-note.md`) — 코드 변경 없음 | **130 passed**, 1 skipped | **31 PASS**, 0 FAIL (배포본 그대로) |
+| 2026-12-07 | (이 커밋) | 2단계 요약·4단계 문서 숫자 어긋남 수정(`app/static/app.js`·`app/export.py`)과 회귀 검사 4건(`tests/test_export_summary_consistency.py`), README·문서 동기화 | **130 passed**, 1 skipped (+4) | **35 PASS**, 0 FAIL (재배포) |
 
-자동 테스트 항목은 46건(45 통과 + skip 1)에서 127건(126 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
+자동 테스트 항목은 46건(45 통과 + skip 1)에서 131건(130 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
 
 ---
 
@@ -151,11 +153,35 @@
   - 정적 시연 `selftest.html` → **31 PASS, 0 FAIL** (배포본 그대로, 재배포 없음)
   - 문서 수치 재확인 — 내장 기본공급약관 PDF 136쪽 → 조문 107개 · 검색 단위 455개, `요금 이의신청` 문장 → `제74조의2 · 59쪽 · 높음` 그대로 재현
 
+### 2026-12-06 — 숏폼 홍보 영상 기획·제작 기록 (코드 변경 없음)
+
+- `3852daf` `planning/promote/shorts-video-note.md` 신설 (@zhdzm123) — 12/2 회의에서 정한 홍보 방법(밈 형식 쇼츠·설명형 릴스)을 실제 제작으로 옮긴 기록입니다. 인사이동으로 인수인계서를 써야 하는 가상의 직장인 상황을 5장면으로 구성하고, 장면별 연출·전달하려는 내용, 캐릭터 일관성을 위한 제작 방식, 도구 선정 시행착오, 내레이션 대본, 남은 편집 체크리스트를 정리했습니다. 코드·화면은 바뀌지 않았습니다.
+- 검증
+  - `pytest` → **130 passed, 1 skipped** (코드 변경 없음, 같은 실행 환경)
+  - 정적 시연은 12/04 배포본 그대로 — 재배포 없음
+
+### 2026-12-07 — 2단계 요약·4단계 문서 숫자 어긋남 수정
+
+시연 중 "가상 샘플을 불러와 질문 3개를 입력했는데 2단계 상단 요약은 `답변 반영 40% · 질문 2/16`, 같은 상태로 내보낸 문서는 `46% · 답변 3개`"로 보이는 문제를 고쳤습니다. 계산식 자체는 서로 같았고, 두 숫자가 **서로 다른 시점의 답변으로 계산된 것**이 원인이었습니다.
+
+- 원인 ① — 답변 저장이 0.7초 디바운스입니다. 마지막 답변을 적은 직후 화면에는 아직 그 앞 답변까지만 반영된 요약이 남습니다. 그 상태로 3·4단계로 넘어가면, 그 사이 디바운스가 끝나 점검값이 갱신되고, 문서는 갱신된 값으로 만들어져 화면에서 본 숫자와 달라집니다. 반대로 0.7초 안에 문서를 만들면 문서 쪽이 옛 값으로 남습니다.
+- 원인 ② — 문서의 퍼센트는 `int()`(절삭), 화면은 `Math.round`(반올림)이었습니다. `0.29`는 화면 29%·문서 28%로 1%p 갈립니다.
+- 수정
+  - `app/static/app.js` — 답변 저장 디바운스에 `flush`를 두고, 2단계를 떠나기 전(이전·다음 버튼)과 문서를 만들기 전에 대기 중인 답변을 먼저 저장합니다. 문서 생성 전에는 그 답변으로 점검을 한 번 더 돌려 요약 스트립과 문서가 같은 값을 쓰게 했습니다.
+  - `app/export.py` — `_pct()`(반올림)를 도입해 화면과 같은 규칙으로 %를 냅니다.
+  - `gh-pages` `build/demo-core.js` — 문서 % 를 `Math.trunc` → `Math.round` 로 맞췄습니다.
+  - `tests/test_export_summary_consistency.py` 신설 — 문서 숫자 = 요약 숫자, 시연에서 어긋난 조합(2개 40%·2/16 → 3개 46%·3/16), `0.29` 반올림 회귀를 검사합니다.
+  - `selftest.html` — "내보내기 숫자 = 요약 스트립" 검사 4건 추가(31 → 35 PASS).
+- 검증
+  - `pytest` → **130 passed, 1 skipped** (4건 추가)
+  - 정적 시연 `selftest.html` → **35 PASS, 0 FAIL** (2026-12-07 재배포본)
+  - 라이브 데모에서 가상 샘플 → 질문 3개 입력 → 2단계 요약과 4단계 문서의 초안·답변 반영 %·답변 수가 같음을 확인
+
 ---
 
 ## 3. 테스트가 확인하는 것
 
-`tests/` 아래 8개 파일, 테스트 함수 109개(매개변수화로 실행 항목 127개)입니다.
+`tests/` 아래 9개 파일, 테스트 함수 113개(매개변수화로 실행 항목 131개)입니다.
 
 | 파일 | 함수 | 확인 내용 |
 |---|---|---|
@@ -167,6 +193,7 @@
 | `test_image_count.py` | 8 | `.docx`·`.hwpx`·`.pdf`의 그림 개수 감지와 보완 메모의 문서 반영 |
 | `test_internal_terms.py` | 23 | 사내 표준약관 AI 연결 규약, 응답 규격 정규화, 오류 코드 매핑, 가림 사본 전송, PDF 경로 폴백 |
 | `test_export_tables.py` | 16 | 표 형식 복원, 결재·서명란 분리, 중복 답변 묶기, 항목 분류 |
+| `test_export_summary_consistency.py` | 4 | 2단계 요약과 4단계 문서의 %·답변 수 일치, 시연에서 어긋난 답변 2↔3 조합, % 반올림 회귀 |
 
 브라우저 검증은 자동 테스트와 따로 돌립니다. 화면 캡처 도구(`tools/screenshot_ai.py`, `tools/screenshot_terms.py`)가 단계별 화면을 열어 콘솔 오류가 없는지 확인하고, 정적 시연은 `selftest.html`이 서버 계산 결과와 브라우저 계산 결과를 문항별로 대조합니다.
 
@@ -178,7 +205,7 @@
 # 서버 버전 (main, feature/web-prototype과 같은 내용)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest tests                                  # 126 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 125 passed, 2 skipped
+python -m pytest tests                                  # 130 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 129 passed, 2 skipped
 python run.py                                           # http://127.0.0.1:8000
 
 # 화면 확인 (서버 실행 중)
@@ -188,7 +215,7 @@ python tools/screenshot_terms.py                        # 3단계 두 경로
 # 정적 시연 (gh-pages 산출물)
 # gh-pages 브랜치를 받아 디렉터리에서 정적 서버를 띄운 뒤 브라우저로 selftest.html 열기
 python3 -m http.server 8000
-# → http://127.0.0.1:8000/selftest.html   (31 PASS, 0 FAIL)
+# → http://127.0.0.1:8000/selftest.html   (35 PASS, 0 FAIL)
 ```
 
 ---

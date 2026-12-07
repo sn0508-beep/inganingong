@@ -3,7 +3,7 @@
 > **후임자의 질문으로 인수인계서의 빈틈을 채우는 AI 도구**
 > 한양대학교 「인간-인공지능협업제품서비스설계」 팀 프로젝트 · 팀원 4명 · 5주
 
-**현재 상태: 웹 프로토타입 v0.1 동작 — `main`에 병합 완료 (2026-12-04 기준, 홍보·설문 단계 진행 중)**
+**현재 상태: 웹 프로토타입 v0.1 동작 — `main`에 병합 완료 (2026-12-07 기준, 홍보·설문 단계 진행 중)**
 
 **웹 프로토타입 데모 바로 보기 → <https://sn0508-beep.github.io/inganingong/>** (설치·로그인 없이 브라우저에서 바로 열립니다)
 
@@ -66,7 +66,7 @@
 |---|---|---|---|
 | 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
-| 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본) |
+| 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리, 12/6 숏폼 홍보 영상 기획·제작 기록 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본), `planning/promote/shorts-video-note.md`(숏폼 기획·제작 기록) |
 | 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `app/export.py`, `app/draftparse.py`, `tests/test_export_tables.py` |
 
 GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명이 일치하는 것을 확인해 적었고, 역할은 커밋·파일에 남은 범위에서만 정리했습니다. 초기 저장소·문서·프로토타입 골격은 이시내(@sn0508-beep)를 중심으로 구축하고 있으며, 세부 개발·홍보 역할은 팀 협의를 통해 확장 중입니다.
@@ -82,10 +82,10 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 | 1주차 | 11/11 ~ 11/17 | 방향 수렴, 팀원별 아이디어 탐색 기록 6건 업로드, 저장소 개설·세팅(@sn0508-beep) | ✅ 완료 |
 | 2주차 | 11/18 ~ 11/24 | MVP 범위 확정, 가상 인수인계서 샘플 설계, 꼬리질문 프레임워크·체크리스트 초안, 화면·구조 설계 | ✅ 완료 — 화면·구조·12항목 체크리스트·가상 샘플 완료(v0.1) |
 | 3주차 | 11/25 ~ 12/01 | 핵심 기능 구현 — 초안 입력 → 꼬리질문 생성 → 빈틈 목록·정리본 출력 | ✅ 완료 — 1차 구현 완료, 11/25 회의의 인계자 중심 구조로 범위를 좁혀 반영(2026-12-02 `main` 병합) |
-| 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | 🟨 진행 중 — 12/02 2단계 입력 부담 낮추기(원클릭 칩·핵심 필터·음성 입력)와 `main` 병합·MIT License, 12/02 회의에서 홍보 채널(밈 쇼츠·설명형 릴스·커뮤니티 게시·설문)과 설문 기한(12/13) 확정, 12/04 통일 설문 초안 문서화(`planning/promote/google-survey-draft.md`)와 README·설계 문서 수치 정리 |
+| 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | 🟨 진행 중 — 12/02 2단계 입력 부담 낮추기(원클릭 칩·핵심 필터·음성 입력)와 `main` 병합·MIT License, 12/02 회의에서 홍보 채널(밈 쇼츠·설명형 릴스·커뮤니티 게시·설문)과 설문 기한(12/13) 확정, 12/04 통일 설문 초안 문서화(`planning/promote/google-survey-draft.md`)와 README·설계 문서 수치 정리, 12/06 숏폼 홍보 영상 기획·제작 기록(`planning/promote/shorts-video-note.md`), 12/07 2단계 요약·4단계 문서 숫자 어긋남 수정과 문서·브랜치 동기화 |
 | 5주차 | 12/09 ~ 12/15 | 문서화·시연 정리, 동종 업계·커뮤니티 홍보와 피드백 수집, 최종 점검 | ⬜ 진행 예정 |
 
-**지금까지 확인되는 진행 상황 (2026-12-04 기준)**
+**지금까지 확인되는 진행 상황 (2026-12-07 기준)**
 
 - 2026-11-11 저녁 팀 회의로 주제 방향 확정
 - 2026-11-11 같은 날 팀원별 탐색 기록과 회의 전사본 업로드 (총 6개 문서)
@@ -111,6 +111,9 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-12-04 문서 표기·수치 정리 (@sn0508-beep — `README.md`·`docs/prototype-v0.1.md`·`docs/test-history.md`·`gh-pages` README) — 저장소 구조도의 루트 이름 오타(`ganingong/` → `inganingong/`)와 빠져 있던 `app/ai_modes.py`를 바로잡고, `tests/` 표기를 실제 실행 기준(8개 파일, 테스트 함수 109개 · 매개변수화 포함 127항목, 126 passed / 1 skipped)으로 맞췄습니다. `requirements.txt`만 설치한 환경에서 나오는 125 passed / 2 skipped와 `reportlab`을 더했을 때의 126 passed / 1 skipped 차이도 실행 절에 적었습니다. 현재 샘플로 다시 추출한 글자 수(`.hwpx` 624 · `.docx` 677 · `.pdf` 665자)와 내장 약관 색인 단위(455개)도 문서에 반영했습니다. 코드 변경 없이 테스트 결과는 그대로입니다
 - 2026-12-04 통일 구글 설문 기획·초안 문서 (@sn0508-beep, `planning/promote/google-survey-draft.md`) — 12/2 회의에서 정한 홍보·검증 계획(인당 5~6명, 팀 합계 20~30건, 12/13까지)에 맞춰 설문 틀을 기획했습니다. 설문 상단에 데모 체험 링크를 두어 **설문 요청이 곧 서비스 체험·홍보 유입**이 되게 하고, 문항마다 무엇을 확인하려는지(조직군별 반응 차이, 실제 페인 포인트, 앞세울 핵심 기능, 사용 의향, 보류한 Q&A 탭 필요성)를 적었습니다. 문항은 1분 내외(객관식 5 + 선택 주관식 1)로 압축해, 홍보물을 보고 들어온 사람이 이탈하지 않고 응답하도록 구성했습니다. 바로 복사해 쓸 수 있는 폼 문구 전문을 함께 두었습니다
 - 2026-12-04 설문 목표 상호 참조·정적 시연 배너 정리 (@sn0508-beep — `planning/meetings/261118`·`261125`·`261202` 회의 요약, `gh-pages` 빌드 스크립트·배너) — 11/18·11/25 회의록의 **인당 10명 이상** 목표는 그날 정한 그대로 두고, 12/2 회의에서 **인당 5~6명 이상·팀 합계 20~30건·12/13 마감**으로 조정된 사실만 상호 참조로 덧붙였습니다. 정적 시연 상단 배너도 `feature/web-prototype` UI 미리보기 대신 **`main` 브랜치 기준**으로 바꿔 다시 배포했습니다(자체 점검 31 PASS · 콘솔 오류 0). `main`과 `feature/web-prototype`은 같은 커밋을 가리킵니다
+- 2026-12-06 숏폼 홍보 영상 기획·제작 기록 (@zhdzm123, `planning/promote/shorts-video-note.md`) — 12/2 회의에서 정한 홍보 방법 가운데 유튜브 쇼츠·인스타그램 릴스에 쓸 숏폼의 기획과 제작 과정을 남겼습니다. 인사이동으로 인수인계서를 써야 하는 가상의 직장인 상황을 밈 형식으로 잡고, 5장면 구성·캐릭터 일관성을 위한 제작 방식·도구 선정 시행착오·내레이션 대본과 남은 편집 체크리스트를 정리했습니다. 문서 첫머리에는 같은 작업의 상세 로그 링크를 두었습니다
+- 2026-12-07 2단계 요약·4단계 문서 숫자 어긋남 수정 (@sn0508-beep — `app/static/app.js`·`app/export.py`·`tests/test_export_summary_consistency.py`(신규), `gh-pages` 재배포) — 시연 중 "질문 3개를 적었는데 2단계 요약은 답변 반영 40%·질문 2/16, 내보낸 문서는 46%·답변 3개"로 보이던 문제를 고쳤습니다. 원인은 두 가지였습니다. ① 답변 저장이 0.7초 디바운스 뒤에 점검을 다시 돌리기 때문에, 입력 직후 화면에는 앞 답변까지의 숫자가 남는데 그 상태로 4단계 문서를 만들면 문서만 뒤처리된 답변까지 세어 두 숫자가 갈라졌습니다 → 단계를 옮기거나 문서를 만들기 전에 대기 중인 답변을 먼저 저장하고 요약·문서를 같은 점검값으로 다시 계산합니다. ② 문서의 %는 `int()`로 잘라 내 0.29를 28%로, 화면은 반올림해 29%로 보여 주는 1%p 차이가 따로 있었습니다 → 화면·서버·정적 시연이 같은 반올림 규칙을 씁니다. 회귀 검사 4건을 더해(130 passed / 1 skipped) 같은 조합이 다시 어긋나지 않게 고정했고, 정적 시연 자체 점검에도 "내보내기 숫자 = 요약 숫자" 검사를 넣었습니다
+- 2026-12-07 README·문서·브랜치 동기화 (@sn0508-beep — `README.md`·`docs/prototype-v0.1.md`·`docs/test-history.md`·`gh-pages` 정적 시연) — 12/06 숏폼 문서를 팀 표·진행 기록·저장소 구조·문서 목록에 반영하고, 데모 재배포 날짜를 실제 배포일(2026-12-07)로 맞췄습니다. 12/06 문서 커밋으로 한 커밋 앞서 있던 `feature/web-prototype`을 `main`과 같은 커밋으로 맞추고, 정적 시연도 최신 `main` 기준으로 다시 배포했습니다(자체 점검 35 PASS · 0 FAIL)
 
 ---
 
@@ -138,8 +141,9 @@ inganingong/
 │   ├── draftparse.py                      # 올린 문서의 표 행 묶기·서식 행 분리 — 내보내기 입력 정리
 │   ├── content.py                         # 표준 템플릿·가상 샘플 초안
 │   └── samples/                           # 가상 인수인계서 4형식 + 기본공급약관 PDF(+SOURCE.md)
-├── tests/                                 # pytest — 8개 파일, 테스트 함수 109개 · 매개변수화 포함 127항목 (126 passed, 1 skipped)
-│   └── test_export_tables.py              # 내보내기 표 형식·중복 답변·항목 분류
+├── tests/                                 # pytest — 9개 파일, 테스트 함수 113개 · 매개변수화 포함 131항목 (130 passed, 1 skipped)
+│   ├── test_export_tables.py              # 내보내기 표 형식·중복 답변·항목 분류
+│   └── test_export_summary_consistency.py # 2단계 요약·4단계 문서 숫자 일치(반올림·답변 수)
 ├── tools/                                 # 샘플 생성기, 화면 캡처 도구
 ├── docs/
 │   ├── prototype-v0.1.md                  # 프로토타입 설계·검증·한계 정리
@@ -164,6 +168,7 @@ inganingong/
         ├── channel-copy-drafts.md         # 채널별 게시 문구 초안 (A~F)
         ├── handover-checklist-draft.md    # 인수인계서 품질 체크리스트 초안 (6개 영역 46개 항목)
         └── google-survey-draft.md         # 통일 구글 설문 기획·초안 (2026-12-04, 홍보 연계·문항별 의도·폼 문구 전문)
+        └── shorts-video-note.md           # 숏폼 홍보 영상 기획·제작 기록 (2026-12-06, 오홍걸 — 장면 구성·도구 선정·내레이션·남은 편집)
 ```
 
 위 문서 6건은 2026-11-18에 파일명에 `.md` 확장자를 붙여 GitHub에서 마크다운으로 렌더링되도록 했습니다(내용은 수정하지 않았습니다). 결정 기록·기술 검증 문서는 `docs/`에 모아 정리하고 있습니다.
@@ -216,6 +221,8 @@ inganingong/
 
 2026-12-02에는 "적어야 할 항목이 많다"는 피드백에 대응해 2단계에 **원클릭 선택 칩**, **전체 질문/핵심 질문만 전환과 진행 표시**, **질문 칸별 음성 입력**을 더했습니다. 질문을 줄이는 대신 입력 부담만 낮추는 방향과 그 이유는 [`planning/ideas/idea-exploration-LEESINE4.md`](planning/ideas/idea-exploration-LEESINE4.md)에 정리했습니다.
 
+2026-12-07에는 **2단계 요약과 4단계 문서의 숫자가 어긋나 보이던 문제**를 고쳤습니다. 답변 저장이 0.7초 디바운스라 입력 직후 화면에는 앞 답변까지의 숫자가 남는데, 그 상태로 문서를 만들면 문서만 뒤처리된 답변까지 세어 `40% · 질문 2/16`과 `46% · 답변 3개`처럼 갈라졌습니다. 이제 단계를 옮기거나 문서를 만들기 전에 대기 중인 답변을 먼저 저장하고, 같은 점검값으로 요약과 문서를 다시 계산합니다. 더불어 문서의 퍼센트를 `int()`로 자르던 것을 화면과 같은 반올림으로 맞춰, 0.29가 화면 29%·문서 28%로 갈리던 1%p 차이도 없앴습니다.
+
 > **화면을 고칠 때는** `gh-pages`가 아니라 `main`(현재 `feature/web-prototype`과 같은 내용)의 `app/templates/index.html`(화면 구조·문구) · `app/static/app.css`(스타일) · `app/static/app.js`(동작)를 고칩니다. `gh-pages`는 이 화면을 정적으로 빌드해 올린 시연본이라, 거기를 고쳐도 다음 배포에서 덮어써집니다.
 
 **실행**
@@ -227,9 +234,9 @@ python run.py            # http://127.0.0.1:8000
 python -m pytest tests   # 자동 테스트
 ```
 
-`requirements.txt`만 설치하면 **125 passed, 2 skipped**가 나옵니다. skip 두 건은 ① `test_image_count.py`의 PDF 그림 세기 검사(샘플 PDF를 그때그때 만드는 `reportlab`이 없어서) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사입니다. 샘플 PDF 생성에 쓰는 선택 패키지 `reportlab`을 더하면(`pip install reportlab` — `tools/make_samples.py`가 쓰고, 앱 실행에는 필요 없습니다) **126 passed, 1 skipped**가 됩니다. 문서·커밋에 적어 둔 `126 passed / 1 skipped`는 이 상태의 값입니다.
+`requirements.txt`만 설치하면 **129 passed, 2 skipped**가 나옵니다. skip 두 건은 ① `test_image_count.py`의 PDF 그림 세기 검사(샘플 PDF를 그때그때 만드는 `reportlab`이 없어서) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사입니다. 샘플 PDF 생성에 쓰는 선택 패키지 `reportlab`을 더하면(`pip install reportlab` — `tools/make_samples.py`가 쓰고, 앱 실행에는 필요 없습니다) **130 passed, 1 skipped**가 됩니다. 문서·커밋에 적어 둔 `130 passed / 1 skipped`는 이 상태의 값입니다.
 
-설치 없이 바로 보는 데모 사이트: <https://sn0508-beep.github.io/inganingong/> (같은 화면을 서버 없이 연 시연본, 2026-12-02 재배포 · 자체 점검 31건 통과)
+설치 없이 바로 보는 데모 사이트: <https://sn0508-beep.github.io/inganingong/> (같은 화면을 서버 없이 연 시연본, 2026-12-07 재배포 · 자체 점검 35건 통과)
 
 **화면 4단계**
 
@@ -251,7 +258,7 @@ python -m pytest tests   # 자동 테스트
 
 **검증 요약** (자세한 내용은 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md), 날짜별 이력은 [`docs/test-history.md`](docs/test-history.md))
 
-- `pytest`: 126 passed, 1 skipped — `reportlab`을 포함한 환경 기준입니다. `requirements.txt`만 설치한 환경은 125 passed, 2 skipped (위 실행 절 참고). 11/18 45건 → 11/25 AI 연결·그림 감지 22건 → 11/26 3단계 두 경로 26건 → 11/28 범용 중립화 16건 → 11/30 내보내기 표·분류 16건 → 12/02 2단계 입력 1건 추가
+- `pytest`: 130 passed, 1 skipped — `reportlab`을 포함한 환경 기준입니다. `requirements.txt`만 설치한 환경은 129 passed, 2 skipped (위 실행 절 참고). 11/18 45건 → 11/25 AI 연결·그림 감지 22건 → 11/26 3단계 두 경로 26건 → 11/28 범용 중립화 16건 → 11/30 내보내기 표·분류 16건 → 12/02 2단계 입력 1건 → 12/07 요약·문서 숫자 일치 4건 추가
 - 형식별 추출: `.hwpx` 624자 · `.docx` 677자 · `.pdf` 665자 · `.hwp`(실제 한글 파일) 1,599자 — 2026-12-04 현재 샘플로 재확인한 값 (11/29 샘플 재생성 이전 값 631·684·672자를 그대로 두고 있었습니다)
 - 내장 기본공급약관: 136쪽 → 조문 107개 · 검색 단위 455개 색인, `요금 이의신청` 문장 → `제74조의2 · 59쪽`
 - 화면 4단계 자동 순회: 브라우저 콘솔 오류 0건
@@ -277,4 +284,5 @@ python -m pytest tests   # 자동 테스트
 - 12/2 회의 요약: [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md) (2026-12-02 회의의 결정·근거 발언 — 홍보 방법(밈 형식 쇼츠·설명형 릴스·커뮤니티 게시·조직 내 홍보·통일 양식 설문과 기한), 구현하지 못한 부분과 남은 보완 과제(규정 기반 업무·내부 매뉴얼 기반 업무 구분, 꼬리질문의 근거 편중), 역할·일정)
 - 팀원별 탐색 기록: `planning/ideas/` 각 파일
 - 통일 구글 설문 기획·초안: [`planning/promote/google-survey-draft.md`](planning/promote/google-survey-draft.md) (2026-12-04 — 12/2 회의에서 맡은 설문 틀을 홍보와의 연계·문항별 확인 포인트·바로 쓰는 폼 문구 전문으로 정리)
+- 숏폼 홍보 영상 기획·제작 기록: [`planning/promote/shorts-video-note.md`](planning/promote/shorts-video-note.md) (2026-12-06, @zhdzm123 — 인사이동·인수인계 상황을 밈 형식으로 푼 5장면 구성, 제작 도구 선정 시행착오, 내레이션 대본과 남은 편집 체크리스트)
 - 같은 업무를 하는 분들의 의견, 특히 **인수인계서에서 실제로 가장 많이 빠지는 항목**에 대한 피드백을 환영합니다. 홍보·피드백 기록도 이 저장소에 계속 남깁니다.
