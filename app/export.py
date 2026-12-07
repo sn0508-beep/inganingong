@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from math import floor
 
 from .checklist import DIMENSIONS
 from .draftparse import (
@@ -77,6 +78,19 @@ def _is_heading(line: str) -> bool:
     return bool(line.startswith("#")
                 or NUMBERED_HEADING_RE.match(line)
                 or re.match(r"^[□■○●▸▶]\s*\S", line))
+
+
+def _pct(ratio) -> int:
+    """비율(0~1)을 정수 % 로 바꿔다. 2단계 요약 스트립(Math.round)과 같은 규칙이다.
+
+    `int(ratio * 100)` 은 0.29 를 28 로 잘라 내 화면(29%)과 문서(28%)가 1%p 어긋난다.
+    화면과 문서가 같은 숫자를 보여 주도록 반울림으로 맞춘다.
+    """
+    try:
+        value = float(ratio or 0)
+    except (TypeError, ValueError):
+        value = 0.0
+    return int(floor(value * 100 + 0.5))
 
 
 def _clean(value) -> str:
@@ -314,8 +328,8 @@ def build(meta: dict, draft: str, analysis: dict, terms: dict | None = None,
     md.append("")
     md.append("| 구분 | 값 |")
     md.append("| --- | --- |")
-    md.append(f"| 초안 기준 커버리지 | **{int(summary.get('draft_score', 0) * 100)}%** |")
-    md.append(f"| 답변 반영 커버리지 | **{int(summary.get('effective_score', 0) * 100)}%** |")
+    md.append(f"| 초안 기준 커버리지 | **{_pct(summary.get('draft_score', 0))}%** |")
+    md.append(f"| 답변 반영 커버리지 | **{_pct(summary.get('effective_score', 0))}%** |")
     md.append(f"| 항목 점검 | 충실 {summary.get('covered', 0)}개 · 일부 {summary.get('partial', 0)}개 "
               f"· 비어 있음 {summary.get('missing', 0)}개 (총 {summary.get('dimensions', 12)}개) |")
     md.append(f"| 질문 진행 | {stats.get('total', 0)}개 중 답변 {stats.get('answered', 0)}개 "
