@@ -289,20 +289,22 @@
     check('upload · 조항 매칭 통계', {
       sentences: upMatch.stats.sentences, matched: upMatch.stats.matched, articles: upMatch.stats.articles,
     }, up.matching.stats);
-    check('upload · 조항 매칭 후보', upMatch.matches.map((item) => ({
+    /* 흔히 같이 나오는 낱말끼리는 IDF 가 같아 순서가 흔들린다 — 낱말은 집합으로 본다. */
+    const slimMatch = (item) => ({
       sentence: item.sentence,
       primary: {
         article_no: item.primary.article_no, title: item.primary.title,
         printed_page: item.primary.printed_page, score: item.primary.score,
         confidence: item.primary.confidence, matched_terms: item.primary.matched_terms,
-        matched_words: item.primary.matched_words, paragraph: item.primary.paragraph,
-        location: item.primary.location,
+        matched_words: (item.primary.matched_words || []).slice().sort(),
+        paragraph: item.primary.paragraph, location: item.primary.location,
       },
       alternatives: item.alternatives.map((alt) => ({
         article_no: alt.article_no, score: alt.score, confidence: alt.confidence,
       })),
       confidence: item.confidence,
-    })), up.matching.matches);
+    });
+    check('upload · 조항 매칭 후보', upMatch.matches.map(slimMatch), up.matching.matches.map(slimMatch));
 
     /* 조문 번호가 없는 문서(장·절만 있는 사내 가이드)도 검색 단위로 나뉘는지 */
     const looseReg = DEMO_CORE.buildRegulation(
