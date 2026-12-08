@@ -103,7 +103,7 @@ def test_check_without_any_endpoint_is_not_configured():
     assert result["status"] == "not_configured"
     assert result["notice"] == UNAVAILABLE_NOTICE
     assert UNAVAILABLE_NOTICE == "연동할 수 있는 사내 표준약관 AI를 찾지 못하였어요."
-    assert result["fallback_label"] == "규정 PDF 업로드로 진행하기"
+    assert result["fallback_label"] == "규정 파일 업로드로 진행하기"
 
 
 def test_check_rejects_bad_scheme():
@@ -303,7 +303,7 @@ def test_api_match_internal_unconfigured(client):
     assert data["ok"] is False
     assert data["status"] == "not_configured"
     assert data["notice"] == UNAVAILABLE_NOTICE
-    assert data["fallback_label"] == "규정 PDF 업로드로 진행하기"
+    assert data["fallback_label"] == "규정 파일 업로드로 진행하기"
 
 
 def test_api_match_internal_after_check(client, reachable):

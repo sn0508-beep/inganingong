@@ -125,6 +125,40 @@ def test_regulation_upload_registers_new_document(client):
     assert any(item["id"] == summary["id"] for item in listed)
 
 
+def test_regulation_upload_accepts_docx(client):
+    """정적 데모와 같은 형식(.docx)으로 올린 규정도 조문으로 나뉘고 매칭에 쓰인다."""
+    from docx import Document
+
+    document = Document()
+    document.add_paragraph("테스트 운영 규정")
+    document.add_paragraph("제1조 (목적) 이 규정은 시험을 위한 가상 규정이다.")
+    document.add_paragraph("제2조 (법인카드의 정산) ① 법인카드 사용내역은 매월 5영업일 이내에 정산한다. ② 증빙이 없는 사용내역은 다음 달로 넘기지 아니한다.")
+    buffer = io.BytesIO()
+    document.save(buffer)
+    buffer.seek(0)
+
+    response = client.post(
+        "/api/regulations",
+        data={"file": (buffer, "테스트_운영규정.docx")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    summary = response.get_json()["regulation"]
+    assert summary["uploaded"] is True
+    assert summary["article_count"] == 2
+    assert summary["structure"] == "article"
+
+    matched = client.post("/api/terms", json={
+        "text": "법인카드 사용내역은 매월 5영업일 이내에 정산하고 증빙을 붙입니다.",
+        "regulation_id": summary["id"],
+    })
+    assert matched.status_code == 200
+    payload = matched.get_json()
+    assert payload["regulation"]["id"] == summary["id"]
+    assert payload["matches"]
+    assert payload["matches"][0]["primary"]["article_no"] == "제2조"
+
+
 def test_export_endpoint(client):
     analysis = client.post("/api/analyze", json={"text": TEMPLATE_TEXT}).get_json()
     response = client.post("/api/export", json={

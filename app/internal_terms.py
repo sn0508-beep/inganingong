@@ -170,7 +170,7 @@ def check(endpoint_value: str | None = None, timeout_s: float | None = None) -> 
         "reason": "",
         "endpoint": "",
         "retry_label": "사내 표준약관 AI 다시 연결하기",
-        "fallback_label": "규정 PDF 업로드로 진행하기",
+        "fallback_label": "규정 파일 업로드로 진행하기",
     }
 
     typed, error = normalize_endpoint(endpoint_value or "")
@@ -182,7 +182,7 @@ def check(endpoint_value: str | None = None, timeout_s: float | None = None) -> 
         return {
             **base,
             "status": "not_configured",
-            "reason": "사내 표준약관 AI 주소가 설정되어 있지 않습니다. 관리자에게 받은 주소를 넣거나, 아래에서 규정 PDF로 진행하세요.",
+            "reason": "사내 표준약관 AI 주소가 설정되어 있지 않습니다. 관리자에게 받은 주소를 넣거나, 아래에서 규정 파일로 진행하세요.",
         }
 
     try:
@@ -221,7 +221,7 @@ def match(text: str, *, endpoint_value: str | None = None, mask: bool = False,
     if not target:
         raise TermsAIError(
             "not_configured",
-            "사내 표준약관 AI 주소가 설정되어 있지 않습니다. 관리자에게 받은 주소를 넣거나, 규정 PDF 업로드로 진행하세요.",
+            "사내 표준약관 AI 주소가 설정되어 있지 않습니다. 관리자에게 받은 주소를 넣거나, 규정 파일 업로드로 진행하세요.",
         )
 
     masked_count = 0
@@ -329,7 +329,7 @@ def normalize_response(payload, sentences: list, *, endpoint: str = "",
     }
     if not matches:
         result["notices"] = [
-            "사내 표준약관 AI가 근거 후보를 돌려주지 않았습니다. 질문 범위를 좁히거나 규정 PDF 경로를 함께 써 보세요."
+            "사내 표준약관 AI가 근거 후보를 돌려주지 않았습니다. 질문 범위를 좁히거나 규정 파일 경로를 함께 써 보세요."
         ]
     return result
 

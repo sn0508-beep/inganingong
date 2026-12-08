@@ -1213,7 +1213,7 @@ function renderRegulationOptions() {
     </option>`).join("");
 }
 
-/* 3단계의 두 경로: 사내 표준약관 AI 연결 / 규정 PDF 업로드 */
+/* 3단계의 두 경로: 사내 표준약관 AI 연결 / 규정 파일 업로드 */
 
 function setTermsStatus(kind, text) {
   const badge = $("#terms-status");
@@ -1250,8 +1250,8 @@ function renderTermsSourceDetail() {
         : `<span>· 주소 미설정</span>`);
     return;
   }
-  box.innerHTML = `<b>올린 규정·매뉴얼 PDF(또는 내장 샘플)에서 조문을 직접 찾습니다.</b>`
-    + `<span>파일은 서버 메모리에만 남고 재시작하면 사라집니다.</span>`;
+  box.innerHTML = `<b>올린 규정·매뉴얼 파일(또는 내장 샘플)에서 조문을 직접 찾습니다.</b>`
+    + `<span>파일은 지금 세션에서만 쓰이고 저장되지 않습니다.</span>`;
 }
 
 function setTermsSource(source, { check = true } = {}) {
@@ -1269,7 +1269,7 @@ function setTermsSource(source, { check = true } = {}) {
     if (check) runTermsCheck();
     return;
   }
-  setTermsStatus("off", "규정·매뉴얼 PDF · 바로 사용");
+  setTermsStatus("off", "규정·매뉴얼 파일 · 바로 사용");
 }
 
 async function loadTermsStatus() {
@@ -1303,14 +1303,14 @@ async function runTermsCheck(endpoint) {
     } else {
       setTermsStatus("fail", "연결 안 됨");
       renderTermsNotice(data);
-      setMatchEmpty("사내 표준약관 AI 연결을 확인하면 조항을 찾습니다. 위 카드에서 주소를 넣거나 '규정 PDF 업로드로 진행하기'를 눌러 주세요.");
+      setMatchEmpty("사내 표준약관 AI 연결을 확인하면 조항을 찾습니다. 위 카드에서 주소를 넣거나 '규정 파일 업로드로 진행하기'를 눌러 주세요.");
     }
   } catch (error) {
     if (token !== termsCheckToken) return;
     state.termsCheck = { ok: false, status: "error", message: "연동할 수 있는 사내 표준약관 AI를 찾지 못하였어요.", reason: error.message };
     setTermsStatus("fail", "연결 안 됨");
     renderTermsNotice(state.termsCheck);
-    setMatchEmpty("사내 표준약관 AI 연결을 확인하면 조항을 찾습니다. 위 카드에서 주소를 넣거나 '규정 PDF 업로드로 진행하기'를 눌러 주세요.");
+    setMatchEmpty("사내 표준약관 AI 연결을 확인하면 조항을 찾습니다. 위 카드에서 주소를 넣거나 '규정 파일 업로드로 진행하기'를 눌러 주세요.");
   }
   renderTermsSourceDetail();
   renderRegMeta();
@@ -1337,7 +1337,7 @@ function renderTermsNotice(data) {
       </div>
       <div class="ai-notice-actions">
         <button type="button" class="btn ghost" data-terms-action="retry">사내 표준약관 AI 다시 연결하기</button>
-        <button type="button" class="btn" data-terms-action="pdf">규정 PDF 업로드로 진행하기</button>
+        <button type="button" class="btn" data-terms-action="pdf">규정 파일 업로드로 진행하기</button>
       </div>
       <div class="ai-endpoint-row" ${showEndpoint ? "" : "hidden"}>
         <label class="field-label" for="terms-endpoint">사내 표준약관 AI 주소</label>
@@ -1345,7 +1345,7 @@ function renderTermsNotice(data) {
           <input id="terms-endpoint" type="text" inputmode="url" placeholder="https://terms.internal/api/search" value="${esc(state.termsEndpoint)}" />
           <button type="button" class="btn ghost" data-terms-action="test">연결 확인</button>
         </div>
-        <p class="muted small">관리자에게 받은 조항 검색 API 주소를 넣고 연결을 확인하세요. 주소를 모르면 '규정 PDF 업로드로 진행하기'를 누르면 됩니다.</p>
+        <p class="muted small">관리자에게 받은 조항 검색 API 주소를 넣고 연결을 확인하세요. 주소를 모르면 '규정 파일 업로드로 진행하기'를 누르면 됩니다.</p>
       </div>
     </div>`;
 
@@ -1371,7 +1371,7 @@ $("#terms-notice").addEventListener("click", (event) => {
     state.termsEndpointOpen = false;
     setTermsSource("pdf");
     if (state.text.trim()) runMatch();
-    toast("규정 PDF로 조항을 찾습니다");
+    toast("규정 파일로 조항을 찾습니다");
     return;
   }
   if (action === "retry") {
@@ -1406,7 +1406,7 @@ $("#btn-terms-to-pdf").addEventListener("click", () => {
   setTermsSource("pdf");
   renderRegMeta();
   if (state.text.trim()) runMatch();
-  toast("규정 PDF로 조항을 찾습니다");
+  toast("규정 파일로 조항을 찾습니다");
 });
 
 /* 규정·매뉴얼이 없는 회사는 이 단계를 건너뛰고 바로 내보낸다. */
@@ -1499,7 +1499,7 @@ async function runInternalMatch() {
   }
   if (!state.termsCheck.ok) {
     renderTermsNotice(state.termsCheck);
-    list.innerHTML = `<div class="empty-state">사내 표준약관 AI 연결을 확인하면 조항을 찾습니다. 위 카드에서 주소를 넣거나 '규정 PDF 업로드로 진행하기'를 눌러 주세요.</div>`;
+    list.innerHTML = `<div class="empty-state">사내 표준약관 AI 연결을 확인하면 조항을 찾습니다. 위 카드에서 주소를 넣거나 '규정 파일 업로드로 진행하기'를 눌러 주세요.</div>`;
     return;
   }
   list.innerHTML = `<div class="empty-state">사내 표준약관 AI로 조항을 찾는 중…</div>`;
@@ -1516,7 +1516,7 @@ async function runInternalMatch() {
       setTermsStatus("fail", "연결 안 됨");
       renderTermsNotice(data);
       renderRegMeta();
-      list.innerHTML = `<div class="empty-state">사내 표준약관 AI에서 조항을 받지 못했습니다. 위 카드에서 다시 연결하거나 규정 PDF로 진행해 주세요.</div>`;
+      list.innerHTML = `<div class="empty-state">사내 표준약관 AI에서 조항을 받지 못했습니다. 위 카드에서 다시 연결하거나 규정 파일로 진행해 주세요.</div>`;
       return;
     }
     state.terms = data;
@@ -1550,7 +1550,7 @@ function renderTerms(data) {
     </div>
     <div class="summary-item">
       <div class="label">가져온 곳</div>
-      <div class="value" style="font-size:19px">${esc(isInternal ? "사내 표준약관 AI" : "규정·매뉴얼 PDF")}</div>
+      <div class="value" style="font-size:19px">${esc(isInternal ? "사내 표준약관 AI" : "규정·매뉴얼 파일")}</div>
       <div class="note">${esc(isInternal ? (data.ai?.masked ? "개인정보를 가린 사본을 보냈습니다" : "사내망 안에서만 처리했습니다") : "올린 파일·내장 샘플에서 직접 찾았습니다")}</div>
     </div>`;
 
@@ -1558,7 +1558,7 @@ function renderTerms(data) {
   const notices = (data.notices || []).map((note) => `<div class="terms-note">${esc(note)}</div>`).join("");
   if (!data.matches?.length) {
     list.innerHTML = notices + `<div class="empty-state">${isInternal
-      ? "사내 표준약관 AI가 이 초안에서 근거 후보를 찾지 못했습니다. 질문 범위를 좁히거나 규정 PDF로 한 번 더 확인해 보세요."
+      ? "사내 표준약관 AI가 이 초안에서 근거 후보를 찾지 못했습니다. 질문 범위를 좁히거나 규정 파일로 한 번 더 확인해 보세요."
       : "초안에서 약관과 연결되는 문장을 찾지 못했습니다. 규정 파일을 바꾸거나 초안에 근거 규정을 함께 적어 보세요."}</div>`;
     return;
   }

@@ -258,7 +258,7 @@ def create_app() -> Flask:
             "pdf": {
                 "items": items,
                 "default_id": items[0]["id"] if items else "",
-                "label": "규정 PDF 업로드 / 내장 샘플",
+                "label": "규정 파일 업로드 / 내장 샘플",
             },
             "sources": ["internal", "pdf"],
             "notice": internal_terms.UNAVAILABLE_NOTICE,
@@ -302,7 +302,7 @@ def create_app() -> Flask:
                     "reason": exc.reason,
                     "endpoint": internal_terms.endpoint(),
                     "retry_label": "사내 표준약관 AI 다시 연결하기",
-                    "fallback_label": "규정 PDF 업로드로 진행하기",
+                    "fallback_label": "규정 파일 업로드로 진행하기",
                 })
             return jsonify(result)
 

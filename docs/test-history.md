@@ -35,6 +35,7 @@
 | 2026-12-04 | `e013656` | 회의록 설문 목표(인당 10명 이상)에 12/2 조정 상호 참조 추가, `feature/web-prototype`을 같은 커밋으로 동기화 — 문서 | — (코드 변경 없음) | — |
 | 2026-12-04 | `5e8d3f6` | 정적 시연 상단 배너를 `main` 브랜치 기준으로 변경·재배포 (`gh-pages`) | — (코드 변경 없음) | **31 PASS**, 0 FAIL |
 | 2026-12-06 | `3852daf` | 12/06 숏폼 홍보 영상 기획·제작 기록 (@zhdzm123, `planning/promote/shorts-video-note.md`) — 코드 변경 없음 | **126 passed**, 1 skipped | **31 PASS**, 0 FAIL (배포본 그대로) |
+| 2026-12-08 | (이 커밋) | 정적 시연 3단계 규정 파일 직접 업로드 — 올린 `.docx`·`.hwpx`·`.md`·`.txt` 규정을 브라우저에서 조문 단위로 해석·매칭, 내장 약관 1건 제한 해제 | **131 passed**, 1 skipped (+1) | **44 PASS**, 0 FAIL |
 | 2026-12-07 | (이 커밋) | 2단계 요약·4단계 문서 숫자 어긋남 수정(`app/static/app.js`·`app/export.py`)과 회귀 검사 4건(`tests/test_export_summary_consistency.py`), README·문서 동기화 | **130 passed**, 1 skipped (+4) | **35 PASS**, 0 FAIL (재배포) |
 
 자동 테스트 항목은 46건(45 통과 + skip 1)에서 131건(130 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
@@ -177,6 +178,17 @@
   - 정적 시연 `selftest.html` → **35 PASS, 0 FAIL** (2026-12-07 재배포본)
   - 라이브 데모에서 가상 샘플 → 질문 3개 입력 → 2단계 요약과 4단계 문서의 초안·답변 반영 %·답변 수가 같음을 확인
 
+### 2026-12-08 — 정적 시연 3단계 규정 파일 직접 업로드 (@sn0508-beep)
+
+- 데모 사이트(GitHub Pages) 3단계는 서버가 없어 **내장 기본공급약관 1건으로만** 매칭이 돌았습니다. 보는 사람이 자기 회사 규정을 넣어 보려 해도 `POST /api/regulations`가 "내장 샘플로 진행해 주세요"로 막혀 있었습니다.
+- `build/demo-core.js`에 `buildRegulation`을 넣어 `app/terms.py` `parse_regulation`과 같은 규칙으로 브라우저에서 조문을 나눕니다 — `제N조 (제목)`·`제N조의M`·`별표 N`·`①②③` 항, `제N장` 장 이름, 목차가 있으면 인쇄 쪽수, 조문이 없는 문서는 쪽·문단 700자 블록. 이어 IDF(BM25)와 조문 제목·장에서 뽑은 업무 용어를 그 자리에서 만듭니다.
+- `build/demo-api.js`는 올린 규정을 세션 목록에 넣고(`GET /api/regulations`), `/api/terms`가 내장 샘플이든 올린 규정이든 선택한 문서로 매칭합니다. PDF는 브라우저에서 글자를 읽지 못하므로 형식 안내만 돌려줍니다.
+- 화면(`app/templates/index.html`·`app/static/app.js`)의 3단계 문구를 '규정·매뉴얼 PDF'에서 '규정·매뉴얼 파일'로 바꾸고 입력 형식을 `.pdf`·`.docx`·`.hwpx`·`.md`·`.txt`로 넓혔습니다(정적 빌드는 PDF를 빼고 안내).
+- 검증
+  - `python -m pytest tests` → **131 passed, 1 skipped** (`.docx` 규정 업로드·조문 인식·매칭 회귀 검사 1건 추가)
+  - 정적 시연 `selftest.html` → **44 PASS, 0 FAIL** (업로드 규정 해석·IDF·용어·매칭 대조 9항목 추가, 배포 직후 캐시된 옛 데이터·스크립트를 읽지 않도록 `cache: 'no-store'`와 자산 버전 표기)
+  - 라이브 업로드 확인: 세트 1(한빛에너지공사 인수인계서 3,594자 + 복무·업무처리 규정 15조) → 2단계 75%·질문 10개, 3단계 41/59 문장 매칭·조문 11개. 세트 2(브리즈랩 인수인계서 2,384자 + 사내 운영 가이드 15조) → 2단계 70%·질문 12개, 3단계 25/41 문장 매칭·조문 12개. 두 세트 모두 4단계 표 중심 문서와 '검토한 근거 규정' 표까지 생성 확인
+
 ---
 
 ## 3. 테스트가 확인하는 것
@@ -187,7 +199,7 @@
 |---|---|---|
 | `test_parsers.py` | 8 | `.hwpx`·`.docx`·`.pdf`·`.hwp`(실제 한글 파일)·텍스트 추출과 표·제목 구조 |
 | `test_gap_export.py` | 14 | 12항목 커버리지·빈틈 질문 생성, 답변 반영 재계산, 핵심 질문 집계, 개인정보 가림, 내보내기 문서 구성 |
-| `test_api.py` | 11 | 업로드·점검·조문 매칭·내보내기·샘플 내려받기 HTTP 경로 |
+| `test_api.py` | 12 | 업로드·점검·조문 매칭·내보내기·샘플 내려받기 HTTP 경로, `.docx` 규정 업로드 |
 | `test_terms.py` | 18 | 조문 파싱·쪽수·신뢰도, 문장 단위 매칭, 업종이 다른 규정에서의 동작, 고정 사전에 특정 업종 용어가 남지 않았는지 |
 | `test_ai_modes.py` | 11 | AI 연결 4모드, 연결 확인(주소 없음·응답 없음·성공), 모드별 외부 호출 차단 |
 | `test_image_count.py` | 8 | `.docx`·`.hwpx`·`.pdf`의 그림 개수 감지와 보완 메모의 문서 반영 |
@@ -205,7 +217,7 @@
 # 서버 버전 (main, feature/web-prototype과 같은 내용)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest tests                                  # 130 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 129 passed, 2 skipped
+python -m pytest tests                                  # 131 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 130 passed, 2 skipped
 python run.py                                           # http://127.0.0.1:8000
 
 # 화면 확인 (서버 실행 중)
@@ -215,7 +227,7 @@ python tools/screenshot_terms.py                        # 3단계 두 경로
 # 정적 시연 (gh-pages 산출물)
 # gh-pages 브랜치를 받아 디렉터리에서 정적 서버를 띄운 뒤 브라우저로 selftest.html 열기
 python3 -m http.server 8000
-# → http://127.0.0.1:8000/selftest.html   (35 PASS, 0 FAIL)
+# → http://127.0.0.1:8000/selftest.html   (44 PASS, 0 FAIL)
 ```
 
 ---
