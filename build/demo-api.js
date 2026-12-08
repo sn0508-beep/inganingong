@@ -20,7 +20,10 @@
   const UNAVAILABLE_TERMS = '연동할 수 있는 사내 표준약관 AI를 찾지 못하였어요.';
   const DEMO_REASON = '정적 시연 버전이라 실제 AI 서버로 연결하지 않습니다. 실제 배포에서는 관리자에게 받은 주소로 연결을 확인합니다.';
   const PDF_REASON = '정적 시연 버전이라 브라우저에서 사내 주소로 연결을 확인할 수 없습니다. 실제 배포에서는 이 주소로 연결을 확인합니다.';
-  const REGULATION_UPLOAD_ERROR = '정적 시연 버전에서는 규정 PDF를 직접 해석할 수 없습니다. 내장 샘플(한국전력공사 기본공급약관)로 진행해 주세요.';
+  const REGULATION_PDF_ERROR = '브라우저 시연 버전에서는 PDF의 글자를 읽지 못합니다. 규정은 .docx · .hwpx · .md · .txt 파일로 올려 주세요.';
+  const REGULATION_EMPTY_ERROR = '규정 파일에서 조문을 찾지 못했습니다.';
+  const REGULATION_MAX_BYTES = 25 * 1024 * 1024;
+  const UPLOADED = Object.create(null);          // 이 브라우저 세션에서 올린 규정(서버에 저장하지 않는다)
 
   const cache = Object.create(null);
 
@@ -33,6 +36,19 @@
         });
     }
     return cache[name];
+  }
+
+  /** 내장 샘플 + 이 세션에서 올린 규정의 목록(화면 드롭다운이 쓴다). */
+  async function regulationItems() {
+    const reg = await loadData('regulation.json');
+    const items = [reg.summary];
+    Object.keys(UPLOADED).forEach((id) => items.push(UPLOADED[id].summary));
+    return items;
+  }
+
+  function uploadedOrBuiltin(regId) {
+    if (regId && UPLOADED[regId]) return UPLOADED[regId];
+    return null;
   }
 
   function jsonResponse(payload, status) {
@@ -123,7 +139,7 @@
             { format: 'docx', filename: 'handover_sample.docx', label: '워드(.docx)', url: 'samples/handover_sample.docx' },
             { format: 'hwpx', filename: 'handover_sample.hwpx', label: '한글(.hwpx)', url: 'samples/handover_sample.hwpx' },
           ],
-          regulations: [reg.summary],
+          regulations: await regulationItems(),
         },
         template_available: true,
         ai: { modes: modeList(), default: global.__AI_DEFAULT__ || 'offline_rules', notice: UNAVAILABLE_AI },
@@ -239,18 +255,29 @@
       return result;
     },
 
-    'GET /api/regulations': async () => {
-      const reg = await loadData('regulation.json');
-      return { items: [reg.summary] };
-    },
+    'GET /api/regulations': async () => ({ items: await regulationItems() }),
 
-    'POST /api/regulations': async () => errorResponse(REGULATION_UPLOAD_ERROR, 400),
+    'POST /api/regulations': async (body, init) => {
+      const form = init && init.body;
+      const file = form && typeof form.get === 'function' ? form.get('file') : null;
+      if (!file || !file.name) throw httpError('파일이 없습니다.', 400);
+      if (file.size > REGULATION_MAX_BYTES) throw httpError('파일이 너무 큽니다(최대 25MB).', 413);
+      if (/\.pdf$/i.test(file.name)) throw httpError(REGULATION_PDF_ERROR, 400);
+      const parsed = await CORE.parseFile(file);
+      const name = String((form.get('name') || file.name.replace(/\.[^.]+$/, '')) || '올린 규정').trim();
+      const reg = CORE.buildRegulation(parsed, {
+        id: 'up-' + Date.now(), name, note: '사용자가 올린 규정 파일', uploaded: true,
+      });
+      if (!reg.summary.article_count || !reg.units.length) throw httpError(REGULATION_EMPTY_ERROR, 400);
+      UPLOADED[reg.summary.id] = reg;
+      return { regulation: reg.summary };
+    },
 
     'GET /api/terms/status': async () => {
       const reg = await loadData('regulation.json');
       return {
         internal: internalTermsDescribe(),
-        pdf: { items: [reg.summary], default_id: reg.summary.id, label: '규정 PDF 업로드 / 내장 샘플' },
+        pdf: { items: await regulationItems(), default_id: reg.summary.id, label: '규정 파일 업로드 / 내장 샘플' },
         sources: ['internal', 'pdf'],
         notice: UNAVAILABLE_TERMS,
         disclaimer: reg.disclaimer,
@@ -293,11 +320,10 @@
         };
       }
       if (source !== 'pdf') throw httpError('알 수 없는 근거 경로입니다.', 400);
-      const reg = await loadData('regulation.json');
-      const regId = body.regulation_id || reg.summary.id;
-      if (regId !== reg.summary.id) {
-        throw httpError('규정을 찾을 수 없습니다. 다시 선택해 주세요.', 404);
-      }
+      const builtin = await loadData('regulation.json');
+      const regId = body.regulation_id || builtin.summary.id;
+      const reg = uploadedOrBuiltin(regId) || (regId === builtin.summary.id ? builtin : null);
+      if (!reg) throw httpError('규정을 찾을 수 없습니다. 다시 선택해 주세요.', 404);
       const result = CORE.matchRegulation(reg, text);
       result.regulation = reg.summary;
       result.source = 'pdf';

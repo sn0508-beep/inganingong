@@ -266,7 +266,52 @@
       reportDiff('table text', tableDoc.text, expected.export_table.text);
     }
 
-    line('head', '6) 브라우저 기능');
+    line('head', '6) 규정 파일 업로드 (app/terms.py parse_regulation)');
+    /* 올린 규정(.docx/.hwpx/.md/.txt)을 브라우저에서 조문 단위로 나누고 매칭하는 경로.
+       서버가 같은 글을 해석한 결과(data/expected.json 의 upload_regulation)와 대조한다. */
+    const up = expected.upload_regulation;
+    const jsReg = DEMO_CORE.buildRegulation(
+      { filename: up.filename, text: up.text, pages: [] },
+      { id: 'up-test', name: up.summary.name, note: up.summary.note, uploaded: true });
+    check('upload · 규정 요약', jsReg.summary, up.summary);
+    check('upload · 조문 단위', jsReg.units.map((unit) => ({
+      article_no: unit.article_no, title: unit.title, chapter: unit.chapter,
+      paragraph: unit.paragraph, printed_page: unit.printed_page, pdf_page: unit.pdf_page,
+      kind: unit.kind, location: unit.location, text: unit.text, tokens: unit.tokens,
+    })), up.units);
+    const idfSlim = {};
+    Object.keys(jsReg.idf).forEach((token) => { idfSlim[token] = Math.round(jsReg.idf[token] * 1000000) / 1000000; });
+    check('upload · IDF', idfSlim, up.idf);
+    check('upload · 용어 사전', jsReg.terms, up.terms);
+
+    const upMatch = DEMO_CORE.matchRegulation(jsReg, up.handover);
+    check('upload · 조항 매칭 통계', {
+      sentences: upMatch.stats.sentences, matched: upMatch.stats.matched, articles: upMatch.stats.articles,
+    }, up.matching.stats);
+    check('upload · 조항 매칭 후보', upMatch.matches.map((item) => ({
+      sentence: item.sentence,
+      primary: {
+        article_no: item.primary.article_no, title: item.primary.title,
+        printed_page: item.primary.printed_page, score: item.primary.score,
+        confidence: item.primary.confidence, matched_terms: item.primary.matched_terms,
+        matched_words: item.primary.matched_words, paragraph: item.primary.paragraph,
+        location: item.primary.location,
+      },
+      alternatives: item.alternatives.map((alt) => ({
+        article_no: alt.article_no, score: alt.score, confidence: alt.confidence,
+      })),
+      confidence: item.confidence,
+    })), up.matching.matches);
+
+    /* 조문 번호가 없는 문서(장·절만 있는 사내 가이드)도 검색 단위로 나뉘는지 */
+    const looseReg = DEMO_CORE.buildRegulation(
+      { filename: '가이드.txt', text: '1. 계정 관리\n- 계정은 입사일 다음 영업일까지 발급합니다.\n2. 비용 처리\n- 법인카드 정산은 매월 5영업일 이내에 합니다.', pages: [] },
+      { id: 'up-loose', name: '조문 없는 가이드' });
+    check('upload · 조문 없는 문서 구조', looseReg.summary.structure, 'block');
+    check('upload · 조문 없는 문서 단위', looseReg.units.length > 0, true);
+    check('upload · 조문 없는 문서 안내', looseReg.summary.warnings.length, 1);
+
+    line('head', '7) 브라우저 기능');
     check('압축 해제(DecompressionStream) 지원', typeof DecompressionStream !== 'undefined', true);
     check('정규식 lookbehind 지원', (() => { try { new RegExp('(?<=[.다요음])\\s+'); return true; } catch (e) { return false; } })(), true);
   } catch (error) {

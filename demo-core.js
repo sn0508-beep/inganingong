@@ -674,6 +674,419 @@
   CORE.splitSentences = splitSentences;
   CORE.tokenize = tokenize;
 
+  //: app/terms.py DOMAIN_TERMS — 업무 용어 → 가중치(어느 기관 규정에도 쓰는 말만).
+  const REG_DOMAIN_TERMS = {
+    "계약": 1.2, "계약변경": 2.8, "계약기간": 2.2, "계약해지": 3.0, "해지": 2.4, "해약": 2.4, "갱신": 2.0, "승계": 2.4, "양도": 2.2,
+    "명의변경": 3.2, "위약금": 2.8, "보증금": 2.4, "손해배상": 2.8, "면책": 2.2, "손해": 1.8, "이의신청": 3.0, "이의제기": 3.0,
+    "재심": 2.2, "통지": 1.8, "공고": 1.8, "동의": 1.4, "취소": 2.0, "철회": 2.0, "반려": 2.4, "해제": 2.0, "정지": 2.0,
+    "중지": 2.0, "제한": 1.8, "반환": 2.0, "이관": 1.8, "요금": 1.6, "청구": 1.8, "납부": 2.0, "납기": 2.2, "연체": 2.4,
+    "환불": 2.4, "과오납": 2.6, "정산": 2.0, "감액": 2.2, "부가금": 2.2, "세금계산서": 2.4, "예산": 1.8, "집행": 1.8, "품의": 2.0,
+    "검수": 2.2, "지급": 1.8, "원가": 1.8, "회계": 1.8, "결산": 2.0, "단가": 2.0, "물품": 1.8, "용역": 1.8, "발주": 2.0,
+    "입찰": 2.2, "견적": 2.2, "공급정지": 2.8, "공급중지": 2.8, "검침": 2.8, "계량기": 2.6, "채용": 2.2, "인사": 1.8, "발령": 2.2,
+    "전보": 2.2, "징계": 2.4, "평가": 1.6, "교육": 1.6, "근태": 2.0, "휴가": 1.8, "급여": 2.2, "수당": 2.0, "퇴직": 2.2,
+    "복무": 2.2, "수습": 2.0, "안전": 1.6, "재해": 2.2, "점검": 1.8, "사고": 1.8, "위험": 1.8, "보안": 1.8, "개인정보": 2.6,
+    "비밀": 2.0, "정보보호": 2.4, "접근권한": 2.4, "인증": 2.0, "유출": 2.4, "침해": 2.4, "파기": 2.2, "적용범위": 2.0, "개정": 2.0,
+    "폐지": 2.2, "시행": 1.6, "위임": 2.2, "준용": 2.2, "예외": 1.6, "기한": 1.8, "지연": 1.8, "배상": 2.0, "책임": 1.2,
+    "권한": 1.8, "승인": 1.4, "결재": 1.8, "협의": 1.2, "민원": 2.0, "고객": 0.6, "이용자": 0.8, "회원": 0.8, "신청": 0.8,
+    "변경": 0.8, "보관": 1.6,
+  };
+
+  //: app/terms.py TERM_ALIASES — 같은 뜻으로 쓰는 다른 표기.
+  const REG_TERM_ALIASES = {
+    "명의변경": ["계약자의변경", "계약자변경"],
+    "계약자변경": ["계약자의변경", "명의변경"],
+    "계약해지": ["해지", "해약"],
+    "해지": ["계약해지", "해약"],
+    "이의신청": ["이의제기"],
+    "이의제기": ["이의신청"],
+    "과오납": ["재계산", "환불", "과다납부"],
+    "환불": ["재계산", "과오납"],
+    "공급정지": ["공급의중지", "공급중지", "사용의제한"],
+    "검침": ["검침일"],
+    "계량기": ["전력량계", "미터기"],
+    "연체료": ["연체"],
+    "반려": ["반송", "거부"],
+  };
+
+  const REG_PARTICLES = [
+    "으로서", "으로써", "에서는", "에게는", "이라고", "라고는", "부터", "까지", "에서", "에게", "으로", "로는", "에는", "하고", "한다", "하여",
+    "되는", "입니다", "합니다", "이다", "있다", "없다", "보다", "처럼", "만큼", "및", "은", "는", "이", "가", "을", "를", "의", "에", "로",
+    "와", "과", "도", "만", "한",
+  ];
+
+  const REG_STOPWORDS = [
+    "검토", "것입니다", "결과", "경우", "경우에는", "관련", "관리", "관하여", "그것", "그러나", "그리고", "내용", "누구", "다음", "담당", "대부분",
+    "대하여", "됩니다", "등록", "따라서", "때문", "때문에", "또는", "무엇", "문의", "보통", "부분", "사용", "신청", "안내", "어떤", "언제", "업무",
+    "없습니다", "요청", "위하여", "이것", "이하", "있습니다", "저것", "접수", "정도", "진행", "처리", "합니다", "해당", "확인",
+  ];
+
+  //: 조문 제목·장 이름에서 용어를 뽑을 때 빼는 말(어느 규정에나 붙어 변별력이 없다).
+  const REG_TITLE_STOPWORDS = [
+    "개요", "경우", "관련", "그밖", "기본", "기준", "기타", "기타의", "내용", "목적", "및", "방법", "별표", "부칙", "사항", "서식", "양식",
+    "예외", "원칙", "일반", "적용", "적용범위", "절차", "정의", "조치", "총칙", "특례", "해당",
+  ];
+
+  const REG_DYNAMIC_TERM_MAX = 3.2;   // app/terms.py DYNAMIC_TERM_MAX
+  const REG_DYNAMIC_TERM_MIN = 1.8;   // app/terms.py DYNAMIC_TERM_MIN
+  const REG_DISCLAIMER = "이 결과는 법적 판단이 아니라 확인이 필요한 지점과 근거 후보를 짚어 주는 검토 보조입니다. 실제 적용 여부는 원문 조항과 사내 규정을 직접 확인하세요.";
+
+
+  /* ================================================================== */
+  /* 3-b) 올린 규정 파일 해석 (app/terms.py parse_regulation)            */
+  /* ================================================================== */
+
+  //: 조문 머리 — `제12조 (제목)`, `제12조의2 [제목]`, `제12조 <삭제>`.
+  const REG_ARTICLE_RE = /^제\s*(\d+)\s*조(?:\s*의\s*(\d+))?\s*(\(\s*[^\)\n]{0,40}\)|\[\s*[^\]\n]{0,40}\]|<삭\s*제>)/gm;
+  //: 장 머리 — `제3장 전결 및 대결`.
+  const REG_CHAPTER_RE = /^제\s*(\d+)\s*장\s+(\S[^\n]{1,40})$/gm;
+  //: 별표 머리 — `별표 1. 교육훈련비 지급 기준`.
+  const REG_ANNEX_RE = /^별표\s*(\d+)\s*[.．]\s*([^\n]{2,40})$/gm;
+  //: 항 표시 — ①②③ … 가 있으면 항 단위로 끊는다(조문 1개를 여러 검색 단위로).
+  const REG_PARA_RE = /(?=[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s?)/;
+  const REG_TOC_RE = /·{3,}/;
+
+  /** 규정 문서를 조문 단위로 나눌 때 쓰는 토큰(사전은 app/terms.py 와 같은 값). */
+  function regTokenize(text) {
+    const words = String(text || '').match(/[가-힣]{2,}|[A-Za-z]{3,}/g) || [];
+    const tokens = [];
+    words.forEach((word) => {
+      let token = word.toLowerCase();
+      for (const particle of REG_PARTICLES) {
+        if (token.length > particle.length + 1 && token.endsWith(particle)) {
+          token = token.slice(0, -particle.length);
+          break;
+        }
+      }
+      if (token.length >= 2 && REG_STOPWORDS.indexOf(token) === -1) tokens.push(token);
+    });
+    return tokens;
+  }
+
+  /** 목차(`제12조 …… 5`)가 있으면 조문별 인쇄 쪽수를 읽는다(PDF 규정에서 쪽 표시를 맞춘다). */
+  function regTocEntries(pages) {
+    const entries = new Map();
+    let chapter = '';
+    pages.slice(0, 15).forEach((page) => {
+      const text = String(page || '');
+      if (!REG_TOC_RE.test(text) && text.indexOf('CONTENTS') === -1) return;
+      text.split('\n').forEach((raw) => {
+        const line = raw.trim();
+        if (!line) return;
+        if (REG_TOC_RE.test(line)) {
+          const head = line.match(/^제\s*(\d+)\s*조(?:\s*의\s*(\d+))?/);
+          const pageNo = line.match(/(\d+)\s*$/);
+          if (head && pageNo) {
+            entries.set(head[1] + '|' + (head[2] || ''), { chapter, page: parseInt(pageNo[1], 10) });
+          }
+          return;
+        }
+        const mark = line.match(/^제\s*(\d+)\s*장\s+(\S[^\n]{1,40})$/);
+        if (mark) chapter = '제' + mark[1] + '장 ' + mark[2].trim();
+      });
+    });
+    return entries;
+  }
+
+  function regClean(text) {
+    return String(text || '').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+  }
+
+  /** 조문 구조가 없는 문서(장·절만 있는 사내 가이드)는 쪽·문단 단위로 끊는다. */
+  function regBlockUnits(pages, bodyPages, size) {
+    const limit = size || 700;
+    const units = [];
+    bodyPages.forEach((index) => {
+      let text = String(pages[index] || '').trim();
+      while (text) {
+        const chunk = text.slice(0, limit);
+        text = text.slice(limit);
+        if (chunk.trim()) {
+          units.push({
+            article_no: '', title: '', chapter: '', paragraph: '',
+            printed_page: index + 1, pdf_page: index + 1, kind: 'block',
+            text: regClean(chunk),
+          });
+        }
+      }
+    });
+    return units;
+  }
+
+  /** 단위 목록에서 IDF(BM25)를 만든다 — app/terms.py Regulation.build_idf 와 같은 식. */
+  function regBuildIdf(units) {
+    const df = Object.create(null);
+    units.forEach((unit) => {
+      const seen = new Set(regTokenize(unit.text));
+      seen.forEach((token) => { df[token] = (df[token] || 0) + 1; });
+    });
+    const total = Math.max(units.length, 1);
+    const idf = Object.create(null);
+    Object.keys(df).forEach((token) => { idf[token] = Math.log(1 + total / (1 + df[token])); });
+    return idf;
+  }
+
+  /** 조문 제목·장 이름을 핵심 명사로 나눈다(괄호 안 병기 등은 버린다). */
+  function regTitleWords(text) {
+    const cleaned = String(text || '').replace(/[\(\[](?:[^\)\]]{0,30})[\)\]]/g, ' ');
+    const words = [];
+    cleaned.split(/[^가-힣A-Za-z0-9]+/).forEach((raw) => {
+      if (!raw) return;
+      let token = raw.toLowerCase();
+      for (const particle of REG_PARTICLES) {
+        if (token.length > particle.length + 1 && token.endsWith(particle)) {
+          token = token.slice(0, -particle.length);
+          break;
+        }
+      }
+      if (token.length < 2) return;
+      if (REG_TITLE_STOPWORDS.indexOf(token) !== -1) return;
+      if (REG_STOPWORDS.indexOf(token) !== -1) return;
+      words.push(token);
+    });
+    return words;
+  }
+
+  /** 제목 하나에서 용어 후보를 뽑는다. 이웃한 말을 붙인 복합어도 담는다. */
+  function regTitleTerms(text) {
+    const words = regTitleWords(text);
+    const terms = new Map();
+    words.forEach((word) => { terms.set(word, [word]); });
+    for (let index = 0; index < words.length - 1; index += 1) {
+      const compound = words[index] + words[index + 1];
+      if (compound.length >= 3 && compound.length <= 14 && !terms.has(compound)) {
+        terms.set(compound, [words[index], words[index + 1]]);
+      }
+    }
+    return terms;
+  }
+
+  /** 제목에 드물게 쓰인 용어일수록, 본문에서도 드문 용어일수록 높은 가중치. */
+  function regDynamicWeight(parts, titleDf, totalTitles, idf) {
+    const rarity = 1 - (titleDf - 1) / Math.max(totalTitles - 1, 1);
+    let body = parts.length === 1 ? idf[parts[0]] : null;
+    if (body == null) {
+      const known = parts.map((part) => idf[part]).filter((value) => value != null);
+      body = known.length ? Math.max.apply(null, known) : 1.2;
+    }
+    const weight = 1.2 + 0.9 * Math.min(body, 4.0) / 4.0 + 0.7 * rarity;
+    return pyRound(Math.min(REG_DYNAMIC_TERM_MAX, weight), 2);
+  }
+
+  /** 규정의 조문 제목·장 이름에서 그 문서의 업종·기관 용어를 뽑는다. */
+  function regDomainTerms(units, idf) {
+    const titles = [];
+    const chapters = [];
+    const seenTitle = new Set();
+    const seenChapter = new Set();
+    units.forEach((unit) => {
+      const title = String(unit.title || '').trim();
+      if (title && !seenTitle.has(title)) { seenTitle.add(title); titles.push(title); }
+      const chapter = String(unit.chapter || '').trim();
+      if (chapter && !seenChapter.has(chapter)) { seenChapter.add(chapter); chapters.push(chapter); }
+    });
+
+    const partsOf = new Map();
+    const df = Object.create(null);
+    titles.forEach((title) => {
+      regTitleTerms(title).forEach((parts, term) => {
+        if (!partsOf.has(term)) partsOf.set(term, parts);
+        df[term] = (df[term] || 0) + 1;
+      });
+    });
+
+    const totalTitles = Math.max(titles.length, 1);
+    const terms = Object.create(null);
+    Object.keys(df).forEach((term) => {
+      const weight = regDynamicWeight(partsOf.get(term) || [term], df[term], totalTitles, idf);
+      if (weight >= REG_DYNAMIC_TERM_MIN) terms[term] = weight;
+    });
+    chapters.forEach((chapter) => {
+      regTitleTerms(chapter).forEach((parts, term) => {
+        if (term in terms) return;
+        const weight = regDynamicWeight(parts, 1, totalTitles, idf) - 0.4;
+        if (weight >= REG_DYNAMIC_TERM_MIN) terms[term] = pyRound(weight, 2);
+      });
+    });
+    return terms;
+  }
+
+  /** 규정 파일 본문에서 조문 단위·IDF·용어 사전을 만든다(서버 parse_regulation 과 같은 규칙). */
+  CORE.buildRegulation = function buildRegulation(parsed, options) {
+    const opts = options || {};
+    const doc = parsed || {};
+    const pages = (doc.pages && doc.pages.length) ? doc.pages : [String(doc.text || '')];
+    const toc = regTocEntries(pages);
+    const tocPages = new Set();
+    pages.slice(0, 15).forEach((page, index) => {
+      const text = String(page || '');
+      if (REG_TOC_RE.test(text) || text.indexOf('CONTENTS') !== -1) tocPages.add(index);
+    });
+    const bodyPages = [];
+    for (let index = 0; index < pages.length; index += 1) {
+      if (!tocPages.has(index)) bodyPages.push(index);
+    }
+
+    const offsets = [];
+    const chunks = [];
+    let position = 0;
+    bodyPages.forEach((index) => {
+      chunks.push(String(pages[index] || ''));
+      offsets.push([position, index]);
+      position += String(pages[index] || '').length + 1;
+    });
+    const flat = chunks.join('\n');
+    const starts = offsets.map((pair) => pair[0]);
+
+    function pageAt(offset) {
+      if (!starts.length) return 1;
+      let low = 0;
+      let high = starts.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (starts[mid] <= offset) low = mid + 1;
+        else high = mid;
+      }
+      const index = low - 1;
+      return offsets[Math.max(index, 0)][1] + 1;
+    }
+
+    const heads = [];
+    [['article', REG_ARTICLE_RE], ['annex', REG_ANNEX_RE]].forEach(([kind, pattern]) => {
+      pattern.lastIndex = 0;
+      let found;
+      while ((found = pattern.exec(flat)) !== null) {
+        heads.push({ start: found.index, end: found.index + found[0].length, kind, match: found });
+        if (found.index === pattern.lastIndex) pattern.lastIndex += 1;
+      }
+    });
+    heads.sort((left, right) => left.start - right.start);
+
+    const chapterMarks = [];
+    REG_CHAPTER_RE.lastIndex = 0;
+    let chapterFound;
+    while ((chapterFound = REG_CHAPTER_RE.exec(flat)) !== null) {
+      chapterMarks.push({
+        start: chapterFound.index,
+        title: '제' + chapterFound[1] + '장 ' + chapterFound[2].trim(),
+      });
+      if (chapterFound.index === REG_CHAPTER_RE.lastIndex) REG_CHAPTER_RE.lastIndex += 1;
+    }
+    const chapterStarts = chapterMarks.map((mark) => mark.start);
+
+    function chapterAt(offset) {
+      let low = 0;
+      let high = chapterStarts.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (chapterStarts[mid] <= offset) low = mid + 1;
+        else high = mid;
+      }
+      const index = low - 1;
+      return index >= 0 ? chapterMarks[index].title : '';
+    }
+
+    const firstBody = bodyPages.length ? bodyPages[0] : 0;
+    const pageOffset = Math.max(0, firstBody);
+
+    let units = [];
+    heads.forEach((head, index) => {
+      const stop = index + 1 < heads.length ? heads[index + 1].start : flat.length;
+      const body = flat.slice(head.end, stop).trim();
+      const found = head.match;
+      let articleNo;
+      let title;
+      let tocInfo;
+      if (head.kind === 'article') {
+        const number = found[1];
+        const sub = found[2];
+        articleNo = '제' + number + '조' + (sub ? '의' + sub : '');
+        title = String(found[3] || '').trim().replace(/^[\(\[]\s*/, '').replace(/\s*[\)\]]$/, '');
+        if (title.indexOf('삭') === 0) title = '삭제';
+        tocInfo = toc.get(number + '|' + (sub || '')) || {};
+      } else {
+        articleNo = '별표 ' + found[1];
+        title = String(found[2] || '').trim();
+        tocInfo = {};
+      }
+
+      const pdfPage = pageAt(head.start);
+      const printed = tocInfo.page || Math.max(1, pdfPage - pageOffset);
+      const chapter = tocInfo.chapter || chapterAt(head.start);
+
+      let pieces = body.split(REG_PARA_RE).map((piece) => piece.trim()).filter(Boolean);
+      if (!pieces.length) pieces = body ? [body] : [];
+      if (pieces.length <= 1) {
+        units.push({
+          article_no: articleNo, title, chapter, paragraph: '',
+          printed_page: printed, pdf_page: pdfPage, kind: head.kind,
+          text: regClean(body),
+        });
+        return;
+      }
+      pieces.forEach((piece) => {
+        const marker = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'.indexOf(piece.charAt(0)) !== -1 ? piece.charAt(0) : '';
+        units.push({
+          article_no: articleNo, title, chapter, paragraph: marker,
+          printed_page: printed, pdf_page: pdfPage, kind: head.kind,
+          text: regClean(piece),
+        });
+      });
+    });
+
+    const warnings = [];
+    let structure = 'article';
+    if (!units.length) {
+      structure = 'block';
+      units = regBlockUnits(pages, bodyPages);
+      warnings.push('조문 구조를 찾지 못해 쪽·문단 단위로 나눴습니다. 위치 표시가 조문 번호 대신 쪽수가 됩니다.');
+    }
+
+    units.forEach((unit) => {
+      unit.location = [unit.article_no, unit.title ? '(' + unit.title + ')' : '', unit.paragraph,
+        unit.printed_page + '쪽', unit.chapter].filter(Boolean).join(' · ');
+      unit.tokens = regTokenize(unit.text).concat(regTokenize(unit.title));
+    });
+
+    const idf = regBuildIdf(units);
+    const dynamic = regDomainTerms(units, idf);
+    const terms = Object.create(null);
+    Object.keys(REG_DOMAIN_TERMS).forEach((term) => { terms[term] = REG_DOMAIN_TERMS[term]; });
+    Object.keys(dynamic).forEach((term) => {
+      terms[term] = Math.max(dynamic[term], terms[term] || 0);
+    });
+
+    const firstPage = String(pages[0] || '');
+    const versionMatch = firstPage.match(/(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})/);
+    const version = opts.version_label
+      || (versionMatch ? versionMatch[1] + '. ' + parseInt(versionMatch[2], 10) + '. ' + parseInt(versionMatch[3], 10) : '');
+    const articles = new Set(units.map((unit) => unit.article_no));
+    const name = String(opts.name || doc.filename || '올린 규정').trim();
+
+    return {
+      summary: {
+        id: String(opts.id || ('up-' + Date.now())),
+        name,
+        filename: String(doc.filename || name),
+        source_url: String(opts.source_url || ''),
+        note: String(opts.note || '사용자가 올린 규정 파일'),
+        version_label: version,
+        page_count: pages.length,
+        article_count: articles.size,
+        unit_count: units.length,
+        structure,
+        uploaded: true,
+        warnings,
+      },
+      units,
+      idf,
+      terms,
+      particles: REG_PARTICLES.slice(),
+      stopwords: REG_STOPWORDS.slice().sort(),
+      aliases: REG_TERM_ALIASES,
+      disclaimer: REG_DISCLAIMER,
+    };
+  };
+
   /* ================================================================== */
   /* 4) 초안 나누기 (app/draftparse.py)                                  */
   /* ================================================================== */

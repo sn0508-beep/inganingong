@@ -46,7 +46,7 @@ def load_app_modules(repo: Path):
     from app import ai_modes, export, gap, internal_terms, masking, terms  # noqa: F401
     from app.checklist import DIMENSIONS, VAGUE_PATTERNS
     from app.content import SAMPLE_DRAFT, SAMPLE_NOTICE, TEMPLATE_TEXT
-    from app.parsers import parse_bytes
+    from app.parsers import ParsedDocument, parse_bytes
     from app.server import create_app
 
     return {
@@ -62,6 +62,7 @@ def load_app_modules(repo: Path):
         "SAMPLE_NOTICE": SAMPLE_NOTICE,
         "TEMPLATE_TEXT": TEMPLATE_TEXT,
         "parse_bytes": parse_bytes,
+        "ParsedDocument": ParsedDocument,
         "create_app": create_app,
     }
 
@@ -121,6 +122,16 @@ def render_index(mods: dict, repo: Path) -> str:
     html = html.replace(
         ".hwp · .hwpx · .docx · .pdf · .txt · .md (최대 25MB)",
         ".docx · .hwpx · .md · .txt (브라우저에서 바로 읽음)",
+    )
+
+    # 3단계 규정 업로드: 브라우저는 PDF 글자를 읽지 못하므로 입력 형식과 안내를 맞춘다.
+    html = html.replace(
+        'accept=".pdf,.docx,.hwpx,.md,.txt"',
+        'accept=".docx,.hwpx,.md,.txt"',
+    )
+    html = html.replace(
+        "내장 샘플은 공개 약관(법제처 게시본)입니다. 사내 규정은 .docx · .hwpx · .md · .txt 파일로 올리면 됩니다.",
+        "내장 샘플은 공개 약관(법제처 게시본)입니다. 사내 규정은 .docx · .hwpx · .md · .txt 파일로 올리면 바로 조문을 찾습니다.",
     )
     return html
 
@@ -260,6 +271,43 @@ EXPORT_QUESTIONS = [
      "why": "틀렸을 때 정정 절차가 없습니다", "priority": "high"},
 ]
 
+#: 3단계 '규정 파일 업로드' 자체 점검용 가상 규정 — 회사·사람·기관은 모두 지어낸 값이다.
+#: selftest.html 이 이 글을 그대로 브라우저에서 해석해 아래 기대값과 대조한다.
+UPLOAD_REGULATION_TEXT = """가온서비스 사내 운영 규정
+
+제1장 총칙
+
+제1조 (목적) 이 규정은 가온서비스의 사내 운영과 업무 처리에 관한 기본 사항을 정하는 것을 목적으로 한다.
+
+제2조 (적용범위) ① 이 규정은 전 직원에게 적용한다. ② 별도로 정한 규정이 있으면 그 규정을 먼저 적용한다.
+
+제2장 계정 및 보안
+
+제3조 (계정의 발급과 회수) ① 신규 입사자의 계정은 입사일 다음 영업일까지 발급한다. ② 퇴사자의 계정은 퇴사일까지 회수하고 접근 기록을 보관한다. ③ 전보자의 권한은 인사발령일부터 3일 이내에 조정한다.
+
+제4조 (비밀번호 관리) ① 비밀번호는 90일마다 변경한다. ② 2단계 인증을 사용한다.
+
+제3장 비용 처리
+
+제5조 (법인카드의 정산) ① 법인카드 사용내역은 매월 5영업일 이내에 정산한다. ② 증빙이 없는 사용내역은 다음 달로 넘기지 아니한다. ③ 정산이 두 달 이상 밀리면 카드 사용을 중지한다.
+
+제6조 (구독 결제) ① SaaS 구독은 팀장 승인을 받아 결제한다. ② 사용하지 않는 구독은 분기마다 해지한다.
+
+별표 1. 정산 제출 서류
+"""
+
+#: 위 규정과 짝을 이루는 가상 인수인계 초안(3단계 매칭 대조용).
+UPLOAD_HANDOVER_TEXT = """# 인수인계서 — 운영 지원
+
+## 시스템·계정
+- 신규 입사자 계정은 입사일 다음 영업일까지 발급하고, 퇴사자 계정은 퇴사일까지 회수합니다.
+- 비밀번호는 90일마다 변경하고 2단계 인증을 사용합니다.
+
+## 비용 처리
+- 법인카드 사용내역은 매월 5영업일 이내에 정산하고 증빙을 붙입니다.
+- 사용하지 않는 SaaS 구독은 분기마다 해지합니다.
+"""
+
 #: 그림 보완 메모(여러 줄) — 표 칸 안 줄나눔(<br>)을 대조한다.
 IMAGE_CASE = {"image_note": "3쪽 조직도 — 계약팀 3명 · 요금팀 5명\n4쪽 배치표 — 야간조 2명", "image_count": 2}
 
@@ -344,6 +392,46 @@ def expected_data(repo: Path, mods: dict) -> dict:
         image_note=IMAGE_CASE["image_note"], image_count=IMAGE_CASE["image_count"])
     table_analysis = {"questions": EXPORT_QUESTIONS, "summary": {}, "stats": {}}
     table_markdown, table_plain = export.build({}, RAIL_DRAFT, table_analysis)
+
+    upload_doc = mods["ParsedDocument"](filename="가온서비스_사내운영규정.docx", kind="docx",
+                                text=UPLOAD_REGULATION_TEXT, pages=[])
+    upload_reg = terms.parse_regulation(
+        upload_doc, reg_id="up-test", name="가온서비스 사내 운영 규정",
+        note="사용자가 올린 규정 파일", uploaded=True)
+    upload_match = terms.match_units(upload_reg, UPLOAD_HANDOVER_TEXT)
+    upload_units = [{
+        "article_no": u.article_no, "title": u.article_title, "chapter": u.chapter,
+        "paragraph": u.paragraph, "printed_page": u.printed_page, "pdf_page": u.pdf_page,
+        "kind": u.kind, "location": u.location, "text": u.text,
+        "tokens": terms._tokens(u.text) + terms._tokens(u.article_title),
+    } for u in upload_reg.units]
+    upload_expected = {
+        "filename": "가온서비스_사내운영규정.docx",
+        "text": UPLOAD_REGULATION_TEXT,
+        "handover": UPLOAD_HANDOVER_TEXT,
+        "summary": upload_reg.summary(),
+        "units": upload_units,
+        "idf": {token: round(value, 6) for token, value in upload_reg.idf.items()},
+        "terms": upload_reg.matching_terms(),
+        "matching": {
+            "stats": upload_match["stats"],
+            "matches": [
+                {
+                    "sentence": item["sentence"],
+                    "primary": {k: item["primary"][k] for k in
+                                ("article_no", "title", "printed_page", "score", "confidence",
+                                 "matched_terms", "matched_words", "paragraph", "location")},
+                    "alternatives": [
+                        {k: alt[k] for k in ("article_no", "score", "confidence")}
+                        for alt in item["alternatives"]
+                    ],
+                    "confidence": item["confidence"],
+                }
+                for item in upload_match["matches"]
+            ],
+        },
+    }
+
     return {
         "analyses": analyses,
         "masked": masked,
@@ -357,6 +445,7 @@ def expected_data(repo: Path, mods: dict) -> dict:
         "rail_draft": RAIL_DRAFT,
         "answers": ANSWER_SAMPLE,
         "meta": EXPORT_META,
+        "upload_regulation": upload_expected,
     }
 
 

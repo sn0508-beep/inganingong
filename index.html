@@ -409,9 +409,9 @@
           <span class="ai-option-name">사내 표준약관 AI</span>
           <span class="ai-option-cap">사내 규정 색인 연결</span>
         </label>
-        <label class="ai-option" title="규정·매뉴얼 PDF 업로드 / 내장 샘플">
+        <label class="ai-option" title="규정·매뉴얼 파일 업로드 / 내장 샘플">
           <input type="radio" name="terms-source" value="pdf" checked />
-          <span class="ai-option-name">규정·매뉴얼 PDF</span>
+          <span class="ai-option-name">규정·매뉴얼 파일</span>
           <span class="ai-option-cap">업로드 · 내장 샘플</span>
         </label>
       </div>
@@ -421,20 +421,20 @@
       <div class="terms-panel" id="terms-pdf-panel">
         <div class="terms-controls">
           <select id="regulation-select" class="select"></select>
-          <button class="btn ghost" id="btn-upload-reg">규정·매뉴얼 PDF 올리기</button>
-          <input type="file" id="reg-input" accept=".pdf" hidden />
+          <button class="btn ghost" id="btn-upload-reg">규정·매뉴얼 파일 올리기</button>
+          <input type="file" id="reg-input" accept=".docx,.hwpx,.md,.txt" hidden />
           <button class="btn" id="btn-match">조항 매칭</button>
         </div>
-        <p class="muted small">내장 샘플은 공개 약관(법제처 게시본)입니다.</p>
+        <p class="muted small">내장 샘플은 공개 약관(법제처 게시본)입니다. 사내 규정은 .docx · .hwpx · .md · .txt 파일로 올리면 바로 조문을 찾습니다.</p>
       </div>
 
       <div class="terms-panel" id="terms-internal-panel" hidden>
         <div class="terms-controls">
           <button class="btn" id="btn-match-internal">사내 표준약관 AI로 조항 찾기</button>
-          <button class="btn ghost" id="btn-terms-to-pdf">규정·매뉴얼 PDF로 진행하기</button>
+          <button class="btn ghost" id="btn-terms-to-pdf">규정·매뉴얼 파일로 진행하기</button>
           <label class="check-row small"><input type="checkbox" id="terms-mask" /> 개인정보를 가린 사본만 보내기</label>
         </div>
-        <p class="muted small" id="terms-internal-hint">사내망 안에서만 처리됩니다. 주소를 모르면 '규정·매뉴얼 PDF'로 진행하거나 이 단계를 건너뛰세요.</p>
+        <p class="muted small" id="terms-internal-hint">사내망 안에서만 처리됩니다. 주소를 모르면 '규정·매뉴얼 파일'로 진행하거나 이 단계를 건너뛰세요.</p>
       </div>
     </section>
 
