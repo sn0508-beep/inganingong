@@ -27,7 +27,7 @@ from pathlib import Path
 FIXED_NOW = "2026-11-28 14:00"          # 골든 값 비교용 고정 시각
 # 정적 자산 캐시 무효화용 버전. 화면·스크립트를 바꾸고 다시 배포할 때 날짜를 올린다.
 # (브라우저가 예전 demo-core.js·app.js 를 그대로 쓰면 고친 화면이 안 보일 수 있다)
-ASSET_VERSION = "20261207"
+ASSET_VERSION = "20261208"
 FAVICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
     '<rect width="64" height="64" rx="14" fill="#1d5b86"/>'
