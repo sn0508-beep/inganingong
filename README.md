@@ -3,11 +3,11 @@
 > **후임자의 질문으로 인수인계서의 빈틈을 채우는 AI 도구**
 > 한양대학교 「인간-인공지능협업제품서비스설계」 팀 프로젝트 · 팀원 4명 · 5주
 
-**현재 상태: 웹 프로토타입 v0.1 동작 — `main`에 병합 완료 (2026-12-07 기준, 홍보·설문 단계 진행 중)**
+**현재 상태: 웹 프로토타입 v0.1 동작 — `main`에 병합 완료 · 통일 설문 응답 받는 중 · 홍보 숏폼 게시 중 (2026-12-08 기준)**
 
 **웹 프로토타입 데모 바로 보기 → <https://sn0508-beep.github.io/inganingong/>** (설치·로그인 없이 브라우저에서 바로 열립니다)
 
-`app/`에 4단계 웹 프로토타입이 있습니다. 2026-12-02에 팀 검토를 마친 `feature/web-prototype`을 `main`으로 병합해, 저장소 첫 화면에서 바로 코드를 볼 수 있습니다. 초안을 올리면(또는 표준 틀에서 시작하면) 빈틈을 점검해 후임자 관점 질문을 던지고, 참고 규정·약관의 근거 조항을 조문 번호·쪽수와 함께 보여 준 뒤, 정리된 인수인계서와 "아직 답하지 못한 질문 목록"으로 내보냅니다. 실행 방법과 검증 결과는 [9. 웹 프로토타입](#9-웹-프로토타입-v01)과 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md)에 정리했습니다. 이 버전을 만들며 정한 내용과 11/18 회의 기록은 [`planning/meetings/261118-meeting-summary.md`](planning/meetings/261118-meeting-summary.md)에, 11/25 회의의 결정(인계자 우선 구조·범위 축소·역할·일정·홍보)과 같은 날 더한 AI 연결 환경 선택·문서 그림 감지·보완 흐름은 [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md)에 있습니다. 12/2 회의에서 정한 홍보 방법(밈 형식 쇼츠·설명형 릴스·프로그램 공유 커뮤니티 게시·통일 양식 설문)과 구현하지 못한 부분·남은 보완 과제는 [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md)에 정리했습니다. 그 회의에서 맡은 **통일 양식 구글 설문**은 홍보와 어떻게 이어지는지, 문항마다 무엇을 확인하려는지와 함께 [`planning/promote/google-survey-draft.md`](planning/promote/google-survey-draft.md)에 초안으로 정리했습니다(그대로 복사해 폼으로 만들 수 있습니다).
+`app/`에 4단계 웹 프로토타입이 있습니다. 2026-12-02에 팀 검토를 마친 `feature/web-prototype`을 `main`으로 병합해, 저장소 첫 화면에서 바로 코드를 볼 수 있습니다. 초안을 올리면(또는 표준 틀에서 시작하면) 빈틈을 점검해 후임자 관점 질문을 던지고, 참고 규정·약관의 근거 조항을 조문 번호·쪽수와 함께 보여 준 뒤, 정리된 인수인계서와 "아직 답하지 못한 질문 목록"으로 내보냅니다. 실행 방법과 검증 결과는 [9. 웹 프로토타입](#9-웹-프로토타입-v01)과 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md)에 정리했습니다. 이 버전을 만들며 정한 내용과 11/18 회의 기록은 [`planning/meetings/261118-meeting-summary.md`](planning/meetings/261118-meeting-summary.md)에, 11/25 회의의 결정(인계자 우선 구조·범위 축소·역할·일정·홍보)과 같은 날 더한 AI 연결 환경 선택·문서 그림 감지·보완 흐름은 [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md)에 있습니다. 12/2 회의에서 정한 홍보 방법(밈 형식 쇼츠·설명형 릴스·프로그램 공유 커뮤니티 게시·통일 양식 설문)과 구현하지 못한 부분·남은 보완 과제는 [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md)에 정리했습니다. 그 회의에서 맡은 **통일 양식 구글 설문**은 홍보와 어떻게 이어지는지, 문항마다 무엇을 확인하려는지와 함께 [`planning/promote/google-survey-draft.md`](planning/promote/google-survey-draft.md)에 정리했고, **2026-12-08에 그 틀로 구글 설문 폼을 만들어 게시했습니다** — [응답 링크](https://docs.google.com/forms/d/e/1FAIpQLSeC1gFmDs9ujqqAUM-HIMEvEGf7B3Z5xl2v6SUrNmguHalStw/viewform) (로그인 없이 열림, **2026-12-14(월)까지 회수**).
 
 ---
 
@@ -64,7 +64,7 @@
 
 | 이름 | GitHub | 역할·기여 | 저장소에 남긴 기록 |
 |---|---|---|---|
-| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리, 12/07 2단계 요약·4단계 문서 숫자 일치 수정과 문서·브랜치 동기화 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
+| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리, 12/07 2단계 요약·4단계 문서 숫자 일치 수정과 문서·브랜치 동기화, 12/08 통일 설문 폼 개설·게시와 홍보 숏폼 게시·반응 기록 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
 | 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리, 12/6 숏폼 홍보 영상 기획·제작 기록 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본), `planning/promote/shorts-video-note.md`(숏폼 기획·제작 기록) |
 | 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `app/export.py`, `app/draftparse.py`, `tests/test_export_tables.py` |
@@ -82,10 +82,10 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 | 1주차 | 11/11 ~ 11/17 | 방향 수렴, 팀원별 아이디어 탐색 기록 6건 업로드, 저장소 개설·세팅(@sn0508-beep) | ✅ 완료 |
 | 2주차 | 11/18 ~ 11/24 | MVP 범위 확정, 가상 인수인계서 샘플 설계, 꼬리질문 프레임워크·체크리스트 초안, 화면·구조 설계 | ✅ 완료 — 화면·구조·12항목 체크리스트·가상 샘플 완료(v0.1) |
 | 3주차 | 11/25 ~ 12/01 | 핵심 기능 구현 — 초안 입력 → 꼬리질문 생성 → 빈틈 목록·정리본 출력 | ✅ 완료 — 1차 구현 완료, 11/25 회의의 인계자 중심 구조로 범위를 좁혀 반영(2026-12-02 `main` 병합) |
-| 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | 🟨 진행 중 — 12/02 2단계 입력 부담 낮추기(원클릭 칩·핵심 필터·음성 입력)와 `main` 병합·MIT License, 12/02 회의에서 홍보 채널(밈 쇼츠·설명형 릴스·커뮤니티 게시·설문)과 설문 기한(12/13) 확정, 12/04 통일 설문 초안 문서화(`planning/promote/google-survey-draft.md`)와 README·설계 문서 수치 정리, 12/06 숏폼 홍보 영상 기획·제작 기록(`planning/promote/shorts-video-note.md`), 12/07 2단계 요약·4단계 문서 숫자 어긋남 수정과 문서·브랜치 동기화 |
+| 4주차 | 12/02 ~ 12/08 | 작성 가이드라인과 약관·법규 근거 제시 붙이기, 가상 자료로 시범 테스트, 한계·오류 정리 | 🟨 진행 중 — 12/02 2단계 입력 부담 낮추기(원클릭 칩·핵심 필터·음성 입력)와 `main` 병합·MIT License, 12/02 회의에서 홍보 채널(밈 쇼츠·설명형 릴스·커뮤니티 게시·설문)과 설문 기한(12/13) 확정, 12/04 통일 설문 초안 문서화(`planning/promote/google-survey-draft.md`)와 README·설계 문서 수치 정리, 12/06 숏폼 홍보 영상 기획·제작 기록(`planning/promote/shorts-video-note.md`), 12/07 2단계 요약·4단계 문서 숫자 어긋남 수정과 문서·브랜치 동기화, **12/08 통일 설문 폼 개설·게시와 홍보 숏폼 게시(조회 기록)** |
 | 5주차 | 12/09 ~ 12/15 | 문서화·시연 정리, 동종 업계·커뮤니티 홍보와 피드백 수집, 최종 점검 | ⬜ 진행 예정 |
 
-**지금까지 확인되는 진행 상황 (2026-12-07 기준)**
+**지금까지 확인되는 진행 상황 (2026-12-08 기준)**
 
 - 2026-11-11 저녁 팀 회의로 주제 방향 확정
 - 2026-11-11 같은 날 팀원별 탐색 기록과 회의 전사본 업로드 (총 6개 문서)
@@ -114,6 +114,8 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-12-06 숏폼 홍보 영상 기획·제작 기록 (@zhdzm123, `planning/promote/shorts-video-note.md`) — 12/2 회의에서 정한 홍보 방법 가운데 유튜브 쇼츠·인스타그램 릴스에 쓸 숏폼의 기획과 제작 과정을 남겼습니다. 인사이동으로 인수인계서를 써야 하는 가상의 직장인 상황을 밈 형식으로 잡고, 5장면 구성·캐릭터 일관성을 위한 제작 방식·도구 선정 시행착오·내레이션 대본과 남은 편집 체크리스트를 정리했습니다. 문서 첫머리에는 같은 작업의 상세 로그 링크를 두었습니다
 - 2026-12-07 2단계 요약·4단계 문서 숫자 어긋남 수정 (@sn0508-beep — `app/static/app.js`·`app/export.py`·`tests/test_export_summary_consistency.py`(신규), `gh-pages` 재배포) — 시연 중 "질문 3개를 적었는데 2단계 요약은 답변 반영 40%·질문 2/16, 내보낸 문서는 46%·답변 3개"로 보이던 문제를 고쳤습니다. 원인은 두 가지였습니다. ① 답변 저장이 0.7초 디바운스 뒤에 점검을 다시 돌리기 때문에, 입력 직후 화면에는 앞 답변까지의 숫자가 남는데 그 상태로 4단계 문서를 만들면 문서만 뒤처리된 답변까지 세어 두 숫자가 갈라졌습니다 → 단계를 옮기거나 문서를 만들기 전에 대기 중인 답변을 먼저 저장하고 요약·문서를 같은 점검값으로 다시 계산합니다. ② 문서의 %는 `int()`로 잘라 내 0.29를 28%로, 화면은 반올림해 29%로 보여 주는 1%p 차이가 따로 있었습니다 → 화면·서버·정적 시연이 같은 반올림 규칙을 씁니다. 회귀 검사 4건을 더해(130 passed / 1 skipped) 같은 조합이 다시 어긋나지 않게 고정했고, 정적 시연 자체 점검에도 "내보내기 숫자 = 요약 숫자" 검사를 넣었습니다
 - 2026-12-07 README·문서·브랜치 동기화 (@sn0508-beep — `README.md`·`docs/prototype-v0.1.md`·`docs/test-history.md`·`gh-pages` 정적 시연) — 12/06 숏폼 문서를 팀 표·진행 기록·저장소 구조·문서 목록에 반영하고, 데모 재배포 날짜를 실제 배포일(2026-12-07)로 맞췄습니다. 12/06 문서 커밋으로 한 커밋 앞서 있던 `feature/web-prototype`을 `main`과 같은 커밋으로 맞추고, 정적 시연도 최신 `main` 기준으로 다시 배포했습니다(자체 점검 35 PASS · 0 FAIL)
+- 2026-12-08 통일 구글 설문 폼 개설·게시 (@sn0508-beep — `planning/promote/google-survey-draft.md`) — 12/02 회의에서 맡은 **통일 양식 설문**을 `planning/promote/google-survey-draft.md`의 문구 그대로 구글 폼으로 만들어 게시했습니다. 폼 제목은 `업무 인수인계 AI 도우미 체험 및 의견 설문 (1분 소요)`이고, **응답 링크는 로그인 없이 열리며 이메일 수집을 꺼 둔 익명 응답**입니다 — [응답 링크](https://docs.google.com/forms/d/e/1FAIpQLSeC1gFmDs9ujqqAUM-HIMEvEGf7B3Z5xl2v6SUrNmguHalStw/viewform). 문항은 회의에서 정한 1분 내외 구성(객관식 5개 필수 + 한 줄 의견 선택)에 **`성함 (또는 닉네임)` 선택 문항을 맨 끝에 하나 더해 7개**로 두었습니다. 이름을 필수로 받지 않으면서도 실제 참여자에게서 나온 응답이라는 것을 남기기 위해서입니다. 상단 안내문도 "성함은 선택 사항이고 회사명은 받지 않습니다"로 맞췄습니다. 폼 상단에는 데모 체험 링크를 두어 설문 요청이 곧 서비스 체험으로 이어지게 했습니다. 응답은 처음 12/13으로 잡았던 기한을 이날 **2026-12-14(월)까지로 하루 연장**해 받습니다
+- 2026-12-08 홍보 숏폼 게시·반응 기록 (@sn0508-beep — `README.md`·`planning/promote/shorts-video-note.md`) — 12/06에 기획·제작한 숏폼 영상에 데모 화면(2단계 빈틈 점검·4단계 내보내기)을 넣어 편집한 본을 유튜브 쇼츠로 올렸고, 지금까지 **약 148회 조회**를 기록했습니다(2026-12-08 기준). 이 수치는 게시 직후의 반응이라 계속 변합니다 — 채널 반응은 이 저장소에 다시 기록합니다
 
 ---
 
@@ -167,8 +169,8 @@ inganingong/
         ├── promotion-strategy.md          # 홍보 전략 초안 (2026-11-18, 팀 검토 전)
         ├── channel-copy-drafts.md         # 채널별 게시 문구 초안 (A~F)
         ├── handover-checklist-draft.md    # 인수인계서 품질 체크리스트 초안 (6개 영역 46개 항목)
-        ├── google-survey-draft.md         # 통일 구글 설문 기획·초안 (2026-12-04, 홍보 연계·문항별 의도·폼 문구 전문)
-        └── shorts-video-note.md           # 숏폼 홍보 영상 기획·제작 기록 (2026-12-06, 오홍걸 — 장면 구성·도구 선정·내레이션·남은 편집)
+        ├── google-survey-draft.md         # 통일 구글 설문 기획·문항별 의도·폼 문구 전문 (2026-12-04 작성, 2026-12-08 폼 개설·게시 — 응답 링크 포함)
+        └── shorts-video-note.md           # 숏폼 홍보 영상 기획·제작 기록 (2026-12-06, 오홍걸 — 장면 구성·도구 선정·내레이션·남은 편집) + 게시 현황(2026-12-08)
 ```
 
 위 문서 6건은 2026-11-18에 파일명에 `.md` 확장자를 붙여 GitHub에서 마크다운으로 렌더링되도록 했습니다(내용은 수정하지 않았습니다). 결정 기록·기술 검증 문서는 `docs/`에 모아 정리하고 있습니다.
@@ -277,12 +279,13 @@ python -m pytest tests   # 자동 테스트
 
 ## 11. 기록과 피드백
 
+- **설문 참여 (2026-12-14(월)까지)**: [업무 인수인계 AI 도우미 체험 및 의견 설문 (1분 소요)](https://docs.google.com/forms/d/e/1FAIpQLSeC1gFmDs9ujqqAUM-HIMEvEGf7B3Z5xl2v6SUrNmguHalStw/viewform) — 데모를 짧게 눌러 보신 뒤 문항 7개(객관식 5개 필수 · 주관식 2개 선택)에 답해 주시면 됩니다. 로그인 없이 열리고 이메일은 수집하지 않습니다
 - 회의 전사본: `planning/ideas/261111-record.md` (네이버 클로바노트 전사, 자동 전사 오류가 있을 수 있으며 내용은 임의 수정하지 않았습니다)
 - 회의 요약본: `planning/meetings/261111-meeting-summary.md` (2026-11-11 회의의 결정·근거·저장소 세팅 합의·남은 일을 전사본만을 근거로 정리, 2026-11-18 작성)
 - 11/18 회의 요약: `planning/meetings/261118-meeting-summary.md` (2026-11-18 회의의 결정·근거 발언과 같은 날 확정한 설계(문제 정의·화면 4단계·입력 형식·약관 처리·사내 보안) 및 v0.1 검증 결과를 한 문서로 정리)
 - 11/25 회의 요약: [`planning/meetings/261125-meeting-summary.md`](planning/meetings/261125-meeting-summary.md) (2026-11-25 회의의 결정·근거 발언 — 인계자 우선 구조, Q&A 탭 범위, "보안이 엄격한 조직에서도 무겁지 않게" 원칙, 역할·일정·홍보 — 과 같은 날 설계·보완(AI 연결 환경 4단계, 연동 실패 시 대안 선택, 문서 그림 감지·보완) 및 프로토타입 반영 결과를 한 문서로 정리)
 - 12/2 회의 요약: [`planning/meetings/261202-meeting-summary.md`](planning/meetings/261202-meeting-summary.md) (2026-12-02 회의의 결정·근거 발언 — 홍보 방법(밈 형식 쇼츠·설명형 릴스·커뮤니티 게시·조직 내 홍보·통일 양식 설문과 기한), 구현하지 못한 부분과 남은 보완 과제(규정 기반 업무·내부 매뉴얼 기반 업무 구분, 꼬리질문의 근거 편중), 역할·일정)
 - 팀원별 탐색 기록: `planning/ideas/` 각 파일
-- 통일 구글 설문 기획·초안: [`planning/promote/google-survey-draft.md`](planning/promote/google-survey-draft.md) (2026-12-04 — 12/2 회의에서 맡은 설문 틀을 홍보와의 연계·문항별 확인 포인트·바로 쓰는 폼 문구 전문으로 정리)
-- 숏폼 홍보 영상 기획·제작 기록: [`planning/promote/shorts-video-note.md`](planning/promote/shorts-video-note.md) (2026-12-06, @zhdzm123 — 인사이동·인수인계 상황을 밈 형식으로 푼 5장면 구성, 제작 도구 선정 시행착오, 내레이션 대본과 남은 편집 체크리스트)
+- 통일 구글 설문 기획·초안: [`planning/promote/google-survey-draft.md`](planning/promote/google-survey-draft.md) (2026-12-04 — 12/2 회의에서 맡은 설문 틀을 홍보와의 연계·문항별 확인 포인트·바로 쓰는 폼 문구 전문으로 정리 · **2026-12-08 폼 개설·게시**, 응답 링크와 12/14(월) 회수 기한 포함)
+- 숏폼 홍보 영상 기획·제작 기록: [`planning/promote/shorts-video-note.md`](planning/promote/shorts-video-note.md) (2026-12-06, @zhdzm123 — 인사이동·인수인계 상황을 밈 형식으로 푼 5장면 구성, 제작 도구 선정 시행착오, 내레이션 대본과 남은 편집 체크리스트 · **2026-12-08 게시 현황** — 유튜브 쇼츠로 올려 약 148회 조회 기록)
 - 같은 업무를 하는 분들의 의견, 특히 **인수인계서에서 실제로 가장 많이 빠지는 항목**에 대한 피드백을 환영합니다. 홍보·피드백 기록도 이 저장소에 계속 남깁니다.

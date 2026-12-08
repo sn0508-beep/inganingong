@@ -100,7 +100,7 @@
 - GeekNews Show GN (D) — 시제품이 "입력 → 꼬리질문 → 빈틈 목록"까지 실제로 돌아간 뒤
 - 디스콰이엇 포스트 (승인된 제품에 연결)
 - 지인 실무자 1:1 테스트 3~5명 (C-2), 가능하면 화면 녹화·동의 확보
-- **통일 구글 설문** (12/2 회의 확정) — 틀·문항·폼 문구는 [`google-survey-draft.md`](google-survey-draft.md), 각자 인당 5~6명 이상·팀 합계 20~30건·12/13까지
+- **통일 구글 설문** (12/2 회의 확정) — 틀·문항·폼 문구는 [`google-survey-draft.md`](google-survey-draft.md), 각자 인당 5~6명 이상·팀 합계 20~30건·**12/14(월)까지**(12/2 회의의 12/13에서 2026-12-08 연장) — 응답 링크: <https://docs.google.com/forms/d/e/1FAIpQLSeC1gFmDs9ujqqAUM-HIMEvEGf7B3Z5xl2v6SUrNmguHalStw/viewform>
 - 홍보용 데모 배포 시 익명 방문·체험 카운터 연동 (@sn0508-beep 제안, 다음 데모 버전 반영 예정)
 - 연말 시즌 쇼츠·릴스 1편 — 핵심 카피 "연말도 다가오는데, 바뀌는 업무 인수자에게 제대로 된 인수인계서를 선물하세요!", 30초 구성·설명란은 `channel-copy-drafts.md` F (@sn0508-beep 제안)
 - 테스트에서 나온 오류·한계를 `docs/`에 정리 (README 4주차 계획의 "한계·오류 정리")
