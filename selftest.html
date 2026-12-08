@@ -98,7 +98,8 @@
   }
 
   async function json(name) {
-    const response = await fetch('data/' + name);
+    /* 자체 점검은 배포 직후에도 최신 데이터를 봐야 한다 — 브라우저 캐시를 쓰지 않는다. */
+    const response = await fetch('data/' + name, { cache: 'no-store' });
     return response.json();
   }
 
