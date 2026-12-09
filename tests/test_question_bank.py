@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 from app import gap
 from app.checklist import DIMENSIONS, VAGUE_PATTERNS
 
@@ -31,7 +33,7 @@ def test_twelve_dimensions_keep_their_signal_keys():
         "pending": ["items", "stage", "due"],
         "documents": ["path", "version", "owner"],
         "budget": ["contract", "budget", "settle"],
-        "reporting": ["line", "format", "urgent"],
+        "reporting": ["line", "format", "prebrief", "urgent"],
         "verify": ["how", "error", "approval"],
         "support": ["window", "alt", "schedule"],
     }
@@ -63,14 +65,20 @@ def test_bank_asks_the_first_week_practical_details():
     systems = DIMENSIONS[[d.key for d in DIMENSIONS].index("systems")]
     reporting = DIMENSIONS[[d.key for d in DIMENSIONS].index("reporting")]
 
-    # ① 권한·승인 신청의 화면 경로와 버튼
+    # ① 권한·승인 신청의 화면 경로와 버튼(사이트 주소도 함께)
     assert "버튼" in systems.base_question and "메뉴" in systems.base_question
+    assert "사이트" in systems.base_question and "주소" in systems.base_question
     assert "메뉴" in systems.signal_questions["procedure"]
+    assert "주소" in systems.signal_questions["names"]
 
     # ② 결재선이 어디까지 가는지(팀장 전결인지 부장님까지인지)
     assert "결재 권한" in reporting.base_question
     assert "부장님" in reporting.base_question
     assert "전결" in reporting.signal_questions["line"]
+    # ③ 결재선만이 아니라 '마감 며칠 전까지 사전 보고' 타이밍
+    assert "며칠 전" in reporting.base_question
+    assert "며칠 전" in reporting.signal_questions["prebrief"]
+    assert "사전" in reporting.guide
 
     joined = " ".join(
         [d.base_question for d in DIMENSIONS]
@@ -119,6 +127,41 @@ def test_vague_patterns_cover_the_new_phrases():
     assert "유선" in patterns
     assert "별도" in patterns
     assert "규정" in patterns
+    assert "정기적" in patterns
+
+
+def test_imprecise_cadence_gets_a_weekday_and_date_question():
+    """'정기적으로·수시로'만 있으면 매주 무슨 요일, 매월 며칠인지 콕 집어 묻는다."""
+    analysis = gap.assess("## 2. 정기 업무\n- 시설 점검 결과를 정기적으로 확인합니다\n")
+    vague = [q for q in analysis["questions"] if q["source"] == "vague"]
+    assert vague, "정기적(으로)만 있는 줄은 주기 질문 대상이다"
+    text = vague[0]["question"]
+    assert "무슨 요일" in text and "며칠" in text and "몇 월" in text
+    assert "정기적" in text
+
+
+@pytest.mark.parametrize("line", [
+    "- 매주 화요일 10시에 시설 점검 결과를 확인합니다",
+    "- 매월 3영업일까지 점검 결과를 팀장에게 보고합니다",
+])
+def test_precise_cadence_is_not_questioned(line):
+    analysis = gap.assess("## 2. 정기 업무\n" + line + "\n")
+    vague = [q for q in analysis["questions"] if q["source"] == "vague"]
+    assert not vague, line
+
+
+def test_reporting_asks_for_pre_brief_timing():
+    """결재선이 적혀 있어도 '마감 며칠 전까지 사전 보고'는 따로 물어야 한다."""
+    draft = "## 10. 보고\n- 월간 보고는 팀장 전결 후 본부장님께 올립니다\n"
+    analysis = gap.assess(draft)
+    question = next(q for q in analysis["questions"] if q["id"] == "reporting::prebrief")
+    assert "며칠 전" in question["question"] and "사전" in question["question"]
+    assert "부장님" in question["question"]
+
+    # 사전 보고 시점이 적혀 있으면 그 신호는 채워진 것으로 본다
+    filled = draft + "- 금액 100만원이 넘으면 마감 3영업일 전까지 부장님 사전 검토를 받습니다\n"
+    coverage = next(c for c in gap.assess(filled)["coverage"] if c["key"] == "reporting")
+    assert "prebrief" in [hit["key"] for hit in coverage["hits"]]
 
 
 def test_quick_answer_chips_follow_the_dimensions_and_avoid_vague_answers():

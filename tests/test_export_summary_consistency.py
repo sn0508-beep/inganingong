@@ -70,15 +70,21 @@ def test_document_numbers_match_summary_strip():
 
 
 def test_filmed_case_two_and_three_answers_do_not_drift():
-    """시연에서 40%(2/16) → 46%(3/16) 로 보인 그 조합이 문서에서도 같은 값으로 나온다."""
+    """시연에서 보인 그 조합(답변 2개·3개)이 문서에서도 같은 값으로 나온다.
+
+    2026-12-07 시연 당시에는 40%(2/16) → 46%(3/16)이었다. 2026-12-09에 '10 보고·승인 라인'에
+    **사전 협의·보고 타이밍(prebrief) 신호를 더해** 그 항목의 분모가 3에서 4로 커지면서
+    같은 조합이 39%(2/16) → 44%(3/16)로 바뀌었다. 숫자는 그대로 고정하되, 화면과 문서가
+    같은 값을 쓰는지(이 테스트의 본래 목적)는 두 답변 조합 모두에서 계속 확인한다.
+    """
     two = gap.assess(SAMPLE_DRAFT, _answers(FILMED_ANSWERS[:2]))
     three = gap.assess(SAMPLE_DRAFT, _answers(FILMED_ANSWERS))
 
     two_doc = _doc_numbers(export.build({}, SAMPLE_DRAFT, two)[0])
     three_doc = _doc_numbers(export.build({}, SAMPLE_DRAFT, three)[0])
 
-    assert (two_doc["effective"], two_doc["answered"]) == (40, 2)
-    assert (three_doc["effective"], three_doc["answered"]) == (46, 3)
+    assert (two_doc["effective"], two_doc["answered"]) == (39, 2)
+    assert (three_doc["effective"], three_doc["answered"]) == (44, 3)
 
 
 def test_percent_rounding_matches_screen_round():

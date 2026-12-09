@@ -280,6 +280,9 @@ def _vague_question(phrase: str, sentence: str) -> str:
     if any(word in phrase for word in ("유선", "전화", "구두")):
         return (f"“{short}” — 누구에게 어떤 번호로 확인하는 것인지, 확인한 결과를 어디에 남기는지 알려 주세요. "
                 "담당자가 부재할 때는 누가 대신 확인하는지도요.")
+    if any(word in phrase for word in ("정기", "주기", "수시", "매번", "때때로", "때마다")):
+        return (f"“{short}” — '{phrase}'가 정확히 언제인지 알려 주세요. 매주라면 무슨 요일, 매월이라면 며칠, "
+                "분기라면 몇 월인지요. 그날이 주말·공휴일이면 언제까지 하는지도요.")
     if "관행" in phrase or "관례" in phrase:
         return (f"“{short}” — 그 관행이 언제부터인지, 지금도 그렇게 하는지, 문서로 남은 근거(규정·예규·사내 공지)가 "
                 "있는지 알려 주세요. 근거가 없으면 제가 잘못해도 판단 기준을 댈 수가 없습니다.")
