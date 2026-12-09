@@ -679,7 +679,31 @@ function renderScopeBanner() {
   $("#scope-clear").addEventListener("click", () => setFocus(null));
 }
 
-const QUICK_ANSWERS = ["해당 없음", "사내 문서·폴더 참고", "구두 인계 예정"];
+/* 원클릭 답변 칩 — 항목마다 실제로 나올 법한 답을 먼저 두고, 공통 칩을 뒤에 붙인다.
+   2026-12-09: '사내 문서·폴더 참고'·'구두 인계 예정' 같은 칩이 이 앱이 모호하다고 지적하는
+   바로 그 표현이라, 칩을 누른 답이 다시 꼬리질문을 부르는 앞뒤가 맞지 않는 상태였다.
+   항목별로 후임자가 실제로 적을 문장을 예시로 제시해, 누른 뒤 조금만 고치면 되게 한다. */
+const QUICK_ANSWERS_COMMON = ["해당 없음", "자료 확인 후 기재"];
+const QUICK_ANSWERS_BY_DIMENSION = {
+  scope: ["정기 업무와 건별 요청으로 나뉩니다", "건별 요청은 하루 2~3건입니다"],
+  routine: ["매월 3영업일까지입니다", "주말이면 다음 영업일까지입니다"],
+  exception: ["50만원 넘으면 팀장 승인", "반려는 월 3~4건입니다"],
+  contacts: ["부재 시 대리에게 연락", "평일 9~17시 통화 가능"],
+  systems: ["업무포털 → 계약관리 메뉴", "권한은 팀장 승인 후 3일"],
+  rules: ["약관 제12조를 따릅니다", "2026. 4. 1 시행본입니다"],
+  pending: ["회신 대기 중입니다", "마감은 12/12입니다"],
+  documents: ["공유드라이브 계약 폴더", "최신본은 _v날짜 파일"],
+  budget: ["연 4,800만원 용역입니다", "매월 검수 후 정산합니다"],
+  reporting: ["팀장 전결 후 부장님 보고", "매주 금요일 15시 보고"],
+  verify: ["접수대장과 대조합니다", "오류는 당일 정정 요청"],
+  support: ["12/12까지 질문 가능", "이후 파트 동료에게 문의"],
+};
+
+/** 카드에 띄울 칩 — 그 항목의 실무 답변 예시 + 공통 칩. */
+function quickAnswersFor(question) {
+  const specific = QUICK_ANSWERS_BY_DIMENSION[question?.dimension] || [];
+  return specific.concat(QUICK_ANSWERS_COMMON);
+}
 const STATUS_LABELS = { all: "모든 상태", unanswered: "미답변", answered: "답변 완료", skipped: "건너뜀" };
 
 /** 화면의 '핵심 질문' — 초안에 비어 있거나 우선순위가 높은 질문. */
@@ -796,9 +820,9 @@ function renderQuestions() {
         <div class="q-body">
           <div class="q-why">${esc(question.why || "")}</div>
           ${question.evidence ? `<div class="q-evidence"><b>초안에서</b>${esc(question.evidence)}</div>` : ""}
-          <div class="q-chips" role="group" aria-label="자주 쓰는 답변을 한 번에 채우기">
+          <div class="q-chips" role="group" aria-label="이 항목에 자주 쓰는 답을 한 번에 채우기">
             <span class="q-chips-label">빠른 입력</span>
-            ${QUICK_ANSWERS.map((phrase) => `<button type="button" class="q-chip${answerText.includes(phrase) ? " is-on" : ""}" data-fill="${esc(phrase)}" aria-pressed="${answerText.includes(phrase)}">${esc(phrase)}</button>`).join("")}
+            ${quickAnswersFor(question).map((phrase) => `<button type="button" class="q-chip${answerText.includes(phrase) ? " is-on" : ""}" data-fill="${esc(phrase)}" aria-pressed="${answerText.includes(phrase)}">${esc(phrase)}</button>`).join("")}
           </div>
           <div class="q-answer">
             <textarea rows="2" placeholder="여기에 답을 적으면 초안에 함께 정리됩니다. (입력하면 자동 저장)">${esc(answerText)}</textarea>

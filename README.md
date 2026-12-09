@@ -64,7 +64,7 @@
 
 | 이름 | GitHub | 역할·기여 | 저장소에 남긴 기록 |
 |---|---|---|---|
-| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리, 12/07 2단계 요약·4단계 문서 숫자 일치 수정과 문서·브랜치 동기화, 12/08 통일 설문 폼 개설·게시와 홍보 숏폼 게시·반응 기록, 정적 시연 3단계 규정 파일 직접 업로드 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
+| 이시내 | [@sn0508-beep](https://github.com/sn0508-beep) | 저장소 개설·운영 총괄, 문서 구조화, 회의 요약, 웹 프로토타입(v0.1) 설계·구현 주도, 11/25 AI 환경·그림 감지 UX 설계 및 프로토타입 반영, 11/25 회의에서 인계자 우선 구조로 범위 정리, 11/28 약관·용어 매칭 범용화, 11/29 화면·샘플 중립 문구 정리, 11/30 3단계 선택·건너뛰기 안내와 정적 시연 배포, 12/02 2단계 원클릭 선택 칩·핵심 질문 필터·음성 입력, 12/02 회의 요약, 12/04 문서 표기·수치 정리와 통일 구글 설문 틀 기획·문서화, 설문 목표 상호 참조와 정적 시연 배너 `main` 기준 정리, 12/07 2단계 요약·4단계 문서 숫자 일치 수정과 문서·브랜치 동기화, 12/08 통일 설문 폼 개설·게시와 홍보 숏폼 게시·반응 기록, 정적 시연 3단계 규정 파일 직접 업로드, 12/09 2단계 꼬리질문을 후임자의 첫 주 실무 의문(화면 메뉴 경로·결재선 끝단·주말 기준·대결자·폴더 경로)으로 고도화 | `README.md`, `planning/meetings/261111-meeting-summary.md`, `planning/meetings/261118-meeting-summary.md`, `planning/meetings/261125-meeting-summary.md`, `planning/meetings/261202-meeting-summary.md`, `planning/promote/google-survey-draft.md`, `docs/prototype-v0.1.md`, `docs/test-history.md`, `app/`, `idea-exploration-LEESINE.md`, `idea-exploration-LEESINE2.md`, `idea-exploration-LEESINE3.md`·`idea-exploration-LEESINE4.md`(개인 아이디어 메모) |
 | 최선주 | [@tteokbokkiyumyum](https://github.com/tteokbokkiyumyum) | 아이디어 탐색, 홍보 전략·채널별 게시 문구·인수인계서 품질 체크리스트 초안 작성 | `idea-exploration-CHOISUNJU.md`, `planning/promote/` 3건 |
 | 오홍걸 | [@zhdzm123](https://github.com/zhdzm123) | 아이디어 탐색, 11/11 회의 전사본 정리, 12/6 숏폼 홍보 영상 기획·제작 기록 정리 | `idea-exploration-Hong.md`, `261111-record.md`(회의 전사본), `planning/promote/shorts-video-note.md`(숏폼 기획·제작 기록) |
 | 변지훈 | [@drum101014-dev](https://github.com/drum101014-dev) | 아이디어 탐색(현장 노하우 매뉴얼화), 11/30 4단계 표 중심 내보내기(`app/draftparse.py` 신규)와 1~2단계 화면 개선 | `idea-exploration-BYEON.md`, `app/export.py`, `app/draftparse.py`, `tests/test_export_tables.py` |
@@ -118,6 +118,7 @@ GitHub 핸들은 각 문서를 실제로 커밋한 작성자 계정과 파일명
 - 2026-12-08 정적 데모 3단계 규정 파일 직접 업로드 (@sn0508-beep — `gh-pages` `build/demo-core.js`·`build/demo-api.js`·`build/build_static.py`·`build/selftest.html`, `app/templates/index.html`·`app/static/app.js`) — 데모 사이트 3단계가 내장 약관 1건으로만 돌던 것을, 보는 사람이 자기 회사 규정(`.docx`·`.hwpx`·`.md`·`.txt`)을 그 자리에서 올려 조문을 찾도록 바꿨습니다. 올린 파일은 브라우저 안에서 `제N조 (제목)`·`①②③` 단위로 나뉘고(서버 `app/terms.py`와 같은 규칙, 조문이 없는 문서는 쪽·문단 단위로 대체) 업무 용어·IDF 색인을 그 자리에서 만들어 매칭에 씁니다. 매칭 카드·내보내기 문서는 내장 샘플과 같은 형식이고, 화면 문구도 '규정·매뉴얼 PDF'에서 '규정·매뉴얼 파일'로 맞췄습니다. 자체 점검에 업로드 규정 해석·매칭 대조 9항목을 더해 **44 PASS · 0 FAIL**, `pytest` **131 passed · 1 skipped**
 - 2026-12-08 홍보 숏폼 게시·반응 기록 (@sn0508-beep — `README.md`·`planning/promote/shorts-video-note.md`) — 12/06에 기획·제작한 숏폼 영상에 데모 화면(2단계 빈틈 점검·4단계 내보내기)을 넣어 편집한 본을 유튜브 쇼츠로 올렸고, 지금까지 **약 148회 조회**를 기록했습니다(2026-12-08 기준). 이 수치는 게시 직후의 반응이라 계속 변합니다 — 채널 반응은 이 저장소에 다시 기록합니다
 - 2026-12-09 12/9 회의 요약 초안 (@sn0508-beep, [`planning/meetings/261209-meeting-summary.md`](planning/meetings/261209-meeting-summary.md)) — 회의 전에 먼저 정리한 안건 하나를 담은 초안입니다. 실무 인수인계 자료에 많은 **화면 캡처·그림과 한글(`.hwp`) 같은 비정형 문서를 어디까지 읽을 것인가**가 주제이고, 그림 속 내용까지 AI가 읽어 꼬리질문으로 짚어 주는 방향을 그리고 싶었지만 `.hwp` 구조 변환·그림 판독·5주 일정과 보안 환경의 제약을 감안해, 현 단계에서는 그림 수 자동 감지(`image_count`)와 2단계 '그림 속 내용 보완' 입력으로 범위를 조정해 두었다는 점을 완곡하게 정리했습니다. 회의에서 더 나눈 내용은 3장 '추가 회의 내용'에 이어 적습니다
+- 2026-12-09 2단계 꼬리질문 실무 디테일 고도화 (@sn0508-beep, `app/checklist.py`·`app/gap.py`·`app/llm.py`·`app/static/app.js`·`tests/test_question_bank.py`(신규), `gh-pages` 재배포) — 2단계 질문이 항목 체크리스트를 되푸는 것처럼 읽히던 것을, **후임자가 인수인계서를 펼쳐 놓고 바로 던질 의문**으로 전부 다시 썼습니다. ① 12개 항목의 기본 질문·신호별 질문 개편 — "승인 신청이나 권한이 필요할 때는 어떤 버튼을 클릭해야 하나요? 시스템 화면에서 어떤 메뉴 경로를 타서 들어가야 하는지 알려 주세요.", "실제로 이 건은 결재 권한이 어디까지 가야 하나요? 팀장선에서 끝나는지, 부장님 의견까지 확인해야 하나요?"를 그대로 살리고, 주말·공휴일 마감 기준·부재 시 대결자·비상 연락 루트·공유드라이브 정확한 경로와 최신본 판별·반려 다발 구간을 함께 물어보게 했습니다. ② 모호 표현을 6개에서 12개로(`관행상`·`유선 확인`·`별도 보고`·`규정대로 처리`·`전임자에게 문의`·`재량으로`) 넓히고, 그 문장을 인용해 표현마다 다른 방식으로 되묻습니다. ③ 원클릭 칩을 항목별 실무 답변 예시(`매월 3영업일까지입니다`, `팀장 전결 후 부장님 보고`, `부재 시 대리에게 연락`)로 바꾸고, 앱이 모호하다고 지적하는 `사내 문서·폴더 참고`·`구두 인계 예정` 칩은 뺐습니다. ④ AI 연결 프롬프트에도 같은 지침(메뉴 경로·결재선 끝단·주말 기준·대결자·폴더 경로)과 나쁜 예·좋은 예를 넣었습니다. ⑤ 항목·신호 키는 그대로 두어 저장된 답변 id가 끊기지 않게 했습니다. 자동 테스트 8건 추가(131 → **139 passed / 1 skipped**), 정적 시연 재배포(자체 점검 **44 PASS · 0 FAIL**, 자산 버전 `20261209`)
 
 ---
 
@@ -145,9 +146,10 @@ inganingong/
 │   ├── draftparse.py                      # 올린 문서의 표 행 묶기·서식 행 분리 — 내보내기 입력 정리
 │   ├── content.py                         # 표준 템플릿·가상 샘플 초안
 │   └── samples/                           # 가상 인수인계서 4형식 + 기본공급약관 PDF(+SOURCE.md)
-├── tests/                                 # pytest — 9개 파일, 테스트 함수 113개 · 매개변수화 포함 131항목 (130 passed, 1 skipped)
+├── tests/                                 # pytest — 10개 파일, 테스트 함수 122개 · 매개변수화 포함 140항목 (139 passed, 1 skipped)
 │   ├── test_export_tables.py              # 내보내기 표 형식·중복 답변·항목 분류
-│   └── test_export_summary_consistency.py # 2단계 요약·4단계 문서 숫자 일치(반올림·답변 수)
+│   ├── test_export_summary_consistency.py # 2단계 요약·4단계 문서 숫자 일치(반올림·답변 수)
+│   └── test_question_bank.py              # 12항목 질문 은행·모호 표현 되묻기·항목별 원클릭 칩
 ├── tools/                                 # 샘플 생성기, 화면 캡처 도구
 ├── docs/
 │   ├── prototype-v0.1.md                  # 프로토타입 설계·검증·한계 정리
@@ -228,6 +230,8 @@ inganingong/
 
 2026-12-07에는 **2단계 요약과 4단계 문서의 숫자가 어긋나 보이던 문제**를 고쳤습니다. 답변 저장이 0.7초 디바운스라 입력 직후 화면에는 앞 답변까지의 숫자가 남는데, 그 상태로 문서를 만들면 문서만 뒤처리된 답변까지 세어 `40% · 질문 2/16`과 `46% · 답변 3개`처럼 갈라졌습니다. 이제 단계를 옮기거나 문서를 만들기 전에 대기 중인 답변을 먼저 저장하고, 같은 점검값으로 요약과 문서를 다시 계산합니다. 더불어 문서의 퍼센트를 `int()`로 자르던 것을 화면과 같은 반올림으로 맞춰, 0.29가 화면 29%·문서 28%로 갈리던 1%p 차이도 없앴습니다.
 
+2026-12-09에는 **2단계 질문을 '첫 주에 실제로 막히는 지점'으로 바꿨습니다**. 12개 항목은 그대로 두고 질문 문구만 다시 썼는데, 항목이 비었다는 지적 대신 후임자가 화면 앞에서 바로 던질 의문을 던집니다 — "승인 신청이나 권한이 필요할 때는 어떤 버튼을 클릭해야 하나요? 시스템 화면에서 어떤 메뉴 경로를 타서 들어가야 하는지 알려 주세요.", "실제로 이 건은 결재 권한이 어디까지 가야 하나요? 팀장선에서 끝나는지, 부장님 의견까지 확인해야 하나요?"가 그 예입니다. 같이 맞춘 것: 마감일이 주말·공휴일일 때의 기준, 담당자 부재 시 대결자와 비상 연락 루트, 공유드라이브 정확한 경로와 최신본 구분, 반려가 몰리는 구간. 모호 표현 탐지도 `관행상`·`유선 확인`·`별도 보고`·`규정대로 처리`처럼 실무에서 흔한 빈말까지 넓히고, 표현마다 다른 방식으로 되묻습니다. 원클릭 칩은 항목별 실무 답변 예시로 바꿨고(앱이 모호하다고 지적하는 `사내 문서·폴더 참고` 같은 칩은 뺐습니다), AI 연결 프롬프트에도 같은 지침을 넣었습니다. 자세한 내용은 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md) 2.2절에 정리했습니다.
+
 > **화면을 고칠 때는** `gh-pages`가 아니라 `main`(현재 `feature/web-prototype`과 같은 내용)의 `app/templates/index.html`(화면 구조·문구) · `app/static/app.css`(스타일) · `app/static/app.js`(동작)를 고칩니다. `gh-pages`는 이 화면을 정적으로 빌드해 올린 시연본이라, 거기를 고쳐도 다음 배포에서 덮어써집니다.
 
 **실행**
@@ -239,7 +243,7 @@ python run.py            # http://127.0.0.1:8000
 python -m pytest tests   # 자동 테스트
 ```
 
-`requirements.txt`만 설치하면 **129 passed, 2 skipped**가 나옵니다. skip 두 건은 ① `test_image_count.py`의 PDF 그림 세기 검사(샘플 PDF를 그때그때 만드는 `reportlab`이 없어서) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사입니다. 샘플 PDF 생성에 쓰는 선택 패키지 `reportlab`을 더하면(`pip install reportlab` — `tools/make_samples.py`가 쓰고, 앱 실행에는 필요 없습니다) **130 passed, 1 skipped**가 됩니다. 문서·커밋에 적어 둔 `130 passed / 1 skipped`는 이 상태의 값입니다.
+`requirements.txt`만 설치하면 **138 passed, 2 skipped**가 나옵니다. skip 두 건은 ① `test_image_count.py`의 PDF 그림 세기 검사(샘플 PDF를 그때그때 만드는 `reportlab`이 없어서) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사입니다. 샘플 PDF 생성에 쓰는 선택 패키지 `reportlab`을 더하면(`pip install reportlab` — `tools/make_samples.py`가 쓰고, 앱 실행에는 필요 없습니다) **139 passed, 1 skipped**가 됩니다. 문서·커밋에 적어 둔 `139 passed / 1 skipped`는 이 상태의 값입니다.
 
 설치 없이 바로 보는 데모 사이트: <https://sn0508-beep.github.io/inganingong/> (같은 화면을 서버 없이 연 시연본, 2026-12-07 재배포 · 자체 점검 35건 통과)
 
@@ -263,7 +267,7 @@ python -m pytest tests   # 자동 테스트
 
 **검증 요약** (자세한 내용은 [`docs/prototype-v0.1.md`](docs/prototype-v0.1.md), 날짜별 이력은 [`docs/test-history.md`](docs/test-history.md))
 
-- `pytest`: 130 passed, 1 skipped — `reportlab`을 포함한 환경 기준입니다. `requirements.txt`만 설치한 환경은 129 passed, 2 skipped (위 실행 절 참고). 11/18 45건 → 11/25 AI 연결·그림 감지 22건 → 11/26 3단계 두 경로 26건 → 11/28 범용 중립화 16건 → 11/30 내보내기 표·분류 16건 → 12/02 2단계 입력 1건 → 12/07 요약·문서 숫자 일치 4건 추가
+- `pytest`: 139 passed, 1 skipped — `reportlab`을 포함한 환경 기준입니다. `requirements.txt`만 설치한 환경은 138 passed, 2 skipped (위 실행 절 참고). 11/18 45건 → 11/25 AI 연결·그림 감지 22건 → 11/26 3단계 두 경로 26건 → 11/28 범용 중립화 16건 → 11/30 내보내기 표·분류 16건 → 12/02 2단계 입력 1건 → 12/07 요약·문서 숫자 일치 4건 → 12/09 꼬리질문 은행·칩 8건 추가
 - 형식별 추출: `.hwpx` 624자 · `.docx` 677자 · `.pdf` 665자 · `.hwp`(실제 한글 파일) 1,599자 — 2026-12-04 현재 샘플로 재확인한 값 (11/29 샘플 재생성 이전 값 631·684·672자를 그대로 두고 있었습니다)
 - 내장 기본공급약관: 136쪽 → 조문 107개 · 검색 단위 455개 색인, `요금 이의신청` 문장 → `제74조의2 · 59쪽`
 - 화면 4단계 자동 순회: 브라우저 콘솔 오류 0건

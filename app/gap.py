@@ -277,12 +277,26 @@ def _vague_question(phrase: str, sentence: str) -> str:
     short = sentence if len(sentence) <= 60 else sentence[:57] + "…"
     if "문의" in phrase or "참고" in phrase:
         return f"“{short}”라고 적혀 있는데, 그 정보를 문서 안에 옮겨 적을 수 있을까요? 후임자가 바로 쓸 수 있어야 합니다."
+    if any(word in phrase for word in ("유선", "전화", "구두")):
+        return (f"“{short}” — 누구에게 어떤 번호로 확인하는 것인지, 확인한 결과를 어디에 남기는지 알려 주세요. "
+                "담당자가 부재할 때는 누가 대신 확인하는지도요.")
+    if "관행" in phrase or "관례" in phrase:
+        return (f"“{short}” — 그 관행이 언제부터인지, 지금도 그렇게 하는지, 문서로 남은 근거(규정·예규·사내 공지)가 "
+                "있는지 알려 주세요. 근거가 없으면 제가 잘못해도 판단 기준을 댈 수가 없습니다.")
+    if "별도" in phrase or "따로" in phrase:
+        return (f"“{short}” — '별도'가 무엇을, 어느 시스템·메일에, 어떤 양식으로 하는 것인지 알려 주세요. "
+                "결재를 거치는지, 마감이 정해져 있는지도요.")
     if "상황" in phrase or "경우" in phrase or "따라" in phrase:
         return f"“{short}”에서 '상황'이 구체적으로 무엇을 말하는지, 어떤 조건일 때 그렇게 하는지 알려 주세요."
     if "추후" in phrase or "미정" in phrase or "확인" in phrase:
         return f"“{short}” — 아직 정해지지 않은 부분은 언제, 누가 정하는지와 그때까지 어떻게 처리하는지 알려 주세요."
     if "대부분" in phrase or "보통" in phrase:
         return f"“{short}”에서 '예외'에 해당하는 경우는 어떤 경우인지 알려 주세요."
+    if "규정" in phrase or "지침" in phrase:
+        return (f"“{short}” — 어느 규정의 몇 조인지, 규정에 없는 예외는 무엇을 기준으로 하는지 알려 주세요. "
+                "개정되면 어디서 확인하는지도요.")
+    if "재량" in phrase or "편한" in phrase:
+        return f"“{short}” — 제가 어디까지 정해서 처리해도 되는지, 넘기 전에 누구에게 말해야 하는지 알려 주세요."
     return f"“{short}” 부분을 조금 더 구체적으로 알려 주세요. 후임자가 같은 판단을 할 수 있을 만큼요."
 
 
