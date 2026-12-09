@@ -232,12 +232,18 @@
 
     'POST /api/mask': async (body) => {
       const text = body.text || '';
+      const mode = modeOf(String(body.ai_mode || '')) || null;
+      // 외부 AI 모드는 서버와 똑같이 가림을 강제한다(정적 시연에는 전송 자체가 없다).
+      const forced = !!(mode && mode.external);
       const masked = CORE.maskText(text);
-      const enabled = body.mask === undefined ? true : !!body.mask;
+      const enabled = (body.mask === undefined ? true : !!body.mask) || forced;
       return {
         report: CORE.maskReport(masked),
         preview: (enabled ? masked.text : text).slice(0, 600),
         masked_count: masked.total,
+        enabled,
+        forced,
+        notice: forced ? '외부 AI로 보낼 때는 항상 개인정보를 가린 사본만 전송합니다.' : '',
         llm_active: false,
       };
     },
@@ -249,16 +255,30 @@
       }
       const checklist = await loadData('checklist.json');
       const answers = body.answers || {};
-      const maskEnabled = body.mask === undefined ? true : !!body.mask;
       const mode = modeOf(String(body.ai_mode || '')) ? String(body.ai_mode) : 'offline_rules';
+      const modeInfo = modeOf(mode) || {};
+      // 외부 AI 모드는 화면 토글과 무관하게 가림을 강제한다(서버 app/server.py 와 같은 규칙).
+      const forced = !!modeInfo.external;
+      const maskEnabled = (body.mask === undefined ? true : !!body.mask) || forced;
 
       const masked = CORE.maskText(text);
       const result = CORE.assess(text, answers, checklist);
       result.ai = describeAi(mode);
       result.masking = {
         enabled: maskEnabled,
+        forced,
+        notice: forced ? '외부 AI로 보낼 때는 항상 개인정보를 가린 사본만 전송합니다.' : '',
         report: CORE.maskReport(masked),
         preview: (maskEnabled ? masked.text : text).slice(0, 600),
+      };
+      // 정적 시연에는 실제 AI가 없으므로 그림을 보내지 않는다(화면은 이 값을 안내로만 쓴다).
+      result.images = {
+        available: !!body.image_token,
+        sent: 0,
+        names: [],
+        notice: body.image_token && modeInfo.reads_images
+          ? '정적 시연 버전에는 실제 AI가 연결되지 않아 그림을 보내지 않습니다.'
+          : '',
       };
       result.llm = { ...llmDescribe(), added: 0, note: null };
       return result;

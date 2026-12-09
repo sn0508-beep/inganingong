@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <title>인수인계서 AI — 후임자의 질문으로 빈틈을 채우는 인수인계서</title>
-<link rel="stylesheet" href="app.css?v=20261209g" />
-<link rel="stylesheet" href="demo.css?v=20261209g" />
+<link rel="stylesheet" href="app.css?v=20261209h" />
+<link rel="stylesheet" href="demo.css?v=20261209h" />
 </head>
 <body>
 
@@ -65,10 +65,10 @@
             <span class="ai-option-cap">텍스트만</span>
           </label>
           
-          <label class="ai-option" title="외부 AI 연동 (민감정보 가림) — 민감정보 가림">
+          <label class="ai-option" title="외부 AI 연동 (민감정보 가림) — 민감정보 가림 · 글자만">
             <input type="radio" name="ai-mode" value="external_masked"  />
             <span class="ai-option-name">외부 AI 연동</span>
-            <span class="ai-option-cap">민감정보 가림</span>
+            <span class="ai-option-cap">민감정보 가림 · 글자만</span>
           </label>
           
           <label class="ai-option" title="AI 미연결 (기본 규칙 점검) — 기본 규칙 점검">
@@ -134,13 +134,14 @@
           <div class="mask-row">
             <div>
               <strong>개인정보 자동 가림</strong>
-              <p class="muted small">전화번호·이메일·주민등록번호 등을 LLM에 보내기 전에 가립니다. 원문은 화면과 내보내기에 그대로 남습니다.</p>
+              <p class="muted small">전화번호·이메일·주민등록번호 등을 AI에 보내기 전에 가립니다. 원문은 화면과 내보내기에 그대로 남습니다. 외부 AI 모드에서는 항상 가린 사본만 보내며, 이 스위치를 끌 수 없습니다.</p>
             </div>
             <label class="switch">
               <input type="checkbox" id="mask-toggle" checked />
               <span class="slider"></span>
             </label>
           </div>
+          <p class="muted small mask-lock-note" id="mask-lock-note" hidden></p>
           <div class="mask-report" id="mask-report"></div>
         </div>
       </div>
@@ -500,12 +501,12 @@
 
 <script>
   window.__LLM__ = {"available": true, "detail": "외부 전송 없음 · 규칙 기반 질문 생성", "label": "데모(오프라인) 모드", "provider": "demo"};
-  window.__AI_MODES__ = [{"capability": "텍스트+그림", "external": false, "key": "internal_multimodal", "label": "사내 AI (텍스트+그림)", "name": "사내 AI", "needs": "internal", "privacy": "입력한 내용은 사내망 안에서만 처리됩니다.", "reads_images": true, "retry_label": "사내 AI 다시 연결하기", "summary": "사내 AI가 글자와 그림을 함께 읽고 질문을 더합니다."}, {"capability": "텍스트만", "external": false, "key": "internal_text", "label": "사내 AI (텍스트만)", "name": "사내 AI", "needs": "internal", "privacy": "입력한 내용은 사내망 안에서만 처리됩니다.", "reads_images": false, "retry_label": "사내 AI 다시 연결하기", "summary": "사내 AI에 글자만 보냅니다. 그림은 직접 보완합니다."}, {"capability": "민감정보 가림", "external": true, "key": "external_masked", "label": "외부 AI 연동 (민감정보 가림)", "name": "외부 AI 연동", "needs": "external", "privacy": "개인정보를 가린 사본만 외부로 전송됩니다. 원문은 화면과 내보내기에 그대로 남습니다.", "reads_images": true, "retry_label": "외부 AI 다시 연결하기", "summary": "개인정보를 가린 사본만 외부 AI로 보냅니다."}, {"capability": "기본 규칙 점검", "external": false, "key": "offline_rules", "label": "AI 미연결 (기본 규칙 점검)", "name": "AI 미연결", "needs": "none", "privacy": "입력한 내용은 외부로 전송되지 않습니다.", "reads_images": false, "retry_label": "", "summary": "AI 없이 규칙 기반 점검만 합니다."}];
+  window.__AI_MODES__ = [{"capability": "텍스트+그림", "external": false, "key": "internal_multimodal", "label": "사내 AI (텍스트+그림)", "name": "사내 AI", "needs": "internal", "privacy": "입력한 내용은 사내망 안에서만 처리됩니다. 개인정보 가림은 글자에만 적용되어 그림 속 글자는 가려지지 않습니다.", "reads_images": true, "retry_label": "사내 AI 다시 연결하기", "summary": "사내 AI가 글자와 그림을 함께 읽고 질문을 더합니다. 그림은 사내망 안에서만 전송됩니다."}, {"capability": "텍스트만", "external": false, "key": "internal_text", "label": "사내 AI (텍스트만)", "name": "사내 AI", "needs": "internal", "privacy": "입력한 내용은 사내망 안에서만 처리됩니다.", "reads_images": false, "retry_label": "사내 AI 다시 연결하기", "summary": "사내 AI에 글자만 보냅니다. 그림은 직접 보완합니다."}, {"capability": "민감정보 가림 · 글자만", "external": true, "key": "external_masked", "label": "외부 AI 연동 (민감정보 가림)", "name": "외부 AI 연동", "needs": "external", "privacy": "개인정보를 가린 사본만 외부로 전송됩니다(가림을 끌 수 없습니다). 원문은 화면과 내보내기에 그대로 남습니다.", "reads_images": false, "retry_label": "외부 AI 다시 연결하기", "summary": "개인정보를 가린 글자만 외부 AI로 보냅니다. 그림은 보내지 않습니다."}, {"capability": "기본 규칙 점검", "external": false, "key": "offline_rules", "label": "AI 미연결 (기본 규칙 점검)", "name": "AI 미연결", "needs": "none", "privacy": "입력한 내용은 외부로 전송되지 않습니다.", "reads_images": false, "retry_label": "", "summary": "AI 없이 규칙 기반 점검만 합니다."}];
   window.__AI_DEFAULT__ = "offline_rules";
   window.__CLIPBOARD_NOTICE__ = "복사되었습니다";
 </script>
-<script src="demo-core.js?v=20261209g"></script>
-<script src="demo-api.js?v=20261209g"></script>
-<script src="app.js?v=20261209g"></script>
+<script src="demo-core.js?v=20261209h"></script>
+<script src="demo-api.js?v=20261209h"></script>
+<script src="app.js?v=20261209h"></script>
 </body>
 </html>
