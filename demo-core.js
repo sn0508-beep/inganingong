@@ -390,7 +390,8 @@
         const sentence = sentenceAround(body, found.index);
         if (!sentence) continue;
         if (vagueAnswered(pattern, phrase, body, found.index, chk.vague_guards)) continue;
-        const dimKey = guessDimension(sentence, dims);
+        const dimKey = (chk.vague_dimensions && chk.vague_dimensions[pattern])
+          || guessDimension(sentence, dims);
         const dim = dims.find((item) => item.key === dimKey) || dims[0];
         vague.push({
           id: 'vague::' + idx + '::' + occNow,

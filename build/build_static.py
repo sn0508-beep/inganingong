@@ -27,7 +27,7 @@ from pathlib import Path
 FIXED_NOW = "2026-11-28 14:00"          # 골든 값 비교용 고정 시각
 # 정적 자산 캐시 무효화용 버전. 화면·스크립트를 바꾸고 다시 배포할 때 날짜를 올린다.
 # (브라우저가 예전 demo-core.js·app.js 를 그대로 쓰면 고친 화면이 안 보일 수 있다)
-ASSET_VERSION = "20261209e"
+ASSET_VERSION = "20261209f"
 FAVICON_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
     '<rect width="64" height="64" rx="14" fill="#1d5b86"/>'
@@ -44,7 +44,7 @@ DEMO_NOTE = (
 def load_app_modules(repo: Path):
     sys.path.insert(0, str(repo))
     from app import ai_modes, export, gap, internal_terms, masking, terms  # noqa: F401
-    from app.checklist import DIMENSIONS, VAGUE_GUARDS, VAGUE_PATTERNS
+    from app.checklist import DIMENSIONS, VAGUE_DIMENSIONS, VAGUE_GUARDS, VAGUE_PATTERNS
     from app.content import SAMPLE_DRAFT, SAMPLE_NOTICE, TEMPLATE_TEXT
     from app.parsers import ParsedDocument, parse_bytes
     from app.server import create_app
@@ -59,6 +59,7 @@ def load_app_modules(repo: Path):
         "DIMENSIONS": DIMENSIONS,
         "VAGUE_PATTERNS": VAGUE_PATTERNS,
         "VAGUE_GUARDS": VAGUE_GUARDS,
+        "VAGUE_DIMENSIONS": VAGUE_DIMENSIONS,
         "SAMPLE_DRAFT": SAMPLE_DRAFT,
         "SAMPLE_NOTICE": SAMPLE_NOTICE,
         "TEMPLATE_TEXT": TEMPLATE_TEXT,
@@ -168,6 +169,8 @@ def checklist_data(mods: dict) -> dict:
             pattern: {rule: list(values) for rule, values in guard.items()}
             for pattern, guard in mods["VAGUE_GUARDS"].items()
         },
+        # 모호 표현이 붙을 항목(문장만 보고 추정하면 '팀장'·'공유' 같은 말에 끌린다).
+        "vague_dimensions": dict(mods["VAGUE_DIMENSIONS"]),
     }
 
 
