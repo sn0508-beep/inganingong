@@ -4,6 +4,16 @@
 모드는 (1) 무엇을 읽을 수 있는지(그림 포함 여부), (2) 어디로 나가는지(사내망/외부/없음),
 (3) 어떤 주소가 설정되어 있어야 하는지를 함께 들고 있다.
 
+보안 규칙(2026-12-09 감사 반영)
+- **외부 모드(`external_masked`)는 마스킹을 끌 수 없다.** `config_for()`가
+  `mask_required: True`를 싣고, 서버(`app/server.py`)와 LLM 어댑터(`app/llm.py`)가
+  사용자 토글과 무관하게 가린 사본만 보낸다.
+- **그림은 사내망 안(`internal_multimodal`)에서만 보낸다.** 외부로는 글자(가린 사본)만 나간다.
+- 사내 게이트웨이가 요구하는 커스텀 헤더는 `INTERNAL_AI_HEADERS`(사내)·`LLM_HEADERS`(외부)
+  JSON 환경변수로 넣는다.
+- 외부 AI 주소는 기본값이 없다(`LLM_BASE_URL`을 명시해야 연결됨). 그래서 기본 모드는
+  `offline_rules`(사내 AI 주소가 있으면 `internal_text`)이다.
+
 연결 확인
 - `offline_rules`는 확인할 대상이 없다(항상 준비됨). 핵심 점검은 규칙 기반으로 돌아간다.
 - `internal_*`는 `INTERNAL_AI_BASE_URL`(또는 화면에서 입력한 주소)로 상태를 확인한다.
@@ -21,7 +31,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-from .llm import config_from_env
+from .llm import config_from_env, parse_headers
 
 UNAVAILABLE_NOTICE = "연동할 수 있는 AI를 찾지 못하였어요."
 DEFAULT_TIMEOUT = 1.5
@@ -35,8 +45,8 @@ MODES = (
         "name": "사내 AI",
         "capability": "텍스트+그림",
         "label": "사내 AI (텍스트+그림)",
-        "summary": "사내 AI가 글자와 그림을 함께 읽고 질문을 더합니다.",
-        "privacy": "입력한 내용은 사내망 안에서만 처리됩니다.",
+        "summary": "사내 AI가 글자와 그림을 함께 읽고 질문을 더합니다. 그림은 사내망 안에서만 전송됩니다.",
+        "privacy": "입력한 내용은 사내망 안에서만 처리됩니다. 개인정보 가림은 글자에만 적용되어 그림 속 글자는 가려지지 않습니다.",
         "reads_images": True,
         "external": False,
         "needs": "internal",
@@ -57,11 +67,11 @@ MODES = (
     {
         "key": "external_masked",
         "name": "외부 AI 연동",
-        "capability": "민감정보 가림",
+        "capability": "민감정보 가림 · 글자만",
         "label": "외부 AI 연동 (민감정보 가림)",
-        "summary": "개인정보를 가린 사본만 외부 AI로 보냅니다.",
-        "privacy": "개인정보를 가린 사본만 외부로 전송됩니다. 원문은 화면과 내보내기에 그대로 남습니다.",
-        "reads_images": True,
+        "summary": "개인정보를 가린 글자만 외부 AI로 보냅니다. 그림은 보내지 않습니다.",
+        "privacy": "개인정보를 가린 사본만 외부로 전송됩니다(가림을 끌 수 없습니다). 원문은 화면과 내보내기에 그대로 남습니다.",
+        "reads_images": False,
         "external": True,
         "needs": "external",
         "retry_label": "외부 AI 다시 연결하기",
@@ -97,12 +107,20 @@ def get(key: str) -> dict | None:
     return MODE_MAP.get(key)
 
 
+def is_external(key: str) -> bool:
+    """외부로 나가는 모드인지(마스킹 강제·그림 전송 금지의 판단 기준)."""
+    mode = MODE_MAP.get(key)
+    return bool(mode and mode["external"])
+
+
 def default_key() -> str:
-    """설정된 환경에 맞는 기본 모드. 설정이 없으면 AI 미연결(규칙 점검)로 시작한다."""
+    """설정된 환경에 맞는 기본 모드.
+
+    외부 AI는 화면에서 사용자가 직접 고를 때만 쓰인다(감사 반영).
+    사내 AI 주소가 있으면 '텍스트만', 그 외에는 AI 미연결(규칙 점검)로 시작한다.
+    """
     if _env("INTERNAL_AI_BASE_URL"):
         return "internal_text"
-    if config_from_env()["provider"] != "demo":
-        return "external_masked"
     return "offline_rules"
 
 
@@ -118,7 +136,8 @@ def config_for(key: str) -> dict:
     """모드에 맞는 LLM 클라이언트 설정. 연결이 없으면 demo(규칙 기반)로 떨어진다."""
     mode = MODE_MAP.get(key)
     if mode is None or mode["needs"] == "none":
-        return {"provider": "demo", "base_url": "", "model": "", "api_key": "", "timeout": 30}
+        return {"provider": "demo", "base_url": "", "model": "", "api_key": "", "timeout": 30,
+                "headers": {}, "mask_required": False}
 
     if key in INTERNAL_KEYS:
         base_url = endpoint_for(key)
@@ -129,12 +148,18 @@ def config_for(key: str) -> dict:
             "api_key": _env("INTERNAL_AI_API_KEY"),
             "allow_no_key": True,
             "timeout": int(_env("INTERNAL_AI_TIMEOUT", "30") or 30),
+            # 사내 게이트웨이 커스텀 헤더(X-Dept-Code, X-Trace 등)
+            "headers": parse_headers(_env("INTERNAL_AI_HEADERS"), "INTERNAL_AI_HEADERS"),
+            # 사내망 안이므로 화면의 가림 토글을 존중한다(강제하지 않음).
+            "mask_required": False,
         }
         if not base_url:
             config["provider"] = "demo"      # 주소가 없으면 호출하지 않는다
         return config
 
     config = config_from_env()
+    # 외부 모드: 가림은 서버가 강제한다(화면 토글 무시).
+    config["mask_required"] = True
     if key in RUNTIME_ENDPOINTS:
         config["base_url"] = RUNTIME_ENDPOINTS[key]
     return config
@@ -151,6 +176,9 @@ def describe(key: str) -> dict:
         "privacy": mode["privacy"],
         "configured": config.get("provider") != "demo",
         "endpoint": endpoint_for(mode["key"]) if mode["needs"] != "none" else "",
+        # 화면·감사 확인용: 어떤 커스텀 헤더가 설정되어 있는지(이름만, 값은 숨김)
+        "header_names": sorted(config.get("headers") or {}),
+        "mask_required": bool(config.get("mask_required")),
     }
 
 
@@ -167,14 +195,17 @@ def _normalize_endpoint(value: str) -> tuple:
 
 
 def _probe(base_url: str, api_key: str = "", provider: str = "openai",
-           timeout: float = DEFAULT_TIMEOUT) -> tuple:
+           timeout: float = DEFAULT_TIMEOUT, headers: dict | None = None) -> tuple:
     """(연결됨, 이유) — 상태 확인용 GET 한 번. 404는 서버가 응답한 것으로 본다."""
     path = "/api/tags" if provider == "ollama" else "/models"
     url = base_url.rstrip("/") + path
-    headers = {"Accept": "application/json"}
+    request_headers = {"Accept": "application/json"}
     if api_key:
-        headers["Authorization"] = f"Bearer {api_key}"
-    request = urllib.request.Request(url, headers=headers, method="GET")
+        request_headers["Authorization"] = f"Bearer {api_key}"
+    # 연결 확인에도 실제 호출과 같은 커스텀 헤더를 붙인다(게이트웨이가 헤더를 검사하는 경우).
+    for name, value in (headers or {}).items():
+        request_headers[str(name)] = str(value)
+    request = urllib.request.Request(url, headers=request_headers, method="GET")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             response.read(256)
@@ -233,6 +264,9 @@ def check(key: str, endpoint: str | None = None, timeout: float | None = None) -
         if provider == "demo":
             return {**base, "status": "not_configured",
                     "reason": "이 환경에는 외부 AI 주소나 키가 설정되어 있지 않습니다. 계속하려면 'AI 없이 기본 점검'을 눌러 주세요."}
+        if not config.get("base_url"):
+            return {**base, "status": "not_configured",
+                    "reason": "외부 AI 주소가 설정되지 않았습니다(LLM_BASE_URL). 주소를 넣은 뒤 다시 연결해 주세요."}
         if provider == "openai" and not config.get("api_key"):
             return {**base, "status": "not_configured",
                     "reason": "외부 AI 키가 설정되어 있지 않습니다. 키를 넣은 뒤 다시 연결해 주세요."}
@@ -240,7 +274,8 @@ def check(key: str, endpoint: str | None = None, timeout: float | None = None) -
 
     ok, detail = _probe(target, api_key=config.get("api_key", ""),
                         provider=config.get("provider", "openai"),
-                        timeout=timeout or DEFAULT_TIMEOUT)
+                        timeout=timeout or DEFAULT_TIMEOUT,
+                        headers=config.get("headers") or {})
     if ok:
         if typed:
             RUNTIME_ENDPOINTS[key] = typed

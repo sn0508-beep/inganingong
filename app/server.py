@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import io
+import secrets
 import time
 from pathlib import Path
 
@@ -27,6 +28,41 @@ KEPCO_SOURCE = (
     "(법제처 찾기쉬운 생활법령정보 게시본, 한국전력공사 기본공급약관 2026. 4. 1 시행본)"
 )
 MAX_UPLOAD = 25 * 1024 * 1024
+
+#: 업로드한 문서에서 뽑은 그림 보관소(파일 토큰 -> {images, created}).
+#: 화면은 그림 바이트를 들고 다니지 않고 `image_token`만 갖고, 분석할 때 서버가 찾아 쓴다.
+#: 업로드한 규정과 같이 메모리에만 두고 재시작하면 사라진다(그때는 글자만으로 점검).
+IMAGE_STORE: dict = {}
+IMAGE_TTL = 30 * 60          # 30분
+IMAGE_MAX_ENTRIES = 8
+
+#: 외부 AI 모드에서 마스킹을 강제했을 때 화면에 보여 줄 안내.
+MASK_FORCED_NOTICE = "외부 AI로 보낼 때는 항목과 무관하게 항상 개인정보를 가린 사본만 전송합니다(가림을 끌 수 없습니다)."
+
+
+def _store_images(images: list) -> str:
+    """그림 목록을 메모리에 잠시 두고 토큰을 돌려준다(오래된 항목·초과분은 버린다)."""
+    now = time.time()
+    for key in [k for k, v in IMAGE_STORE.items() if now - v["created"] > IMAGE_TTL]:
+        IMAGE_STORE.pop(key, None)
+    while len(IMAGE_STORE) >= IMAGE_MAX_ENTRIES:
+        oldest = min(IMAGE_STORE, key=lambda k: IMAGE_STORE[k]["created"])
+        IMAGE_STORE.pop(oldest, None)
+    token = secrets.token_urlsafe(12)
+    IMAGE_STORE[token] = {"images": list(images), "created": now}
+    return token
+
+
+def _images_for(token) -> tuple:
+    """(그림 목록, 안내문) — 없거나 만료되면 빈 목록과 이유를 돌려준다(예외를 던지지 않는다)."""
+    entry = IMAGE_STORE.get(str(token or ""))
+    if not entry:
+        return [], "이 문서에서 뽑아 둔 그림을 찾지 못해 글자만으로 점검했습니다(서버가 다시 시작되었거나 30분이 지났습니다)."
+    if time.time() - entry["created"] > IMAGE_TTL:
+        IMAGE_STORE.pop(str(token), None)
+        return [], "그림 보관 시간(30분)이 지나 글자만으로 점검했습니다. 파일을 다시 올리면 그림도 함께 보냅니다."
+    return entry["images"], ""
+
 
 HANDOVER_SAMPLES = [
     ("md", "handover_sample.md", "마크다운(.md)"),
@@ -172,7 +208,12 @@ def create_app() -> Flask:
             parsed = parse_bytes(upload.filename, data)
         except ParseError as exc:
             return jsonify({"error": str(exc)}), 400
-        return jsonify(parsed.to_dict())
+        payload = parsed.to_dict()
+        if parsed.images:
+            # 그림 바이트는 응답에 싣지 않는다(용량). 토큰만 주고 2단계 분석 때 서버가 찾는다.
+            payload["image_token"] = _store_images(parsed.images)
+            payload["image_names"] = [item.get("name", "") for item in parsed.images]
+        return jsonify(payload)
 
     @app.post("/api/paste")
     def parse_paste():
@@ -187,12 +228,17 @@ def create_app() -> Flask:
         payload = request.get_json(silent=True) or {}
         text = payload.get("text") or ""
         masked = masking.mask_text(text)
-        enabled = bool(payload.get("mask", True))
         mode = (payload.get("ai_mode") or ai_modes.default_key()).strip()
+        # 외부 모드는 화면 토글과 무관하게 가린 사본만 보여 준다(전송될 내용과 일치).
+        forced = ai_modes.is_external(mode)
+        enabled = bool(payload.get("mask", True)) or forced
         return jsonify({
             "report": masking.mask_report(masked),
             "preview": (masked.text if enabled else text)[:600],
             "masked_count": masked.total,
+            "enabled": enabled,
+            "forced": forced,
+            "notice": MASK_FORCED_NOTICE if forced else "",
             "llm_active": ai_modes.config_for(mode).get("provider") != "demo",
         })
 
@@ -203,23 +249,56 @@ def create_app() -> Flask:
         if len(text) < 20:
             return jsonify({"error": "분석할 내용이 너무 짧습니다. 초안을 20자 이상 입력해 주세요."}), 400
         answers = payload.get("answers") or {}
-        mask_enabled = bool(payload.get("mask", True))
         mode = (payload.get("ai_mode") or ai_modes.default_key()).strip()
         if mode not in ai_modes.MODE_MAP:
             mode = "offline_rules"
+        mode_info = ai_modes.get(mode) or {}
+
+        # 서버 측 강제(2026-12-09 보안 감사): 외부로 나가는 모드는 화면의 가림 스위치를
+        # 끄고 보내도 항상 가린 사본만 나간다. 사내 AI 모드는 사내망 안이므로 토글을 존중한다.
+        mask_forced = ai_modes.is_external(mode)
+        mask_enabled = bool(payload.get("mask", True)) or mask_forced
 
         masked = masking.mask_text(text)
+        llm_config = ai_modes.config_for(mode)
+
+        # 그림은 '글자와 그림을 함께 읽는' 모드에서, 실제 AI가 붙어 있을 때만 보낸다.
+        # (AI 미연결·규칙 모드에서는 절대 그림 경로를 타지 않는다. 외부 모드는 reads_images=False)
+        images, image_notice = [], ""
+        has_token = bool(payload.get("image_token"))
+        if mode_info.get("reads_images") and llm_config.get("provider") != "demo":
+            if has_token:
+                images, image_notice = _images_for(payload.get("image_token"))
+                if not images and not image_notice:
+                    image_notice = "이 문서에서 AI에 보낼 수 있는 그림을 찾지 못해 글자만으로 점검했습니다."
+        elif has_token:
+            if mask_forced:
+                image_notice = ("외부 AI로는 그림을 보내지 않습니다(글자만 전송). "
+                                "그림 속 내용은 2단계에서 직접 보완해 주세요.")
+            else:
+                image_notice = ("이 모드에서는 그림을 AI에 보내지 않습니다(글자만 전송). "
+                                "그림 속 내용은 2단계에서 직접 보완해 주세요.")
+
         result = gap.analyze(
             text,
             answers=answers,
-            llm=LLMClient(ai_modes.config_for(mode)),
+            llm=LLMClient(llm_config),
             masked_text=masked.text if mask_enabled else text,
+            images=images,
         )
         result["ai"] = ai_modes.describe(mode)
         result["masking"] = {
             "enabled": mask_enabled,
+            "forced": mask_forced,
+            "notice": MASK_FORCED_NOTICE if mask_forced else "",
             "report": masking.mask_report(masked),
             "preview": (masked.text if mask_enabled else text)[:600],
+        }
+        result["images"] = {
+            "available": has_token,
+            "sent": len(images),
+            "names": [item.get("name", "") for item in images],
+            "notice": image_notice,
         }
         return jsonify(result)
 

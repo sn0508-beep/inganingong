@@ -299,6 +299,11 @@ main {
   border: 1px solid var(--line-2);
 }
 .mask-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.mask-lock-note { display: block; margin-top: 10px; color: #8a5a00; font-weight: 600; }
+.mask-lock-note[hidden] { display: none; }
+.mask-box.is-locked { background: #fdf8ec; border-color: #f0dfb4; }
+.mask-box.is-locked .switch { opacity: 0.55; }
+.switch input:disabled + .slider { cursor: not-allowed; }
 .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex: 0 0 auto; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider {
@@ -588,6 +593,7 @@ main {
 .image-badge {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 9px;
   padding: 9px 13px;
   border-radius: 11px;
@@ -597,6 +603,8 @@ main {
   font-size: 13px;
   font-weight: 600;
 }
+.image-badge-note { font-weight: 700; }
+.image-badge-warn { flex-basis: 100%; font-size: 12px; font-weight: 500; color: #7a4a17; }
 .image-badge-mark {
   font-size: 11px;
   font-weight: 800;

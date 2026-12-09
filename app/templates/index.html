@@ -108,13 +108,14 @@
           <div class="mask-row">
             <div>
               <strong>개인정보 자동 가림</strong>
-              <p class="muted small">전화번호·이메일·주민등록번호 등을 LLM에 보내기 전에 가립니다. 원문은 화면과 내보내기에 그대로 남습니다.</p>
+              <p class="muted small">전화번호·이메일·주민등록번호 등을 AI에 보내기 전에 가립니다. 원문은 화면과 내보내기에 그대로 남습니다. 외부 AI 모드에서는 항상 가린 사본만 보내며, 이 스위치를 끌 수 없습니다.</p>
             </div>
             <label class="switch">
               <input type="checkbox" id="mask-toggle" checked />
               <span class="slider"></span>
             </label>
           </div>
+          <p class="muted small mask-lock-note" id="mask-lock-note" hidden></p>
           <div class="mask-report" id="mask-report"></div>
         </div>
       </div>

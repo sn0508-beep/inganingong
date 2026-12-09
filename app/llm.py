@@ -8,21 +8,78 @@
 설계 원칙
 - 이 앱의 핵심 판단(빈틈 탐지, 약관 조항 매칭)은 LLM 없이도 동작해야 한다.
   LLM은 '질문을 더 자연스럽게 늘리는' 보조로만 쓰고, 실패하면 조용히 규칙 결과만 낸다.
-- 외부로 나가는 본문은 항상 마스킹된 사본이다(호출부에서 보장).
+- 외부 AI로 나가는 본문은 **서버가 마스킹을 강제한다**. 호출부(`app/server.py`)가
+  가린 사본을 넘기고, 이 모듈도 `config["mask_required"]`(= 외부 모드)이면 전송 직전에
+  한 번 더 가린다(이중 확인). 화면 토글로는 끌 수 없다.
+- 사내 게이트웨이가 요구하는 커스텀 헤더는 환경변수 JSON으로 받는다
+  (`INTERNAL_AI_HEADERS`, `LLM_HEADERS` — `parse_headers()`).
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 
 DEFAULT_TIMEOUT = 30
 
+#: 그림 1장의 상한(base64 인코딩 전 바이트). 이보다 크면 조용히 건너뛰고 안내만 남긴다.
+MAX_IMAGE_BYTES = 1_500_000
+#: 한 번에 보내는 그림 개수 상한.
+MAX_IMAGES = 4
+#: OpenAI 호환 `image_url` 이 받는 형식만 보낸다(그 외 bmp·tiff·svg·emf는 텍스트만).
+IMAGE_MIME = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+}
+
 
 def _env(name: str, default: str = "") -> str:
     return os.environ.get(name, default).strip()
+
+
+def _warn(message: str) -> None:
+    """설정 오류는 앱을 죽이지 않고 경고만 남긴다(폐쇄망에서 오타 하나로 멈추면 곤란)."""
+    sys.stderr.write(f"[설정 경고] {message}\n")
+
+
+def parse_headers(raw: str, source: str = "LLM_HEADERS") -> dict:
+    """`{"X-Dept-Code":"1234"}` 같은 JSON 문자열을 요청 헤더 dict로 바꾼다.
+
+    잘못된 JSON·dict가 아닌 값·문자열로 바꿀 수 없는 값은 조용히 건너뛰고 경고만 남긴다.
+    (사내 게이트웨이가 요구하는 X- 계열 헤더를 코드 수정 없이 넣기 위한 통로)
+    """
+    text = (raw or "").strip()
+    if not text:
+        return {}
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        _warn(f"{source} 값이 JSON이 아닙니다. 무시했습니다. 예: "
+              '{"X-Dept-Code":"1234","X-Trace":"pickle"}')
+        return {}
+    if not isinstance(data, dict):
+        _warn(f"{source} 값은 JSON 객체({{...}})여야 합니다. 무시했습니다.")
+        return {}
+
+    headers = {}
+    for key, value in data.items():
+        name = str(key).strip()
+        if not name:
+            continue
+        if isinstance(value, bool):
+            value = "true" if value else "false"
+        if not isinstance(value, (str, int, float)):
+            _warn(f"{source}의 '{name}' 값이 문자열로 바꿀 수 없어 건너뛰었습니다.")
+            continue
+        headers[name] = str(value)
+    return headers
 
 
 def config_from_env() -> dict:
@@ -33,10 +90,15 @@ def config_from_env() -> dict:
         provider = "openai"
     return {
         "provider": provider,
-        "base_url": _env("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+        # 외부 AI 주소는 기본값으로 두지 않는다. 명시(LLM_BASE_URL)가 없으면 주소 없음 =
+        # 호출하지 않음. 저장소 코드에 외부 AI 도메인이 남지 않게 하려는 보안 감사 조치.
+        "base_url": _env("LLM_BASE_URL").rstrip("/"),
         "model": _env("LLM_MODEL", "gpt-4o-mini"),
         "api_key": _env("LLM_API_KEY", ""),
         "timeout": int(_env("LLM_TIMEOUT", str(DEFAULT_TIMEOUT)) or DEFAULT_TIMEOUT),
+        "headers": parse_headers(_env("LLM_HEADERS"), "LLM_HEADERS"),
+        # 외부 AI 모드는 마스킹을 끌 수 없다(서버가 이 값을 보고 전송 직전에 가린다).
+        "mask_required": provider != "demo",
     }
 
 
@@ -57,9 +119,11 @@ class LLMClient:
     def available(self) -> bool:
         if self.is_demo:
             return False
+        if not self.config.get("base_url"):
+            return False
         if self.provider == "openai":
             # 사내 AI 게이트웨이가 키 없이 열려 있는 경우가 있어 base_url로도 판단한다.
-            if self.config.get("allow_no_key") and self.config.get("base_url"):
+            if self.config.get("allow_no_key"):
                 return True
             return bool(self.config.get("api_key"))
         return True  # ollama: 로컬 서버가 떠 있는지는 호출해 봐야 안다
@@ -70,12 +134,58 @@ class LLMClient:
                     "detail": "외부 전송 없음 · 규칙 기반 질문 생성",
                     "available": True}
         label = "OpenAI 호환 API" if self.provider == "openai" else "Ollama(로컬)"
-        detail = f"{self.config.get('model')} @ {self.config.get('base_url')}"
+        if not self.config.get("base_url"):
+            detail = "주소가 설정되지 않았습니다(LLM_BASE_URL 또는 INTERNAL_AI_BASE_URL)."
+        else:
+            detail = f"{self.config.get('model')} @ {self.config.get('base_url')}"
         return {"provider": self.provider, "label": label, "detail": detail,
-                "available": self.available}
+                "available": self.available, "mask_required": bool(self.config.get("mask_required")),
+                "header_names": sorted(self.config.get("headers") or {})}
 
     # -- 호출 -------------------------------------------------------------
-    def _chat(self, system: str, user: str) -> str:
+    def _request_headers(self, base: dict) -> dict:
+        """기본 헤더 + 환경변수 커스텀 헤더(`X-` 계열 등)."""
+        headers = dict(base)
+        for name, value in (self.config.get("headers") or {}).items():
+            headers[str(name)] = str(value)
+        return headers
+
+    def _outgoing_user_text(self, user: str) -> str:
+        """외부 모드이면 전송 직전에 한 번 더 가린다(호출부가 놓쳐도 원문이 나가지 않게)."""
+        if not self.config.get("mask_required"):
+            return user
+        from . import masking  # 순환 임포트 방지: 전송 시점에만 가져온다
+
+        return masking.mask_text(user).text
+
+    @staticmethod
+    def _image_parts(images) -> list:
+        """(name, mime, bytes) 목록을 OpenAI 호환 `image_url` part로 바꾼다."""
+        parts = []
+        for image in list(images or [])[:MAX_IMAGES]:
+            data = image.get("data") if isinstance(image, dict) else None
+            mime = (image.get("mime") if isinstance(image, dict) else "") or "image/png"
+            if not data:
+                continue
+            if len(data) > MAX_IMAGE_BYTES:
+                continue
+            if mime not in IMAGE_MIME.values():
+                continue
+            encoded = base64.b64encode(data).decode("ascii")
+            parts.append({"type": "image_url",
+                          "image_url": {"url": f"data:{mime};base64,{encoded}"}})
+        return parts
+
+    def _chat(self, system: str, user: str, images=None) -> str:
+        if self.provider == "demo":
+            raise RuntimeError("데모 모드에서는 LLM을 호출하지 않습니다.")
+
+        user = self._outgoing_user_text(user)
+        image_parts = self._image_parts(images)
+        content = user
+        if image_parts and self.provider == "openai":
+            content = [{"type": "text", "text": user}, *image_parts]
+
         if self.provider == "openai":
             url = f"{self.config['base_url']}/chat/completions"
             body = {
@@ -84,15 +194,20 @@ class LLMClient:
                 "response_format": {"type": "json_object"},
                 "messages": [
                     {"role": "system", "content": system},
-                    {"role": "user", "content": user},
+                    {"role": "user", "content": content},
                 ],
             }
-            headers = {
+            headers = self._request_headers({
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self.config.get('api_key', '')}",
-            }
-        elif self.provider == "ollama":
+            })
+        else:  # ollama
             url = f"{self.config['base_url']}/api/chat"
+            message = {"role": "user", "content": user}
+            if image_parts:
+                # Ollama 는 같은 메시지의 `images` 배열에 base64 문자열을 담는다.
+                message["images"] = [part["image_url"]["url"].split(",", 1)[-1]
+                                     for part in image_parts]
             body = {
                 "model": self.config["model"],
                 "stream": False,
@@ -100,12 +215,10 @@ class LLMClient:
                 "options": {"temperature": 0.2},
                 "messages": [
                     {"role": "system", "content": system},
-                    {"role": "user", "content": user},
+                    message,
                 ],
             }
-            headers = {"Content-Type": "application/json"}
-        else:
-            raise RuntimeError("데모 모드에서는 LLM을 호출하지 않습니다.")
+            headers = self._request_headers({"Content-Type": "application/json"})
 
         request = urllib.request.Request(
             url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST"
@@ -117,8 +230,12 @@ class LLMClient:
             return payload["choices"][0]["message"]["content"]
         return payload["message"]["content"]
 
-    def extra_questions(self, masked_draft: str, covered: list, existing: list) -> tuple:
-        """후임자 관점 질문을 더 만들어 (질문목록, 경고)로 돌려준다."""
+    def extra_questions(self, masked_draft: str, covered: list, existing: list,
+                        images=None) -> tuple:
+        """후임자 관점 질문을 더 만들어 (질문목록, 경고)로 돌려준다.
+
+        `images`는 [(name, mime, bytes)] 목록이며, 이 모드가 그림을 읽을 때만 호출부가 넘긴다.
+        """
         if not self.available:
             return [], None
 
@@ -147,6 +264,9 @@ class LLMClient:
             "{\"questions\": [{\"dimension\": \"항목키\", \"question\": \"질문\", \"why\": \"왜 필요한지 한 문장\", \"evidence\": \"초안 인용\"}]}. "
             "질문은 최대 5개, 한국어 존댓말, 각 질문은 한두 문장."
         )
+        if images:
+            system += (" 첨부된 그림(조직도·화면 캡처·표)도 함께 본다. 그림에만 있고 글로는 알 수 없는 내용"
+                       "(메뉴 경로, 조직·담당, 숫자)을 질문 근거로 쓸 수 있다. 그림 속 글자를 그대로 옮겨 적지는 않는다.")
         user = json.dumps(
             {
                 "항목키": ["scope", "routine", "exception", "contacts", "systems", "rules",
@@ -158,7 +278,7 @@ class LLMClient:
             ensure_ascii=False,
         )
         try:
-            raw = self._chat(system, user)
+            raw = self._chat(system, user, images=images)
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, KeyError, ValueError) as exc:
             return [], f"LLM 호출에 실패해 규칙 기반 질문만 표시합니다 ({type(exc).__name__}: {exc})"
 

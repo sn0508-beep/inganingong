@@ -5,7 +5,7 @@
 - 범위: `main`·`feature/web-prototype`(프로토타입 원본, 2026-12-02 `main`에 병합)과 `gh-pages`(정적 시연 배포본) 세 브랜치의 첫 커밋부터 2026-12-09까지
 - 근거: 세 브랜치의 `git log`(커밋 메시지·변경 파일)와, 각 시점 커밋을 그대로 받아 다시 실행한 테스트 결과
 - 표의 테스트 수는 **그 커밋에서 실제로 돌려 나온 값**입니다. 문서만 고친 커밋은 코드가 바뀌지 않아 수치가 그대로 유지되고, 그런 커밋은 2장 날짜별 이력에 함께 적었습니다.
-- `pytest`의 skip은 두 갈래입니다. ① `reportlab`이 없을 때 도는 검사(`test_image_count.py`의 PDF 그림 세기 — 샘플 PDF를 그때그때 만들기 때문) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사(`HWP_FIXTURE`). 그래서 `requirements.txt`만 설치하면 **158 passed, 2 skipped**, `reportlab`을 더하면 **159 passed, 1 skipped**입니다. 아래 표의 `159 passed, 1 skipped`는 `reportlab`을 포함한 환경의 값입니다.
+- `pytest`의 skip은 두 갈래입니다. ① `reportlab`이 없을 때 도는 검사(`test_image_count.py`의 PDF 그림 세기 — 샘플 PDF를 그때그때 만들기 때문) ② 실제 한글 문서(`.hwp`) 파일을 지정해야 도는 검사(`HWP_FIXTURE`). 그래서 `requirements.txt`만 설치하면 **182 passed, 2 skipped**, `reportlab`을 더하면 **183 passed, 1 skipped**입니다. 아래 표의 `183 passed, 1 skipped`는 `reportlab`을 포함한 환경의 값입니다.
 
 ---
 
@@ -39,8 +39,9 @@
 | 2026-12-07 | (이 커밋) | 2단계 요약·4단계 문서 숫자 어긋남 수정(`app/static/app.js`·`app/export.py`)과 회귀 검사 4건(`tests/test_export_summary_consistency.py`), README·문서 동기화 | **130 passed**, 1 skipped (+4) | **35 PASS**, 0 FAIL (재배포) |
 | 2026-12-09 | (이 커밋) | 2단계 꼬리질문을 후임자 첫 주 실무 의문으로 고도화 — 12항목 질문 문구 개편(사이트 주소·메뉴 경로, 결재선과 사전 보고 시점), 모호 표현 6→13개(관행상·유선 확인·별도 보고·규정대로 처리·시점 없는 주기 등), 항목별 원클릭 칩, AI 프롬프트 지침, 정적 시연 재배포 | **143 passed**, 1 skipped (+12) | **44 PASS**, 0 FAIL |
 | 2026-12-09 | (이 커밋) | 2단계 꼬리질문에 `특이사항 발생 시`·`관련자 공유/배포` 모호 표현과 실무 질문 4가지 보강 (공이 누구에게 있는지·메일·공문 제목, 수동 보정 예외, 참조(CC)·파일 형식, 결재자 성향), 이미 기준·양식·명단이 적힌 문장은 건너뛰기, 문장 되묻기 질문 자리 확보, 정적 시연 재배포 | **159 passed**, 1 skipped (+16) | **54 PASS**, 0 FAIL |
+| 2026-12-09 | (이 커밋) | **사내 보안 감사 지적 4건 수정·배포** — 외부 AI 마스킹 서버 강제(토글 무시·전송 직전 재확인), 사내 게이트웨이 커스텀 헤더(`INTERNAL_AI_HEADERS`·`LLM_HEADERS`), `.env` 자동 로드(`app/env_loader.py`), '사내 AI(텍스트+그림)' 실제 구현(그림 `image_url`, 사내 모드만), 외부 AI 기본 주소 제거·기본 모드 `offline_rules`, 정적 시연 재배포 | **183 passed**, 1 skipped (+24) | **54 PASS**, 0 FAIL |
 
-자동 테스트 항목은 46건(45 통과 + skip 1)에서 144건(143 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
+자동 테스트 항목은 46건(45 통과 + skip 1)에서 184건(183 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
 
 ---
 
@@ -236,9 +237,29 @@
 
 ---
 
+### 2026-12-09 밤 — 사내 보안 감사 지적 4건 수정·배포
+
+- 계기: 12/16 최종 발표 뒤에는 이 코드를 더 건드리지 않기로 해서, 사내 보안 감사 관점에서 나온 지적 4건을 **문서가 아니라 실제 코드로** 미리 모두 고쳤습니다.
+- ① **마스킹 해제 시 원문이 외부 LLM으로 전송되던 문제**(`app/server.py`·`app/llm.py`·`app/ai_modes.py`·`app/static/app.js`·`app/templates/index.html`)
+  - `app/ai_modes.config_for()`가 외부 모드(`external_masked`)에 `mask_required: True`를 싣고, `app/server.py`의 `/api/analyze`·`/api/mask`가 화면 토글(`mask`)과 무관하게 가린 사본만 넘깁니다.
+  - `app/llm.LLMClient._chat()`은 전송 직전에 `mask_required`일 때 `masking.mask_text()`를 한 번 더 적용합니다(호출부가 놓쳐도 원문이 나가지 않는 이중 확인).
+  - 화면은 외부 모드에서 가림 스위치를 잠그고(`syncMaskLock()`) "외부 AI로 보낼 때는 항상 개인정보를 가립니다"를 표시합니다. `app/llm.py` docstring의 "항상 마스킹된 사본" 문구도 실제 동작(서버 강제 + 이중 확인)에 맞게 고쳤습니다.
+- ② **사내 게이트웨이 커스텀 헤더 미지원** — `app/llm.parse_headers()`로 `INTERNAL_AI_HEADERS`(사내)·`LLM_HEADERS`(외부) JSON을 읽어 `_chat()`의 `urllib.request.Request(headers=...)`에 병합하고, `app/ai_modes._probe()`(연결 확인 GET)에도 같은 헤더를 붙였습니다. 잘못된 JSON은 예외 없이 경고(stderr)만 남깁니다. `.env.example`에 형식·예시를 넣었습니다.
+- ③ **`.env` 자동 로드 없음** — 새 의존성(python-dotenv) 없이 `app/env_loader.py`를 만들어 `run.py`가 앱 생성 전에 호출합니다. `#` 주석·빈 줄·`KEY=VALUE`·따옴표·`export`를 처리하고 **이미 설정된 환경변수는 덮어쓰지 않습니다**(`os.environ.setdefault`). `.env.example` 안내도 "그냥 `python run.py`"로 바꾸고 수동 `source`는 대안으로 남겼습니다.
+- ④ **"사내 AI (텍스트+그림)" 표기와 실제 구현 불일치 — 실제 구현을 택함** — `app/parsers.py`가 `.docx`(`word/media/`)·`.hwpx`(`BinData/`)·`.pdf`(페이지 이미지 객체)에서 그림 바이트를 뽑고, `/api/parse`가 메모리에 30분 보관하며 `image_token`만 돌려줍니다. `/api/analyze`가 사내 '텍스트+그림' 모드에서만 토큰으로 그림을 찾아 OpenAI 호환 `image_url` content part로 보냅니다(최대 4장·1장 1.5MB·png/jpg/jpeg/gif/webp, Ollama는 `images` 필드). 추출 실패·용량·형식 초과는 텍스트만으로 조용히 폴백하고 경고·`images.notice`로 남기며, AI 미연결·규칙 모드는 그림 경로를 타지 않습니다. **외부 AI 모드에서는 그림을 보내지 않습니다**(이미지 속 글자는 가림 대상이 아님 — 화면·문서·`.env.example`에 명시). 그에 맞춰 `external_masked`의 `reads_images`를 `False`로, 문구를 "가린 글자만"으로 정정했습니다.
+- 추가(감사 2번 항목 잔재) — `app/llm.config_from_env()`의 기본 `base_url`(`https://api.openai.com/v1`)을 빈 문자열로 바꿔 저장소 코드에 외부 AI 도메인이 0건이 되게 했고, 주소가 없으면 `available=False`·`describe()`에 "주소가 설정되지 않았습니다"가 뜹니다. `ai_modes.default_key()`는 `LLM_PROVIDER`만으로 외부를 고르지 않고 **`offline_rules`**(사내 주소가 있으면 `internal_text`)를 기본으로 합니다. 외부 AI는 화면에서 사용자가 직접 고를 때만 동작합니다.
+- `tests/test_security_audit.py`(신규, 24개 함수) — 외부 모드에서 `mask: false`로 보내도 실제 요청 본문(스텁 서버가 잡은 `urllib` 요청)에 원본 전화번호·주민번호·이메일이 없고 `[휴대전화]`가 있는지, 호출부가 원문을 넘겨도 `_chat`이 가리는지, 사내 모드는 토글을 존중하는지, 커스텀 헤더가 POST·GET 요청에 실리는지(깨진 JSON 무시), `.env` 로더(따옴표·주석·`export`·기존 값 우선, `python -c "import run"`으로 `run.py` 경유 확인), 그림 `image_url` part가 사내 그림 모드에서만 들어가고 외부·텍스트·규칙 모드에서는 빠지는지, 토큰 만료·미지원 형식·용량 초과 시 글자만으로 폴백하는지.
+- 기존 테스트 정정 — `tests/test_ai_modes.py::test_image_capability_matches_mode`에서 `external_masked.reads_images`를 `False`로 바꿨습니다(감사상 외부로 그림을 보낼 수 없어 계약이 바뀐 것이며, 화면·문서 문구도 같은 의미로 정정).
+- `gh-pages` 재빌드·재배포 — 바뀐 모드 목록·문구와 가림 강제 규칙을 반영(`demo-api.js`도 외부 모드에서 `masking.enabled=true`·`forced=true`를 돌려줌), 자산 버전 갱신.
+- 검증
+  - `python -m pytest tests` → **183 passed, 1 skipped**
+  - 정적 시연 `selftest.html` → **54 PASS, 0 FAIL**
+
+---
+
 ## 3. 테스트가 확인하는 것
 
-`tests/` 아래 10개 파일, 테스트 함수 136개(매개변수화로 실행 항목 160개)입니다.
+`tests/` 아래 11개 파일, 테스트 함수 160개(매개변수화로 실행 항목 184개)입니다.
 
 | 파일 | 함수 | 확인 내용 |
 |---|---|---|
@@ -248,6 +269,7 @@
 | `test_terms.py` | 18 | 조문 파싱·쪽수·신뢰도, 문장 단위 매칭, 업종이 다른 규정에서의 동작, 고정 사전에 특정 업종 용어가 남지 않았는지 |
 | `test_ai_modes.py` | 11 | AI 연결 4모드, 연결 확인(주소 없음·응답 없음·성공), 모드별 외부 호출 차단 |
 | `test_image_count.py` | 8 | `.docx`·`.hwpx`·`.pdf`의 그림 개수 감지와 보완 메모의 문서 반영 |
+| `test_security_audit.py` | 24 | 2026-12-09 보안 감사 4건 — 외부 모드 마스킹 강제(원문 미전송), 커스텀 헤더 전달·깨진 JSON 무시, `.env` 자동 로드(기존 값 우선), 그림 `image_url` part(사내 모드만·외부/텍스트 모드 제외·실패 시 폴백) |
 | `test_internal_terms.py` | 23 | 사내 표준약관 AI 연결 규약, 응답 규격 정규화, 오류 코드 매핑, 가림 사본 전송, PDF 경로 폴백 |
 | `test_export_tables.py` | 16 | 표 형식 복원, 결재·서명란 분리, 중복 답변 묶기, 항목 분류 |
 | `test_export_summary_consistency.py` | 4 | 2단계 요약과 4단계 문서의 %·답변 수 일치, 시연에서 어긋난 답변 2↔3 조합, % 반올림 회귀 |

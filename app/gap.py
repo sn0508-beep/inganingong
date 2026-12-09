@@ -356,8 +356,12 @@ def _vague_question(phrase: str, sentence: str) -> str:
 
 
 def analyze(draft: str, answers: dict | None = None, llm: LLMClient | None = None,
-            masked_text: str | None = None) -> dict:
-    """규칙 기반 결과 + (가능하면) LLM이 더한 질문을 합쳐 돌려준다."""
+            masked_text: str | None = None, images: list | None = None) -> dict:
+    """규칙 기반 결과 + (가능하면) LLM이 더한 질문을 합쳐 돌려준다.
+
+    `masked_text`는 LLM에 보낼 사본(외부 모드에서는 서버가 가린 사본을 강제로 넘긴다).
+    `images`는 그림을 읽는 모드에서만 서버가 넘기는 [{name, mime, data(bytes)}] 목록이다.
+    """
     result = assess(draft, answers)
     llm_client = llm or LLMClient()
     llm_note, added = None, []
@@ -365,7 +369,8 @@ def analyze(draft: str, answers: dict | None = None, llm: LLMClient | None = Non
     if not llm_client.is_demo and llm_client.available:
         existing = [{"question": q["question"]} for q in result["questions"]]
         covered = [c["label"] for c in result["coverage"] if c["status"] == "covered"]
-        added, llm_note = llm_client.extra_questions(masked_text or draft, covered, existing)
+        added, llm_note = llm_client.extra_questions(masked_text or draft, covered, existing,
+                                                     images=images)
         seen = {q["question"].strip() for q in result["questions"]}
         for item in added:
             if item["question"] in seen:

@@ -25,6 +25,27 @@ HWP_SIGNATURE = b"HWP Document File"
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff",
                     ".webp", ".svg", ".emf", ".wmf")
 
+#: AI(사내 AI '텍스트+그림' 모드)에 실제로 보낼 수 있는 그림 형식과 상한.
+#: OpenAI 호환 `image_url` content part가 받는 형식만 넣는다(bmp·tiff·svg·emf는 제외).
+LLM_IMAGE_MIME = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+}
+MAX_LLM_IMAGES = 4                 # 한 번에 보내는 그림 개수 상한
+MAX_LLM_IMAGE_BYTES = 1_500_000    # 그림 1장당 상한(인코딩 전 바이트)
+
+IMAGE_COUNT_WARNING = (
+    "그림 {count}장이 들어 있습니다. '사내 AI (텍스트+그림)' 모드에서는 이 그림을 AI에 함께 보냅니다"
+    "(그림 속 글자는 개인정보 가림 대상이 아닙니다). 다른 모드에서는 그림 속 글자를 읽지 않으니 "
+    "2단계에서 필요한 내용을 직접 적어 주세요."
+)
+IMAGE_SEND_WARNING = (
+    "그림 {count}장 중 {sendable}장만 AI에 함께 보냅니다(나머지는 지원하지 않는 형식이거나 "
+    "1장당 {limit}MB·최대 {max}장 상한을 넘었습니다). 그림 속 내용은 2단계에서 직접 보완해 주세요."
+)
 
 class ParseError(Exception):
     """파일을 읽을 수 없을 때."""
@@ -39,6 +60,9 @@ class ParsedDocument:
     warnings: list = field(default_factory=list)
     meta: dict = field(default_factory=dict)
     image_count: int = 0                           # 문서에 들어 있는 서로 다른 그림 파일 수
+    #: AI에 함께 보낼 그림 [{name, mime, data(bytes)}]. 하나도 못 뽑으면 빈 목록.
+    #: 용량이 커서 응답에 싣지 않는다 — `to_dict()`에는 이름만 나간다.
+    images: list = field(default_factory=list)
 
     def to_dict(self):
         return {
@@ -50,6 +74,8 @@ class ParsedDocument:
             "warnings": self.warnings,
             "meta": self.meta,
             "image_count": self.image_count,
+            "image_send_count": len(self.images),
+            "image_names": [item.get("name", "") for item in self.images],
             "char_count": len(self.text),
             "line_count": self.text.count("\n") + 1 if self.text else 0,
         }
@@ -101,6 +127,38 @@ def _count_zip_files(data: bytes, prefix: str, extensions=None) -> int:
     return total
 
 
+def _zip_images(data: bytes, prefix: str) -> list:
+    """zip 컨테이너(docx·hwpx) 안의 그림 바이트를 AI 전송용으로 뽑는다.
+
+    지원 형식(png·jpg·jpeg·gif·webp)만, 1장당 상한 이하만, 최대 `MAX_LLM_IMAGES`장까지.
+    뽑지 못한 그림은 조용히 건너뛰고, 호출부가 개수 차이를 경고로 안내한다.
+    """
+    images = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = sorted((info for info in archive.infolist()
+                            if info.filename.startswith(prefix) and not info.filename.endswith("/")),
+                           key=lambda info: info.filename)
+            for info in infos:
+                if len(images) >= MAX_LLM_IMAGES:
+                    break
+                name = info.filename
+                ext = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name else ""
+                mime = LLM_IMAGE_MIME.get(ext)
+                if not mime or info.file_size > MAX_LLM_IMAGE_BYTES:
+                    continue
+                try:
+                    payload = archive.read(name)
+                except (KeyError, RuntimeError, zipfile.BadZipFile):
+                    continue
+                if not payload or len(payload) > MAX_LLM_IMAGE_BYTES:
+                    continue
+                images.append({"name": name.rsplit("/", 1)[-1], "mime": mime, "data": payload})
+    except zipfile.BadZipFile:
+        return []
+    return images
+
+
 def _normalize(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = text.replace("\u00a0", " ").replace("\u200b", "")
@@ -139,6 +197,7 @@ def _parse_text(filename: str, data: bytes) -> ParsedDocument:
 def _parse_pdf(filename: str, data: bytes) -> ParsedDocument:
     pages, warnings, engine = [], [], None
     image_count = 0
+    images: list = []
 
     try:  # PyMuPDF가 있으면 한글 추출 품질이 좋아 우선 사용
         import pymupdf  # type: ignore
@@ -146,6 +205,7 @@ def _parse_pdf(filename: str, data: bytes) -> ParsedDocument:
         doc = pymupdf.open(stream=data, filetype="pdf")
         pages = [page.get_text() for page in doc]
         image_count = sum(len(page.get_images(full=True)) for page in doc)
+        images = _pdf_images_pymupdf(doc)
         meta = {k: v for k, v in (doc.metadata or {}).items() if v}
         doc.close()
         engine = "pymupdf"
@@ -156,6 +216,7 @@ def _parse_pdf(filename: str, data: bytes) -> ParsedDocument:
             reader = pypdf.PdfReader(io.BytesIO(data))
             pages = [(p.extract_text() or "") for p in reader.pages]
             image_count = _pypdf_image_count(reader)
+            images = _pypdf_images(reader)
             meta = {}
             engine = "pypdf"
         except Exception as exc:
@@ -169,14 +230,15 @@ def _parse_pdf(filename: str, data: bytes) -> ParsedDocument:
     if len(text.strip()) < 20:
         warnings.append("PDF에서 추출된 글자가 적습니다. 스캔본이면 OCR이 필요합니다.")
     if image_count:
-        warnings.append(
-            f"그림 {image_count}장이 들어 있습니다. 그림 속 글자는 읽지 않았으니 "
-            "2단계에서 필요한 내용을 직접 적어 주세요."
-        )
+        warnings.append(IMAGE_COUNT_WARNING.format(count=image_count))
+        if len(images) < min(image_count, MAX_LLM_IMAGES):
+            warnings.append(IMAGE_SEND_WARNING.format(
+                count=image_count, sendable=len(images),
+                limit=MAX_LLM_IMAGE_BYTES // (1024 * 1024) or 1, max=MAX_LLM_IMAGES))
 
     return ParsedDocument(
         filename=filename, kind="pdf", text=_normalize(text), pages=[_normalize(p) for p in pages],
-        warnings=warnings, image_count=image_count,
+        warnings=warnings, image_count=image_count, images=images,
         meta={"engine": engine, "page_count": len(pages), **meta},
     )
 
@@ -190,6 +252,62 @@ def _pypdf_image_count(reader) -> int:
         except Exception:  # pragma: no cover - 깨진 이미지 객체
             continue
     return total
+
+
+def _pdf_images_pymupdf(doc) -> list:
+    """PyMuPDF로 AI에 보낼 그림 바이트를 뽑는다(지원 형식·상한을 넘으면 건너뛴다)."""
+    images, seen = [], set()
+    for page in doc:
+        try:
+            refs = page.get_images(full=True)
+        except Exception:  # pragma: no cover - 깨진 페이지
+            continue
+        for info in refs:
+            xref = info[0] if info else None
+            if xref in seen:
+                continue
+            seen.add(xref)
+            if len(images) >= MAX_LLM_IMAGES:
+                break
+            try:
+                item = doc.extract_image(xref)
+            except Exception:
+                continue
+            ext = "." + str(item.get("ext", "")).lower()
+            data = item.get("image") or b""
+            mime = LLM_IMAGE_MIME.get(ext)
+            if not mime or not data or len(data) > MAX_LLM_IMAGE_BYTES:
+                continue
+            images.append({
+                "name": f"{page.number + 1}쪽-그림{len(images) + 1}{ext}",
+                "mime": mime,
+                "data": data,
+            })
+    return images
+
+
+def _pypdf_images(reader) -> list:
+    """pypdf 폴백 경로에서 AI에 보낼 그림 바이트를 뽑는다."""
+    images, seen = [], set()
+    for index, page in enumerate(reader.pages):
+        try:
+            page_images = list(page.images)
+        except Exception:  # pragma: no cover - 깨진 이미지 객체
+            continue
+        for item in page_images:
+            name = getattr(item, "name", "") or f"page{index + 1}"
+            if name in seen:
+                continue
+            seen.add(name)
+            if len(images) >= MAX_LLM_IMAGES:
+                break
+            ext = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name else ""
+            mime = LLM_IMAGE_MIME.get(ext)
+            data = getattr(item, "data", b"") or b""
+            if not mime or not data or len(data) > MAX_LLM_IMAGE_BYTES:
+                continue
+            images.append({"name": name, "mime": mime, "data": data})
+    return images
 
 
 # ---------------------------------------------------------------------------
@@ -245,14 +363,17 @@ def _parse_docx(filename: str, data: bytes) -> ParsedDocument:
     meta = {"paragraphs": len(doc.paragraphs), "tables": len(doc.tables)}
     if not image_count and doc.inline_shapes:
         image_count = len(doc.inline_shapes)
+    images = _zip_images(data, "word/media/")
     if image_count:
-        warnings.append(
-            f"그림 {image_count}장은 글자로 읽지 않았습니다. 그림 속 표기는 2단계에서 직접 보완할 수 있습니다."
-        )
+        warnings.append(IMAGE_COUNT_WARNING.format(count=image_count))
+        if len(images) < min(image_count, MAX_LLM_IMAGES):
+            warnings.append(IMAGE_SEND_WARNING.format(
+                count=image_count, sendable=len(images),
+                limit=max(1, MAX_LLM_IMAGE_BYTES // (1024 * 1024)), max=MAX_LLM_IMAGES))
     if not text.strip():
         raise ParseError("docx에서 텍스트를 찾지 못했습니다. 내용이 이미지로만 들어 있지 않은지 확인해 주세요.")
     return ParsedDocument(filename=filename, kind="docx", text=_normalize(text),
-                          warnings=warnings, image_count=image_count, meta=meta)
+                          warnings=warnings, image_count=image_count, images=images, meta=meta)
 
 
 def _headingize(text: str, style: str) -> str:
@@ -301,16 +422,19 @@ def _parse_hwpx(filename: str, data: bytes) -> ParsedDocument:
     meta = {"sections": len(sections)}
     names = zf.namelist()
     image_count = _count_zip_files(data, "BinData/", IMAGE_EXTENSIONS)
+    images = _zip_images(data, "BinData/")
     if image_count:
-        warnings.append(
-            f"그림 {image_count}장은 글자로 읽지 않았습니다. 그림 속 표기는 2단계에서 직접 보완할 수 있습니다."
-        )
+        warnings.append(IMAGE_COUNT_WARNING.format(count=image_count))
+        if len(images) < min(image_count, MAX_LLM_IMAGES):
+            warnings.append(IMAGE_SEND_WARNING.format(
+                count=image_count, sendable=len(images),
+                limit=max(1, MAX_LLM_IMAGE_BYTES // (1024 * 1024)), max=MAX_LLM_IMAGES))
     elif any(name.startswith("BinData/") for name in names):
         warnings.append("hwpx에 포함된 개체는 텍스트로 읽지 않았습니다.")
     if not text.strip():
         raise ParseError("hwpx에서 텍스트를 찾지 못했습니다. 내용이 표·이미지로만 되어 있는지 확인해 주세요.")
     return ParsedDocument(filename=filename, kind="hwpx", text=_normalize(text),
-                          warnings=warnings, image_count=image_count, meta=meta)
+                          warnings=warnings, image_count=image_count, images=images, meta=meta)
 
 
 def _hwpx_walk(root) -> list:

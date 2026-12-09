@@ -74,8 +74,9 @@ def test_modes_endpoint_lists_four_choices(client):
 
 def test_image_capability_matches_mode(client):
     modes = {mode["key"]: mode for mode in client.get("/api/ai/modes").get_json()["modes"]}
+    # 그림은 사내망 안(사내 AI '텍스트+그림')에서만 보낸다 — 외부 모드는 글자만(2026-12-09 감사 반영).
     assert modes["internal_multimodal"]["reads_images"] is True
-    assert modes["external_masked"]["reads_images"] is True
+    assert modes["external_masked"]["reads_images"] is False
     assert modes["internal_text"]["reads_images"] is False
     assert modes["offline_rules"]["reads_images"] is False
 

@@ -31,6 +31,8 @@ const state = {
   termsEndpointOpen: false,
   termsMask: false,
   imageNote: "",
+  imageSent: 0,          // 분석할 때 AI에 함께 보낸 그림 수(사내 AI '텍스트+그림' 모드)
+  imageMessage: "",      // 그림 전송에 대한 서버 안내(폴백·외부 차단 등)
 };
 
 const STEP_LABELS = ["시작", "빈틈 점검", "규정·매뉴얼 근거", "내보내기"];
@@ -140,12 +142,44 @@ function selectAiMode(key, { check = true, endpoint = null } = {}) {
   if (!AI_MODES.some((mode) => mode.key === key)) return;
   state.aiMode = key;
   state.aiCheck = null;
+  state.imageSent = 0;
+  state.imageMessage = "";
   syncModeControls();
   renderAiDetail();
   updateModeBadge();
+  syncMaskLock();                  // 외부 모드면 가림 스위치를 잠근다(서버 규칙과 일치)
   updatePrivacyNote(state.maskReport);
   renderImageNotice();
+  if (state.text.trim()) refreshMaskPreview();   // 전송될 사본 미리보기도 모드에 맞게
   if (check) runAiCheck(endpoint);
+}
+
+/**
+ * 가림 스위치 잠금 — 외부 AI 모드는 서버가 마스킹을 강제하므로 화면도 끌 수 없게 한다.
+ * (화면에서 끌 수 있는데 서버가 무시하면 UI와 규칙이 어긋나 보인다)
+ */
+function syncMaskLock() {
+  const mode = currentMode();
+  const forced = !!mode.external;
+  const toggle = $("#mask-toggle");
+  const note = $("#mask-lock-note");
+  const box = $(".mask-box");
+  if (toggle) {
+    if (forced) {
+      toggle.checked = true;
+      toggle.disabled = true;
+      state.mask = true;
+    } else {
+      toggle.disabled = false;
+    }
+  }
+  if (box) box.classList.toggle("is-locked", forced);
+  if (note) {
+    note.hidden = !forced;
+    note.textContent = forced
+      ? "외부 AI로 보낼 때는 항상 개인정보를 가립니다 — 이 모드에서는 가림을 끌 수 없습니다."
+      : "";
+  }
 }
 
 let aiCheckToken = 0;
@@ -190,6 +224,7 @@ async function runAiCheck(endpoint) {
   }
   renderAiDetail();
   updateModeBadge();
+  syncMaskLock();
   updatePrivacyNote(state.maskReport);
   renderImageNotice();
 }
@@ -350,8 +385,11 @@ const refreshMaskPreview = debounce(async () => {
 
 function renderMaskReport(data) {
   const panel = $("#mask-report");
+  const mode = currentMode();
   if (!state.mask) {
-    panel.innerHTML = `<span class="muted small">가림을 끄면 전화번호·이메일이 그대로 LLM에 전송됩니다(데모 모드에서는 전송 자체가 없음).</span>`;
+    panel.innerHTML = mode.external
+      ? `<span class="muted small">외부 AI로 보낼 때는 항상 가린 사본만 전송됩니다.</span>`
+      : `<span class="muted small">가림을 끄면 전화번호·이메일이 그대로 사내 AI에 전송됩니다(사내망 안).</span>`;
     return;
   }
   if (!data.report || !data.report.findings.length) {
@@ -380,15 +418,16 @@ function updatePrivacyNote(data) {
     return;
   }
   if (mode.external) {
-    if (!state.mask) {
-      note.textContent = "가림을 끈 상태 · 원문이 전송됩니다";
-      return;
-    }
+    // 외부 AI 모드는 서버가 마스킹을 강제한다 — '원문 전송' 상태는 있을 수 없다.
     const count = data?.masked_count ?? state.maskReport?.masked_count ?? 0;
-    note.textContent = count ? `개인정보 ${count}건 가림 후 전송` : "가림 후 전송";
+    note.textContent = count
+      ? `외부 AI로는 개인정보 ${count}건을 가린 사본만 전송`
+      : "외부 AI로는 가린 사본만 전송(가림 끌 수 없음)";
     return;
   }
-  note.textContent = "사내망 안에서만 처리";
+  note.textContent = mode.reads_images && state.imageSent
+    ? `사내망 안에서 처리 · 그림 ${state.imageSent}장 포함`
+    : "사내망 안에서만 처리";
 }
 
 function setText(text, meta = {}) {
@@ -396,6 +435,8 @@ function setText(text, meta = {}) {
   state.text = text;
   state.source = meta;
   state.imageNote = "";
+  state.imageSent = 0;
+  state.imageMessage = "";
   $("#btn-next").disabled = !canGoNext();
   renderImageNotice();
   refreshMaskPreview();
@@ -471,19 +512,31 @@ function renderImageNotice() {
   const mode = currentMode();
 
   if (mode.reads_images) {
+    const sent = state.imageSent
+      ? `<span class="image-badge-note">지금 AI에 그림 ${state.imageSent}장을 함께 보냈습니다.</span>`
+      : "";
     box.innerHTML = `<div class="image-badge">
       <span class="image-badge-mark">그림 감지</span>
-      <span>그림 ${count}장 감지됨 — AI가 그림 속 표기까지 함께 점검하는 모드예요.</span>
+      <span>그림 ${count}장 감지됨 — 이 모드는 글자와 그림을 함께 읽는 AI에 보냅니다.</span>
+      ${sent}
+      <span class="image-badge-warn">그림 속 글자는 개인정보 가림(마스킹) 대상이 아닙니다. 그림에 주민번호·연락처가 보이면 직접 가린 뒤 올려 주세요.</span>
     </div>`;
     return;
   }
 
+  const reason = mode.external
+    ? `외부 AI로는 그림을 보내지 않습니다(글자만 전송).`
+    : `현재 모드에서는 그림 속 표기·글자를 읽을 수 없으니`;
+  const message = state.imageMessage
+    ? `<p class="muted small">${esc(state.imageMessage)}</p>`
+    : "";
   box.innerHTML = `<div class="image-card">
     <div class="image-card-head">
       <span class="image-chip">그림 ${count}장</span>
       <strong>그림 속 내용은 직접 한 줄로 보완해 주세요</strong>
     </div>
-    <p class="image-card-text">문서에서 그림 ${count}장이 감지되었어요. 현재 모드에서는 그림 속 표기·글자를 읽을 수 없으니, 그림에 표시된 핵심 내용을 아래에 간단히 적어 주세요.</p>
+    <p class="image-card-text">문서에서 그림 ${count}장이 감지되었어요. ${reason} 그림에 표시된 핵심 내용을 아래에 간단히 적어 주세요.</p>
+    ${message}
     <textarea id="image-note" rows="3" placeholder="예) 3쪽 조직도 — 계약팀 3명 · 요금팀 5명 / 5쪽 화면 캡처 — 신청 메뉴는 [고객지원 &gt; 계약변경]">${esc(state.imageNote)}</textarea>
     <div class="image-card-foot">
       <span class="muted small">적은 내용은 4단계 문서에 '그림 속 내용 보완'으로 함께 들어갑니다.</span>
@@ -562,6 +615,20 @@ $("#btn-next").addEventListener("click", async () => {
 /* 2단계 — 분석                                                        */
 /* ------------------------------------------------------------------ */
 
+/**
+ * 분석 요청 본문 — 화면이 들고 있는 초안·답변·모드와, 업로드 문서에서 뽑아 둔 그림 토큰.
+ * 그림 바이트는 브라우저가 들고 다니지 않는다(서버가 토큰으로 찾는다).
+ */
+function analyzePayload() {
+  return {
+    text: state.text,
+    answers: state.answers,
+    mask: state.mask,
+    ai_mode: state.aiMode,
+    image_token: state.source?.image_token || undefined,
+  };
+}
+
 async function runAnalysis({ silent = false } = {}) {
   if (state.text.trim().length < 20) return;
   const list = $("#question-list");
@@ -570,9 +637,12 @@ async function runAnalysis({ silent = false } = {}) {
     const data = await api("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: state.text, answers: state.answers, mask: state.mask, ai_mode: state.aiMode }),
+      body: JSON.stringify(analyzePayload()),
     });
     state.analysis = data;
+    state.imageSent = Number(data.images?.sent || 0);
+    state.imageMessage = data.images?.notice || "";
+    renderImageNotice();
     renderSummary(data);
     renderCoverage(data);
     renderQuestions();
@@ -1147,7 +1217,7 @@ async function refreshAnalysis() {
     const data = await api("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: state.text, answers: state.answers, mask: state.mask, ai_mode: state.aiMode }),
+      body: JSON.stringify(analyzePayload()),
     });
     state.analysis = data;
     renderSummary(data);
@@ -1164,7 +1234,7 @@ async function refreshCoverageOnly() {
     const data = await api("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: state.text, answers: state.answers, mask: state.mask, ai_mode: state.aiMode }),
+      body: JSON.stringify(analyzePayload()),
     });
     const previous = state.analysis;
     state.analysis = data;
@@ -1828,6 +1898,7 @@ function mdToHtml(markdown) {
   syncModeControls();
   renderAiDetail();
   updateModeBadge();
+  syncMaskLock();
   updatePrivacyNote(null);
   renderImageNotice();
   renderMicNote();
