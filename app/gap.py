@@ -13,11 +13,14 @@ from __future__ import annotations
 
 import re
 
-from .checklist import DIMENSIONS, DIMENSION_MAP, VAGUE_PATTERNS
+from .checklist import DIMENSIONS, DIMENSION_MAP, VAGUE_DIMENSIONS, VAGUE_GUARDS, VAGUE_PATTERNS
 from .draftparse import META_LINE_RE, cells, is_form_row, is_table_row
 from .llm import LLMClient
 
 MAX_RULE_QUESTIONS = 16
+#: 인계자가 쓴 그 문장을 그대로 짚는 '문장 단위 되묻기'는 빈틈 질문에 밀려 잘리지 않게
+#: 최대 이만큼 자리를 남긴다(2026-12-09 사용자 건의: 특이사항·관련자 공유 문장을 넣으면 반드시 뜨게).
+MAX_VAGUE_QUESTIONS = 4
 
 
 def _content_lines(text: str) -> list:
@@ -172,7 +175,9 @@ def assess(draft: str, answers: dict | None = None) -> dict:
             sentence = _sentence_around(body, match.start())
             if not sentence:
                 continue
-            dim_key = _guess_dimension(sentence)
+            if _vague_is_answered(pattern, match.group(0), body, match.start()):
+                continue
+            dim_key = VAGUE_DIMENSIONS.get(pattern) or _guess_dimension(sentence)
             vague.append({
                 "id": f"vague::{idx}::{occ}",
                 "dimension": dim_key,
@@ -196,8 +201,12 @@ def assess(draft: str, answers: dict | None = None) -> dict:
 
     # 정렬: 우선순위 → 항목 순서
     order = {d.key: i for i, d in enumerate(DIMENSIONS)}
+    # 문장 단위 되묻기(모호 표현)는 빈틈 질문 16개 자리와 별도로 최대 4개까지 더한다.
+    # 인계자가 쓴 그 문장을 그대로 짚는 질문이라, 빈틈 질문에 밀려 사라지면 안 된다.
+    vague_only = [q for q in questions if q["source"] == "vague"][:MAX_VAGUE_QUESTIONS]
+    others = [q for q in questions if q["source"] != "vague"][:MAX_RULE_QUESTIONS]
+    questions = others + vague_only
     questions.sort(key=lambda q: (0 if q["priority"] == "high" else 1, order.get(q["dimension"], 99)))
-    questions = questions[:MAX_RULE_QUESTIONS]
 
     for question in questions:
         answer = answered.get(question["id"])
@@ -239,7 +248,42 @@ def assess(draft: str, answers: dict | None = None) -> dict:
 
 
 def _is_vague(line: str) -> bool:
-    return any(re.search(pattern, line, re.IGNORECASE) for pattern, _reason in VAGUE_PATTERNS)
+    """이 줄이 '알맹이 없는' 줄인가.
+
+    모호 표현이 걸려도 같은 자리에 기준·양식·명단이 적혀 있으면(가드) 알맹이가 있는 줄로 본다.
+    예) '특이사항이 발생하면(금액 변동 10% 이상) 정해진 보고서 양식으로 보고합니다'
+        → 되묻지도 않고, '보고서 양식·제출' 신호도 채운 것으로 센다.
+    """
+    for pattern, _reason in VAGUE_PATTERNS:
+        match = re.search(pattern, line, re.IGNORECASE)
+        if match and not _vague_is_answered(pattern, match.group(0), line, match.start()):
+            return True
+    return False
+
+
+def _context_around(text: str, index: int) -> str:
+    """매치가 있는 줄과 앞뒤 줄 — '인접 문맥'까지 보고 판단할 때 쓴다."""
+    lines = text.split("\n")
+    offset = 0
+    for i, line in enumerate(lines):
+        if offset <= index <= offset + len(line):
+            return "\n".join(lines[max(0, i - 1): i + 2])
+        offset += len(line) + 1
+    return text[index:index + 200]
+
+
+def _vague_is_answered(pattern: str, phrase: str, text: str, index: int) -> bool:
+    """같은 문장·인접 문맥에 이미 기준(%, 원, 일, 건)이나 양식명이 적혀 있으면 묻지 않는다.
+
+    예) "특이사항(금액 변동 10% 이상) 발생 시 정해진 보고서 양식으로 보고" → 질문 없음
+        "특이사항 발생 시 보고" → 기준·양식·경로를 묻는 질문
+    """
+    guard = VAGUE_GUARDS.get(pattern) or {}
+    context = phrase + "\n" + _context_around(text, index)
+    if any(re.search(rule, context, re.IGNORECASE) for rule in guard.get("skip_if_any", ())):
+        return True
+    needed = guard.get("skip_if_all", ())
+    return bool(needed) and all(re.search(rule, context, re.IGNORECASE) for rule in needed)
 
 
 def _sentence_around(text: str, index: int) -> str:
@@ -275,6 +319,14 @@ def _guess_dimension(sentence: str) -> str:
 
 def _vague_question(phrase: str, sentence: str) -> str:
     short = sentence if len(sentence) <= 60 else sentence[:57] + "…"
+    if "특이" in phrase or "이상" in phrase:
+        return (f"“{short}” — 어떤 상황을 특이사항·이상으로 보는지 기준을 숫자로 알려 주세요"
+                "(예: 일정이 며칠 이상 지연될 때, 금액이 몇 %·몇 원 변동될 때, 특정 유형의 민원이 들어올 때). "
+                "그때 어떤 보고 양식(서식)을 써서 어느 경로(메신저·메일·전화)로, 누구에게 보고하는지도요.")
+    if "관련자" in phrase or "관계자" in phrase or "배포" in phrase:
+        return (f"“{short}” — 공유 대상이 누구인지 알려 주세요. 수신·참조(CC) 명단이나 사내 배포 그룹명, "
+                "원본 파일 그대로 보내는지 PDF 등으로 변환해서 보내는지, "
+                "제목·본문에 늘 쓰는 고정 양식이 있는지도요.")
     if "문의" in phrase or "참고" in phrase:
         return f"“{short}”라고 적혀 있는데, 그 정보를 문서 안에 옮겨 적을 수 있을까요? 후임자가 바로 쓸 수 있어야 합니다."
     if any(word in phrase for word in ("유선", "전화", "구두")):

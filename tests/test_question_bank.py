@@ -175,3 +175,135 @@ def test_quick_answer_chips_follow_the_dimensions_and_avoid_vague_answers():
     assert "구두 인계 예정" not in code
     # 뒷부분 공통 칩 두 개는 남는다
     assert "QUICK_ANSWERS_COMMON" in code
+
+
+# ── 2026-12-09 밤 보강: '특이사항 발생 시'·'관련자 공유/배포'와 실무 질문 4가지 ──
+# 사용자가 직접 정한 기준: 두 표현은 되묻되, 같은 자리에 이미 기준(%, 원, 일, 건)이나
+# 양식명(보고서·서식·양식), 수신·참조 명단과 파일 형식이 적혀 있으면 묻지 않는다.
+# '요청 시 / 필요 시 대응'은 사용자가 "넘어가도 된다"고 정했으므로 묻지 않는다.
+
+def _vague_questions(draft):
+    return [q for q in gap.assess(draft)["questions"] if q["source"] == "vague"]
+
+
+def test_special_note_asks_for_criteria_form_and_route():
+    vague = _vague_questions("## 3. 예외·돌발\n- 특이사항 발생 시 팀장님께 보고합니다\n")
+    assert vague, "특이사항 발생 시 — 무엇을 특이사항으로 보는지·어떤 양식인지 물어야 한다"
+    text = vague[0]["question"]
+    assert "기준" in text and "양식" in text and "경로" in text
+    assert "특이사항" in text          # 문제 문장을 그대로 인용해 되묻는다
+
+
+@pytest.mark.parametrize("draft", [
+    "- 특이사항이 발생하면(금액 변동 10% 이상) 팀장님께 보고합니다",
+    "- 특이사항 발생 시 정해진 보고서 양식으로 보고합니다",
+    "- 이상이 있을 경우 3건 이상이면 즉시 보고합니다",
+    "- 특이사항 발생 시 팀장님께 보고합니다\n- 보고 기준: 금액 변동 10% 이상, 일정 3일 지연",
+])
+def test_special_note_is_skipped_when_criteria_or_form_is_already_written(draft):
+    """이미 기준(수치)·양식명이 같은 문장이나 인접 줄에 있으면 중복 질문하지 않는다."""
+    assert not _vague_questions("## 3. 예외·돌발\n" + draft + "\n")
+
+
+def test_related_share_asks_for_cc_list_format_and_title():
+    vague = _vague_questions("## 10. 보고\n- 처리 결과는 관련자 공유합니다\n")
+    assert vague, "관련자 공유 — 수신·참조(CC)·파일 형식을 물어야 한다"
+    text = vague[0]["question"]
+    assert "참조(CC)" in text and "PDF" in text and "제목" in text
+    assert "관련자 공유" in text
+
+
+def test_related_share_is_skipped_when_recipients_and_format_are_written():
+    ok = ("## 10. 보고\n- 처리 결과는 수신 팀장, 참조 재무팀·계약팀 메일링 그룹으로 PDF 변환해 공유 및 배포합니다\n")
+    assert not _vague_questions(ok)
+
+
+@pytest.mark.parametrize("line", [
+    "- 요청 시 대응합니다",
+    "- 요청 시 처리하고 필요 시 대응합니다",
+    "- 필요시 담당 부서와 협의해 처리합니다",
+])
+def test_request_or_need_response_is_not_questioned(line):
+    """사용자가 '넘어가도 된다'고 정한 표현 — 모호 표현 질문을 만들지 않는다."""
+    assert not _vague_questions("## 3. 예외·돌발\n" + line + "\n")
+
+
+def test_plain_status_check_is_not_mistaken_for_a_special_note():
+    """'이상 여부 확인'처럼 정상적인 상태 점검 문구는 특이사항 표현으로 보지 않는다."""
+    assert not _vague_questions("## 2. 정기 업무\n- 정기 시설 점검 결과의 이상 여부를 확인 후 고객에게 안내합니다\n")
+
+
+def test_bank_asks_the_new_practical_details():
+    dims = {d.key: d for d in DIMENSIONS}
+    pending = dims["pending"]
+    assert "공이 누구에게" in pending.base_question
+    assert "공이 누구에게" in pending.signal_questions["stage"]
+    assert "회신을 기다리는 건" in pending.signal_questions["stage"]
+    assert "메일·공문 제목" in pending.signal_questions["stage"]
+
+    routine = dims["routine"]
+    assert "수동으로 제외" in routine.signal_questions["channel"]
+    assert "보정" in routine.signal_questions["channel"]
+    assert "뽑" in routine.base_question
+
+    reporting = dims["reporting"]
+    assert "참조(CC)" in reporting.signal_questions["format"]
+    assert "PDF" in reporting.signal_questions["format"]
+    assert "메일링 그룹" in reporting.signal_questions["format"]
+    assert "꼼꼼히 보는" in reporting.signal_questions["line"]
+    assert "전년 대비 증감" in reporting.signal_questions["line"]
+
+
+def test_vague_guards_point_at_patterns_that_exist():
+    """건너뛰기 규칙의 키는 실제 모호 표현이어야 한다(정규식을 고치다 어긋나면 조용히 죽는다)."""
+    from app.checklist import VAGUE_GUARDS
+    patterns = {pattern for pattern, _reason in VAGUE_PATTERNS}
+    assert set(VAGUE_GUARDS) <= patterns
+    assert set(VAGUE_GUARDS) >= {p for p in patterns if "특이" in p or "관련자" in p}
+
+
+def test_sentence_level_questions_survive_the_question_cap():
+    """빈틈 질문이 많은 초안에서도 인계자가 쓴 문장을 짚는 질문은 잘리지 않는다.
+
+    2026-12-09 사용자 건의: '특이사항 발생 시 보고'·'관련자 공유' 문장을 넣으면
+    화면에서 바로 그 되묻기가 떠야 한다(빈틈 질문 16개에 밀려 사라지면 안 된다).
+    """
+    draft = (
+        "# 인수인계서\n## 업무 개요\n- 계약 변경 접수를 담당합니다\n"
+        "## 일상·정기 업무\n- 매월 3영업일까지 결과를 올립니다\n"
+        "## 예외·돌발\n- 특이사항 발생 시 팀장님께 보고합니다\n"
+        "## 진행 중 현안\n- A사 회신을 기다립니다\n"
+        "## 보고·승인\n- 처리 결과는 관련자 공유 및 배포합니다\n"
+    )
+    questions = gap.assess(draft)["questions"]
+    vague = [q for q in questions if q["source"] == "vague"]
+    assert len(vague) >= 2
+    assert any("특이사항" in q["question"] for q in vague)
+    assert any("관련자 공유" in q["question"] for q in vague)
+    # 빈틈 질문 자리는 그대로 두고 문장 되묻기를 더한다
+    assert len(questions) <= 20
+
+
+def test_special_note_and_share_land_in_the_right_dimension():
+    """문장만 보고 항목을 추정하면 '팀장'(→연락처), '공유'(→문서 위치)로 잘못 붙는다.
+
+    화면 카드 제목이 틀리면 인계자는 다른 항목을 고치라는 말로 읽는다.
+    """
+    draft = ("## 3. 예외\n- 특이사항 발생 시 팀장님께 보고합니다\n"
+             "## 10. 보고\n- 처리 결과는 관련자 공유 및 배포합니다\n")
+    vague = {q["dimension"]: q for q in gap.assess(draft)["questions"] if q["source"] == "vague"}
+    assert "exception" in vague, list(vague)
+    assert "reporting" in vague, list(vague)
+
+
+def test_concrete_special_note_line_still_counts_as_content():
+    """기준·양식이 적힌 특이사항 줄은 '모호한 줄'로 몰리지 않고 항목 신호도 채운다.
+
+    (2026-12-09 라이브 확인에서 이 줄 때문에 '산출물·양식'·'긴급 보고' 질문이
+     이미 적힌 내용을 다시 묻던 것을 고쳤다)
+    """
+    draft = ("## 2. 정기 업무\n"
+             "- 특이사항이 발생하면(금액 변동 10% 이상) 정해진 보고서 양식으로 즉시 팀장님께 보고합니다\n")
+    coverage = {c["key"]: c for c in gap.assess(draft)["coverage"]}
+    assert "output" in [hit["key"] for hit in coverage["routine"]["hits"]]
+    assert "urgent" in [hit["key"] for hit in coverage["reporting"]["hits"]]
