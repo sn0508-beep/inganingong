@@ -475,6 +475,12 @@ def copy_static(repo: Path, site: Path, assets: Path) -> None:
             shutil.copy2(source, in_build)
         if source.resolve() != at_root.resolve():
             shutil.copy2(source, at_root)
+    # selftest.html 이 불러오는 demo-core.js 도 배포 버전을 따라가게 한다.
+    # (고정해 두면 브라우저가 옛 스크립트를 캐시에서 꺼내 점검이 거짓으로 실패한다)
+    for path in (build_dir / "selftest.html", site / "selftest.html"):
+        html = path.read_text(encoding="utf-8")
+        html = re.sub(r'demo-core\.js\?v=[^"\']+', f"demo-core.js?v={ASSET_VERSION}", html)
+        path.write_text(html, encoding="utf-8")
     shutil.copy2(repo / "app" / "static" / "app.js", site / "app.js")
     css = (repo / "app" / "static" / "app.css").read_text(encoding="utf-8")
     css = css.replace('url("/static/fonts/PretendardVariable.woff2")', 'url("fonts/PretendardVariable.woff2")')
