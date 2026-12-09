@@ -27,7 +27,7 @@
 <div id="summary">점검 중…</div>
 <div id="out"></div>
 
-<script src="demo-core.js?v=20261209f"></script>
+<script src="demo-core.js?v=20261209g"></script>
 <script>
 (async function () {
   const out = document.getElementById('out');
@@ -334,6 +334,19 @@
       '## 10. 보고\n- 결과는 수신 팀장, 참조 재무팀 메일링 그룹으로 PDF 변환해 공유 및 배포합니다\n').length, 0);
     check('요청 시·필요 시 대응은 묻지 않는다', vagueOf(
       '## 3. 예외\n- 요청 시 처리하고 필요 시 대응합니다\n').length, 0);
+
+    /* 기준·양식이 적힌 특이사항 줄은 '모호한 줄'로 몰리지 않고 항목 신호도 채운다 */
+    const guarded = DEMO_CORE.assess(
+      '## 2. 정기 업무\n- 특이사항이 발생하면(금액 변동 10% 이상) 정해진 보고서 양식으로 즉시 팀장님께 보고합니다\n',
+      {}, checklist);
+    const guardedRoutine = guarded.coverage.find((c) => c.key === 'routine');
+    const guardedReporting = guarded.coverage.find((c) => c.key === 'reporting');
+    check('기준·양식이 적힌 특이사항 줄 · 모호 표현 질문 없음',
+      guarded.questions.filter((q) => q.source === 'vague').length, 0);
+    check('기준·양식이 적힌 특이사항 줄 · 산출물·양식 신호 채움',
+      guardedRoutine.hits.some((hit) => hit.key === 'output'), true);
+    check('기준·양식이 적힌 특이사항 줄 · 긴급 보고 신호 채움',
+      guardedReporting.hits.some((hit) => hit.key === 'urgent'), true);
 
     line('head', '8) 브라우저 기능');
     check('압축 해제(DecompressionStream) 지원', typeof DecompressionStream !== 'undefined', true);

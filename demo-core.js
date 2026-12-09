@@ -169,8 +169,16 @@
     return lines;
   }
 
-  function isVague(line, vaguePatterns) {
-    return vaguePatterns.some(([pattern]) => test(pattern, line, 'i'));
+  /** 이 줄이 '알맹이 없는' 줄인가. 모호 표현이 걸려도 기준·양식·명단이 같은 자리에
+   *  적혀 있으면(가드) 알맹이가 있는 줄로 본다(app/gap.py 와 같다). */
+  function isVague(line, vaguePatterns, guards) {
+    return vaguePatterns.some(([pattern]) => {
+      const rx = compile(pattern, 'i');
+      if (!rx) return false;
+      const found = rx.exec(line);
+      if (!found) return false;
+      return !vagueAnswered(pattern, found[0], line, found.index, guards);
+    });
   }
 
   function signalEvidence(lines, patterns) {
@@ -304,7 +312,7 @@
       dim.signals.forEach((signal) => {
         const matched = lines.filter((line) =>
           signal.patterns.some((pattern) => firstMatch(pattern, line, 'i')));
-        const strong = matched.filter((line) => !isVague(line, vaguePatterns));
+        const strong = matched.filter((line) => !isVague(line, vaguePatterns, chk.vague_guards));
         if (strong.length) hits.push(signal);
         else missing.push(signal);
       });
