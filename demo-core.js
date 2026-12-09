@@ -140,6 +140,8 @@
 
   const META_LINE_RE = '^-?\\s*(인계자|인수자|소속|부서\\s*/\\s*직무|직무|작성일|인수인계\\s*기간|파일명)\\s*[:：]';
   const MAX_RULE_QUESTIONS = 16;
+  /* 문장 단위 되묻기는 빈틈 질문 자리와 별도로 최대 이만큼 더한다(app/gap.py 와 같다). */
+  const MAX_VAGUE_QUESTIONS = 4;
 
   //: 모호한 문장을 어느 항목으로 되물을지 정할 때 쓰는 힌트 (gap.GUESS_HINTS)
   const GUESS_HINTS = [
@@ -412,11 +414,15 @@
       seenDims.add(item.dimension);
       picked.push(item);
     });
-    questions.push(...picked.slice(0, 4));
+    /* 문장 단위 되묻기(모호 표현)는 빈틈 질문 16개 자리와 별도로 최대 4개까지 더한다.
+       인계자가 쓴 그 문장을 그대로 짚는 질문이라, 빈틈 질문에 밀려 사라지면 안 된다. */
+    const vagueOnly = picked.slice(0, MAX_VAGUE_QUESTIONS);
 
     const order = {};
     dims.forEach((dim, index) => { order[dim.key] = index; });
-    questions.sort((a, b) => {
+    const ruleOnly = questions.filter((q) => q.source !== 'vague').slice(0, MAX_RULE_QUESTIONS);
+    const limited = ruleOnly.concat(vagueOnly);
+    limited.sort((a, b) => {
       const pa = a.priority === 'high' ? 0 : 1;
       const pb = b.priority === 'high' ? 0 : 1;
       if (pa !== pb) return pa - pb;
@@ -424,7 +430,6 @@
       const ob = order[b.dimension] == null ? 99 : order[b.dimension];
       return oa - ob;
     });
-    const limited = questions.slice(0, MAX_RULE_QUESTIONS);
 
     limited.forEach((question) => {
       const answer = answered[question.id];
