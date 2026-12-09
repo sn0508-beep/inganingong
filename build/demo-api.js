@@ -15,6 +15,14 @@
   const CORE = global.DEMO_CORE;
   const realFetch = global.fetch.bind(global);
   const ROOT = new URL('.', global.location.href);
+  // index.html 이 demo-api.js?v=YYYYMMDD 로 불러오므로, 데이터도 같은 버전을 붙여 받는다.
+  // (질문 은행·모호 표현은 data/checklist.json 에 있어서, 스크립트만 새로 받고 데이터는
+  //  브라우저 캐시에 남은 예전 것을 쓰면 화면에 옛 질문이 그대로 보인다 — 2026-12-09)
+  const ASSET_VERSION = (function () {
+    const script = global.document && global.document.currentScript;
+    const match = script && script.src ? script.src.match(/[?&]v=([^&]+)/) : null;
+    return match ? decodeURIComponent(match[1]) : '';
+  })();
 
   const UNAVAILABLE_AI = '연동할 수 있는 AI를 찾지 못하였어요.';
   const UNAVAILABLE_TERMS = '연동할 수 있는 사내 표준약관 AI를 찾지 못하였어요.';
@@ -29,7 +37,8 @@
 
   function loadData(name) {
     if (!cache[name]) {
-      cache[name] = realFetch(new URL('data/' + name, ROOT).toString())
+      const url = new URL('data/' + name + (ASSET_VERSION ? '?v=' + ASSET_VERSION : ''), ROOT).toString();
+      cache[name] = realFetch(url, { cache: 'no-store' })
         .then((response) => {
           if (!response.ok) throw new Error('데모 데이터를 불러오지 못했습니다(' + name + ')');
           return response.json();
