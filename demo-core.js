@@ -202,6 +202,30 @@
     return text.slice(start, end).trim().slice(0, 200);
   }
 
+  /** 매치가 있는 줄과 앞뒤 줄 — '인접 문맥'까지 보고 판단할 때 쓴다(app/gap.py 와 같다). */
+  function contextAround(text, index) {
+    const lines = String(text).split('\n');
+    let offset = 0;
+    for (let i = 0; i < lines.length; i += 1) {
+      if (offset <= index && index <= offset + lines[i].length) {
+        return lines.slice(Math.max(0, i - 1), i + 2).join('\n');
+      }
+      offset += lines[i].length + 1;
+    }
+    return String(text).slice(index, index + 200);
+  }
+
+  /** 같은 문장·인접 줄에 이미 기준(%)·양식명·수신·참조 명단이 적혀 있으면 묻지 않는다.
+   *  규칙은 data/checklist.json 의 vague_guards (app/checklist.py VAGUE_GUARDS 에서 내보냄). */
+  function vagueAnswered(pattern, phrase, text, index, guards) {
+    const guard = (guards && guards[pattern]) || {};
+    const context = phrase + '\n' + contextAround(text, index);
+    const any = guard.skip_if_any || [];
+    if (any.some((rule) => test(rule, context, 'i'))) return true;
+    const all = guard.skip_if_all || [];
+    return all.length > 0 && all.every((rule) => test(rule, context, 'i'));
+  }
+
   function guessDimension(sentence, dims) {
     let best = 'exception';
     let bestScore = 0;
@@ -218,6 +242,16 @@
 
   function vagueQuestion(phrase, sentence) {
     const short = sentence.length <= 60 ? sentence : sentence.slice(0, 57) + '…';
+    if (phrase.indexOf('특이') !== -1 || phrase.indexOf('이상') !== -1) {
+      return '“' + short + '” — 어떤 상황을 특이사항·이상으로 보는지 기준을 숫자로 알려 주세요'
+        + '(예: 일정이 며칠 이상 지연될 때, 금액이 몇 %·몇 원 변동될 때, 특정 유형의 민원이 들어올 때). '
+        + '그때 어떤 보고 양식(서식)을 써서 어느 경로(메신저·메일·전화)로, 누구에게 보고하는지도요.';
+    }
+    if (phrase.indexOf('관련자') !== -1 || phrase.indexOf('관계자') !== -1 || phrase.indexOf('배포') !== -1) {
+      return '“' + short + '” — 공유 대상이 누구인지 알려 주세요. 수신·참조(CC) 명단이나 사내 배포 그룹명, '
+        + '원본 파일 그대로 보내는지 PDF 등으로 변환해서 보내는지, '
+        + '제목·본문에 늘 쓰는 고정 양식이 있는지도요.';
+    }
     if (phrase.indexOf('문의') !== -1 || phrase.indexOf('참고') !== -1) {
       return '“' + short + '”라고 적혀 있는데, 그 정보를 문서 안에 옮겨 적을 수 있을까요? 후임자가 바로 쓸 수 있어야 합니다.';
     }
@@ -347,26 +381,27 @@
       let found;
       while ((found = rx.exec(body)) !== null) {
         if (occ >= 2) break;
-        const sentence = sentenceAround(body, found.index);
-        if (sentence) {
-          const dimKey = guessDimension(sentence, dims);
-          const dim = dims.find((item) => item.key === dimKey) || dims[0];
-          const phrase = found[0];
-          vague.push({
-            id: 'vague::' + idx + '::' + occ,
-            dimension: dimKey,
-            dimension_label: dim.label,
-            question: vagueQuestion(phrase, sentence),
-            why: "'" + phrase + "'라고만 적혀 있어 후임자가 판단할 수 없습니다(" + reason + ').',
-            priority: (phrase.indexOf('문의') !== -1 || phrase.indexOf('참고') !== -1) ? 'high' : 'normal',
-            evidence: sentence.slice(0, 160),
-            hint: '',
-            source: 'vague',
-            signal: '모호 표현',
-          });
-        }
+        const phrase = found[0];
+        const occNow = occ;
         occ += 1;
         if (found.index === rx.lastIndex) rx.lastIndex += 1;   // 빈 매치 무한 반복 방지
+        const sentence = sentenceAround(body, found.index);
+        if (!sentence) continue;
+        if (vagueAnswered(pattern, phrase, body, found.index, chk.vague_guards)) continue;
+        const dimKey = guessDimension(sentence, dims);
+        const dim = dims.find((item) => item.key === dimKey) || dims[0];
+        vague.push({
+          id: 'vague::' + idx + '::' + occNow,
+          dimension: dimKey,
+          dimension_label: dim.label,
+          question: vagueQuestion(phrase, sentence),
+          why: "'" + phrase + "'라고만 적혀 있어 후임자가 판단할 수 없습니다(" + reason + ').',
+          priority: (phrase.indexOf('문의') !== -1 || phrase.indexOf('참고') !== -1) ? 'high' : 'normal',
+          evidence: sentence.slice(0, 160),
+          hint: '',
+          source: 'vague',
+          signal: '모호 표현',
+        });
       }
     });
 

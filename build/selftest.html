@@ -314,7 +314,28 @@
     check('upload · 조문 없는 문서 단위', looseReg.units.length > 0, true);
     check('upload · 조문 없는 문서 안내', looseReg.summary.warnings.length, 1);
 
-    line('head', '7) 브라우저 기능');
+    line('head', '7) 모호 표현 — 특이사항 발생 시 · 관련자 공유/배포');
+    /* 사용자가 직접 짚은 두 표현: 무엇이 특이사항인지 + 어떤 양식으로 어느 경로로 보고하는지,
+       공유 대상(수신·참조 CC)과 파일 형식(원본·PDF)·고정 제목 양식. 이미 적혀 있으면 묻지 않는다. */
+    const vagueOf = (text) => DEMO_CORE.assess(text, {}, checklist).questions.filter((q) => q.source === 'vague');
+    const special = vagueOf('## 3. 예외·돌발\n- 특이사항 발생 시 팀장님께 보고합니다\n');
+    check('특이사항 발생 시 · 질문 있음', special.length > 0, true);
+    check('특이사항 발생 시 · 기준·양식·경로를 묻는다', special.length > 0 &&
+      special[0].question.indexOf('기준') !== -1 && special[0].question.indexOf('양식') !== -1 &&
+      special[0].question.indexOf('경로') !== -1, true);
+    check('특이사항 발생 시 · 이미 기준(수치)·양식이 적혔으면 건너뛰기', vagueOf(
+      '## 3. 예외\n- 특이사항이 발생하면(금액 변동 10% 이상) 정해진 보고서 양식으로 팀장님께 보고합니다\n').length, 0);
+    const share = vagueOf('## 10. 보고\n- 처리 결과는 관련자 공유합니다\n');
+    check('관련자 공유 · 질문 있음', share.length > 0, true);
+    check('관련자 공유 · 참조(CC)·PDF·제목을 묻는다', share.length > 0 &&
+      share[0].question.indexOf('참조(CC)') !== -1 && share[0].question.indexOf('PDF') !== -1 &&
+      share[0].question.indexOf('제목') !== -1, true);
+    check('관련자 공유 · 수신·참조와 형식이 적혔으면 건너뛰기', vagueOf(
+      '## 10. 보고\n- 결과는 수신 팀장, 참조 재무팀 메일링 그룹으로 PDF 변환해 공유 및 배포합니다\n').length, 0);
+    check('요청 시·필요 시 대응은 묻지 않는다', vagueOf(
+      '## 3. 예외\n- 요청 시 처리하고 필요 시 대응합니다\n').length, 0);
+
+    line('head', '8) 브라우저 기능');
     check('압축 해제(DecompressionStream) 지원', typeof DecompressionStream !== 'undefined', true);
     check('정규식 lookbehind 지원', (() => { try { new RegExp('(?<=[.다요음])\\s+'); return true; } catch (e) { return false; } })(), true);
   } catch (error) {
