@@ -85,7 +85,7 @@
 
 > 이날 정한 목표는 11/25까지의 **인당 10명 이상**(11/18 결정)을 회수 가능한 수로 낮춘 것입니다. 11/25 회의록의 원래 목표는 그대로 두고 [261125-meeting-summary.md](261125-meeting-summary.md)에 이날 조정 사실을 상호 참조로 표시했습니다.
 
-> **2026-12-08 진행**: 이날 맡은 통일 설문을 이시내(@sn0508-beep)가 구글 폼으로 개설·게시했습니다 — [응답 링크](https://docs.google.com/forms/d/e/1FAIpQLSeC1gFmDs9ujqqAUM-HIMEvEGf7B3Z5xl2v6SUrNmguHalStw/viewform) (로그인 없이 열림 · 이메일 수집 꺼짐). 회수 기한은 이날 정한 **12/13에서 2026-12-14(월)로 하루 연장**했습니다. 문항과 상단 문구는 [`planning/promote/google-survey-draft.md`](../promote/google-survey-draft.md)에 그대로 들어가 있고, 응답자 부담을 늘리지 않도록 `성함 (또는 닉네임)` 선택 문항 하나를 맨 끝에 더해 **7문항**이 되었습니다.
+> **2026-12-08 진행**: 이날 맡은 통일 설문을 이시내(@sn0508-beep)가 구글 폼으로 개설·게시했습니다 — [응답 링크](https://docs.google.com/forms/d/e/1FAIpQLSeC1gFmDs9ujqqAUM-HIMEvEGf7B3Z5xl2v6SUrNmguHalStw/viewform) (로그인 없이 열림 · 이메일 수집 꺼짐). 회수 기한은 이날 정한 **12/13에서 2026-12-14(월)로 하루 연장**했습니다. 문항과 상단 문구는 [`planning/promote/google-survey-draft.md`](../promote/google-survey-draft.md)에 그대로 들어가 있고, 응답자 부담을 늘리지 않도록 `성함 (또는 닉네임)` 선택 문항 하나를 맨 끝에 더해 **7문항**이 되었습니다. 이날 정한 목표(팀 합계 20~30건)에 대한 회수 결과는 **2026-12-15에 정리**했습니다 — 폼 응답은 **3건**, 여기에 팀 전체 **오프라인 구두 설문 25명**을 더해 **모두 28명**이 참여했고, 폼 응답 수만 보면 목표에 미치지 못합니다. 대면 설문에서 나온 현장 피드백 3건과 함께 [`google-survey-draft.md`](../promote/google-survey-draft.md) 5장에 적었습니다.
 
 ### 4.5 홍보물 일정 — 다음 주까지 각자 1편
 
