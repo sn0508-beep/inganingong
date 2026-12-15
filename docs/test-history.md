@@ -35,11 +35,11 @@
 | 2026-12-04 | `e013656` | 회의록 설문 목표(인당 10명 이상)에 12/2 조정 상호 참조 추가, `feature/web-prototype`을 같은 커밋으로 동기화 — 문서 | — (코드 변경 없음) | — |
 | 2026-12-04 | `5e8d3f6` | 정적 시연 상단 배너를 `main` 브랜치 기준으로 변경·재배포 (`gh-pages`) | — (코드 변경 없음) | **31 PASS**, 0 FAIL |
 | 2026-12-06 | `3852daf` | 12/06 숏폼 홍보 영상 기획·제작 기록 (@zhdzm123, `planning/promote/shorts-video-note.md`) — 코드 변경 없음 | **126 passed**, 1 skipped | **31 PASS**, 0 FAIL (배포본 그대로) |
-| 2026-12-08 | (이 커밋) | 정적 시연 3단계 규정 파일 직접 업로드 — 올린 `.docx`·`.hwpx`·`.md`·`.txt` 규정을 브라우저에서 조문 단위로 해석·매칭, 내장 약관 1건 제한 해제 | **131 passed**, 1 skipped (+1) | **44 PASS**, 0 FAIL |
-| 2026-12-07 | (이 커밋) | 2단계 요약·4단계 문서 숫자 어긋남 수정(`app/static/app.js`·`app/export.py`)과 회귀 검사 4건(`tests/test_export_summary_consistency.py`), README·문서 동기화 | **130 passed**, 1 skipped (+4) | **35 PASS**, 0 FAIL (재배포) |
-| 2026-12-09 | (이 커밋) | 2단계 꼬리질문을 후임자 첫 주 실무 의문으로 고도화 — 12항목 질문 문구 개편(사이트 주소·메뉴 경로, 결재선과 사전 보고 시점), 모호 표현 6→13개(관행상·유선 확인·별도 보고·규정대로 처리·시점 없는 주기 등), 항목별 원클릭 칩, AI 프롬프트 지침, 정적 시연 재배포 | **143 passed**, 1 skipped (+12) | **44 PASS**, 0 FAIL |
-| 2026-12-09 | (이 커밋) | 2단계 꼬리질문에 `특이사항 발생 시`·`관련자 공유/배포` 모호 표현과 실무 질문 4가지 보강 (공이 누구에게 있는지·메일·공문 제목, 수동 보정 예외, 참조(CC)·파일 형식, 결재자 성향), 이미 기준·양식·명단이 적힌 문장은 건너뛰기, 문장 되묻기 질문 자리 확보, 정적 시연 재배포 | **159 passed**, 1 skipped (+16) | **54 PASS**, 0 FAIL |
-| 2026-12-09 | (이 커밋) | **사내 보안 감사 지적 4건 수정·배포** — 외부 AI 마스킹 서버 강제(토글 무시·전송 직전 재확인), 사내 게이트웨이 커스텀 헤더(`INTERNAL_AI_HEADERS`·`LLM_HEADERS`), `.env` 자동 로드(`app/env_loader.py`), '사내 AI(텍스트+그림)' 실제 구현(그림 `image_url`, 사내 모드만), 외부 AI 기본 주소 제거·기본 모드 `offline_rules`, 정적 시연 재배포 | **183 passed**, 1 skipped (+24) | **54 PASS**, 0 FAIL |
+| 2026-12-07 | `6774cdb` | 2단계 요약·4단계 문서 숫자 어긋남 수정(`app/static/app.js`·`app/export.py`)과 회귀 검사 4건(`tests/test_export_summary_consistency.py`), README·문서 동기화 | **130 passed**, 1 skipped (+4) | **35 PASS**, 0 FAIL (재배포) |
+| 2026-12-08 | `d6eeb1b` | 정적 시연 3단계 규정 파일 직접 업로드 — 올린 `.docx`·`.hwpx`·`.md`·`.txt` 규정을 브라우저에서 조문 단위로 해석·매칭, 내장 약관 1건 제한 해제 | **131 passed**, 1 skipped (+1) | **44 PASS**, 0 FAIL |
+| 2026-12-09 | `ff5e369` | 2단계 꼬리질문을 후임자 첫 주 실무 의문으로 고도화 — 12항목 질문 문구 개편(사이트 주소·메뉴 경로, 결재선과 사전 보고 시점), 모호 표현 6→13개(관행상·유선 확인·별도 보고·규정대로 처리·시점 없는 주기 등), 항목별 원클릭 칩, AI 프롬프트 지침, 정적 시연 재배포 | **143 passed**, 1 skipped (+12) | **44 PASS**, 0 FAIL |
+| 2026-12-09 | `3fa4c33` | 2단계 꼬리질문에 `특이사항 발생 시`·`관련자 공유/배포` 모호 표현과 실무 질문 4가지 보강 (공이 누구에게 있는지·메일·공문 제목, 수동 보정 예외, 참조(CC)·파일 형식, 결재자 성향), 이미 기준·양식·명단이 적힌 문장은 건너뛰기, 문장 되묻기 질문 자리 확보, 정적 시연 재배포 | **159 passed**, 1 skipped (+16) | **54 PASS**, 0 FAIL |
+| 2026-12-09 | `6af24f3` | **사내 보안 감사 지적 4건 수정·배포** — 외부 AI 마스킹 서버 강제(토글 무시·전송 직전 재확인), 사내 게이트웨이 커스텀 헤더(`INTERNAL_AI_HEADERS`·`LLM_HEADERS`), `.env` 자동 로드(`app/env_loader.py`), '사내 AI(텍스트+그림)' 실제 구현(그림 `image_url`, 사내 모드만), 외부 AI 기본 주소 제거·기본 모드 `offline_rules`, 정적 시연 재배포 | **183 passed**, 1 skipped (+24) | **54 PASS**, 0 FAIL |
 
 자동 테스트 항목은 46건(45 통과 + skip 1)에서 184건(183 통과 + 1 skip)으로 늘었고, 기능을 더한 커밋에서 테스트를 함께 추가해 왔습니다.
 
@@ -282,10 +282,10 @@
 ## 4. 직접 확인하는 방법
 
 ```bash
-# 서버 버전 (main, feature/web-prototype과 같은 내용)
+# 서버 버전 (main 브랜치 기준)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest tests                                  # 143 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 142 passed, 2 skipped
+python -m pytest tests                                  # 183 passed, 1 skipped (reportlab 포함) / requirements.txt만이면 182 passed, 2 skipped
 python run.py                                           # http://127.0.0.1:8000
 
 # 화면 확인 (서버 실행 중)
@@ -295,7 +295,7 @@ python tools/screenshot_terms.py                        # 3단계 두 경로
 # 정적 시연 (gh-pages 산출물)
 # gh-pages 브랜치를 받아 디렉터리에서 정적 서버를 띄운 뒤 브라우저로 selftest.html 열기
 python3 -m http.server 8000
-# → http://127.0.0.1:8000/selftest.html   (44 PASS, 0 FAIL)
+# → http://127.0.0.1:8000/selftest.html   (54 PASS, 0 FAIL)
 ```
 
 ---

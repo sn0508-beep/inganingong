@@ -10,7 +10,7 @@
 | sha256 | `609927e1be61f4d951f3ba52a9ee0599aafaff09eaba27c8d1cd4faffa2c856c` |
 | 문서명 | 기본공급약관 (한국전력공사) |
 | 시행 표기 | 2026. 4. 1 (표지) |
-| 분량 | 136쪽 (PDF), 조문 107개 / 검색 단위 454개로 파싱됨 |
+| 분량 | 136쪽 (PDF), 조문 107개 / 검색 단위 455개로 파싱됨 |
 | 내려받은 곳 | 법제처 「찾기쉬운 생활법령정보」 첨부파일 URL `https://www.easylaw.go.kr/CSP/FlDownload.laf?flSeq=1776753697728` |
 | 원문 게시 | 한국전력공사 홈페이지 「전기공급약관」 (https://home.kepco.co.kr/kepco/front/html/CY/D/C/CYDCHP00101.html) |
 
